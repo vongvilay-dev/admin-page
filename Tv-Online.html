@@ -1571,6 +1571,16 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       playChannel(channels[0]);
     }
     loadWorkerItems();
+    const SHOW_WORKER_BOX = false; // ປ່ຽນເປັນ true ຖ້າຕ້ອງການສະແດງກ່ອງຄືນ
+
+function toggleWorkerPanel(show) {
+  const panel = document.getElementById('workerPanel');
+  if (!panel) return;
+  panel.style.display = show ? '' : 'none';
+}
+
+// ເອີ້ນໃຊ້ຕອນເລີ່ມຕົ້ນໜ້າເວັບ
+toggleWorkerPanel(SHOW_WORKER_BOX);
   </script>
 </body>
 </html>
