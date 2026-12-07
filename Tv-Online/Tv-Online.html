@@ -1,1 +1,1276 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233b82f6'/%3E%3Crect x='13' y='17' width='38' height='26' rx='6' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpolygon points='28,24 28,36 38,30' fill='%23ffffff'/%3E%3Cpath d='M24 49h16' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='49' cy='15' r='5' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <title>ເບິ່ງໂທລະພາບອອນລາຍ — Live TV Player</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
 
+  <header>
+    <div class="brand">
+      <div class="app-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="4.5" width="19" height="13.5" rx="3" stroke="#ffffff" stroke-width="2" />
+          <path d="M10.2 8.7L15 11.25L10.2 13.8V8.7Z" fill="#ffffff" />
+          <path d="M8 20.5H16" stroke="#ffffff" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="live-badge-dot"></span>
+      </div>
+      <span id="brandTitleText">ໂທລະພາບອອນລາຍ</span>
+      <span class="admin-badge is-hidden" id="adminBadge">ADMIN</span>
+    </div>
+    <div class="header-actions">
+      <select id="themeSelect" aria-label="Color theme selector" title="5 ໂທນສີ">
+        <option value="midnight">🔵 Midnight Blue</option>
+        <option value="emerald">🟢 Emerald Night</option>
+        <option value="crimson">🔴 Crimson Cinema</option>
+        <option value="violet">🟣 Royal Violet</option>
+        <option value="amber">🟠 Amber Sunset</option>
+      </select>
+
+      <select id="langSelect" aria-label="Language selector" title="ລາວ / ไทย / English / Tiếng Việt">
+        <option value="lo">🇱🇦 ລາວ</option>
+        <option value="th">🇹🇭 ไทย</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+      </select>
+
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ຄົ້ນຫາຊ່ອງ..." />
+
+      <label class="btn-primary file-btn is-hidden" id="openM3uFileBtn">
+        <span data-i18n="openM3uFile">ເປີດໄຟລ໌ Playlist</span>
+        <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,text/plain" hidden />
+      </label>
+
+      <button id="openM3uUrlModal" class="is-hidden" data-i18n="openM3uUrl">ໂຫຼດ Playlist ຈາກ URL</button>
+      <button type="button" id="seedFirebaseBtn" class="is-hidden">⬆️ ອັບໂຫຼດຊ່ອງເລີ່ມຕົ້ນ</button>
+      <button class="btn-primary is-hidden" id="openAddModal" data-i18n="addChannelBtn">+ ເພີ່ມຊ່ອງ</button>
+      <button class="btn-admin" id="adminToggleBtn" data-i18n="adminBtn">ແອັດມິນ</button>
+      <button id="resetDefaultBtn" data-i18n="resetBtn" data-i18n-title="resetTitle" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="player-section">
+      <div class="video-box">
+        <video id="videoPlayer" controls autoplay playsinline></video>
+      </div>
+
+      <div class="now-playing-card">
+        <div class="now-playing-info">
+          <div class="channel-title" id="currentTitle">ເລືອກຊ່ອງເພື່ອຮັບຊົມ</div>
+          <div class="channel-meta" id="currentCategory">ໝວດໝູ່: -</div>
+          <div class="status-msg" id="streamStatus">ພ້ອມໃຊ້ງານ</div>
+        </div>
+        <div class="player-controls">
+          <label class="quality-control" id="qualityLabelWrap" title="ປັບຄຸນນະພາບວິດີໂອ">
+            <span>ຄຸນນະພາບ:</span>
+            <select id="qualitySelect">
+              <option value="-1">ອັດຕະໂນມັດ</option>
+            </select>
+          </label>
+          <button id="reloadStreamBtn">ໂຫຼດສາຍໃໝ່</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="filters">
+        <select id="categoryFilter">
+          <option value="ALL">ທຸກໝວດໝູ່</option>
+          <option value="FAV">⭐ ຊ່ອງທີ່ມັກ</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort channels">
+          <option value="default">ຄ່າເລີ່ມຕົ້ນ</option>
+          <option value="name_asc">ຊື່ (A → Z)</option>
+          <option value="name_desc">ຊື່ (Z → A)</option>
+        </select>
+        <span class="count-badge" id="channelCount">0 ຊ່ອງ</span>
+      </div>
+
+      <div class="channel-list" id="channelList"></div>
+    </aside>
+  </main>
+
+  <div class="bottom-utility-bar" aria-label="Bottom quick actions">
+    <div class="bottom-utility-group">
+      <button type="button" class="info-nav-btn" id="openAboutBtn">ກ່ຽວກັບເຮົາ</button>
+      <button type="button" class="info-nav-btn" id="openContactBtn">ຕິດຕໍ່</button>
+      <button type="button" class="info-nav-btn" id="openPrivacyBtn">ຄວາມເປັນສ່ວນຕົວ</button>
+    </div>
+    <div class="bottom-utility-group">
+      <button type="button" id="reloadApiBtn" data-i18n="reloadApiBtn" data-i18n-title="reloadApiTitle" title="ໂຫຼດຂໍ້ມູນຊ່ອງຈາກ DATA ໃໝ່">🔄 ໂຫຼດຈາກ DATA</button>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span id="footerCopyright">TV Pulse — Live TV Player</span>
+    <div class="footer-links">
+      <button type="button" class="footer-link-btn" id="footerAboutBtn">ກ່ຽວກັບເຮົາ (About Us)</button>
+      <button type="button" class="footer-link-btn" id="footerContactBtn">ຕິດຕໍ່ເຮົາ (Contact Us)</button>
+      <button type="button" class="footer-link-btn" id="footerPrivacyBtn">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ (Privacy Policy)</button>
+    </div>
+  </footer>
+
+  <!-- About Us Modal -->
+  <div class="modal-backdrop" id="aboutModal">
+    <div class="modal modal-wide">
+      <h3 id="aboutModalTitle">ກ່ຽວກັບເຮົາ (About Us)</h3>
+      <div class="page-content-body" id="aboutModalContent"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="closeAboutModal">ປິດ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Us Modal -->
+  <div class="modal-backdrop" id="contactModal">
+    <div class="modal modal-wide">
+      <h3 id="contactModalTitle">ຕິດຕໍ່ເຮົາ (Contact Us)</h3>
+      <div class="contact-card-box" id="contactInfoBox"></div>
+      <label>
+        <span id="contactNameLabel">ຊື່ຂອງທ່ານ</span>
+        <input type="text" id="contactNameInput" placeholder="ປ້ອນຊື່ຂອງທ່ານ" />
+      </label>
+      <label>
+        <span id="contactEmailLabel">ອີເມວ / ຊ່ອງທາງຕິດຕໍ່ກັບ</span>
+        <input type="text" id="contactEmailInput" placeholder="example@email.com" />
+      </label>
+      <label>
+        <span id="contactMsgLabel">ຂໍ້ຄວາມ / ແຈ້ງບັນຫາສາຍສົດ</span>
+        <textarea id="contactMsgInput" placeholder="ພິມຂໍ້ຄວາມຂອງທ່ານ..."></textarea>
+      </label>
+      <div class="form-feedback" id="contactFeedback"></div>
+      <div class="modal-actions">
+        <button id="closeContactModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="submitContactBtn">ສົ່ງຂໍ້ຄວາມ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal modal-wide">
+      <h3 id="privacyModalTitle">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ (Privacy Policy)</h3>
+      <div class="page-content-body" id="privacyModalContent"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="closePrivacyModal">ປິດ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3>ເຂົ້າສູ່ໂໝດແອັດມິນ</h3>
+      <input type="password" id="adminCodeInput" inputmode="numeric" autocomplete="off" placeholder="ປ້ອນລະຫັດແອັດມິນ" />
+      <div class="modal-error" id="adminErrorMsg"></div>
+      <div class="modal-actions">
+        <button id="closeAdminModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="confirmAdminBtn">ຢືນຢັນ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3 id="channelModalTitle">ເພີ່ມຊ່ອງໂທລະພາບໃໝ່</h3>
+      <label>
+        <span>ຊື່ຊ່ອງ</span>
+        <input type="text" id="newChannelName" placeholder="ຊື່ຊ່ອງ (ເຊັ່ນ: Lao News TV)" />
+      </label>
+      <label>
+        <span id="newChannelUrlLabel">ລິ້ງສາຍສົດ</span>
+        <input type="url" id="newChannelUrl" placeholder="ລິ້ງສາຍສົດ (Live Stream URL)" />
+      </label>
+      <label>
+        <span>ໝວດໝູ່</span>
+        <input type="text" id="newChannelCategory" placeholder="ໝວດໝູ່ (ເຊັ່ນ: General, News)" value="General" />
+      </label>
+      <label>
+        <span>ລິ້ງໂລໂກ້ (ທາງເລືອກ)</span>
+        <input type="url" id="newChannelLogo" placeholder="https://example.com/logo.png" />
+      </label>
+      <div class="modal-error" id="channelModalError"></div>
+      <div class="modal-actions">
+        <button id="closeAddModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="saveChannelBtn">ບັນທຶກ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="m3uUrlModal">
+    <div class="modal">
+      <h3 id="m3uUrlModalTitle">ນຳເຂົ້າ Playlist ຈາກ URL</h3>
+      <input type="url" id="m3uUrlInput" placeholder="https://example.com/playlist" />
+      <p class="modal-note" id="m3uUrlModalNote">
+        ໝາຍເຫດ: ເຊີເວີປາຍທາງຕ້ອງອະນຸຍາດ CORS (Access-Control-Allow-Origin) ຈຶ່ງຈະດຶງໄຟລ໌ຜ່ານ Browser ໄດ້ໂດຍກົງ. ຖ້າຕິດ CORS ໃຫ້ດາວໂຫຼດໄຟລ໌ Playlist ແລ້ວກົດ <strong>ເປີດໄຟລ໌ Playlist</strong> ແທນ.
+      </p>
+      <div class="modal-actions">
+        <button id="closeM3uUrlModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="fetchM3uUrlBtn">ດຶງລາຍການ</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { defaultChannels, makeChannelId, parseM3U } from "./channels.js";
+    import { createTranslator } from "./i18n.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDLzQgBqTcQcTFeSZBNgb1aqRJ_-0zuEFw",
+      authDomain: "tv-online-95322.firebaseapp.com",
+      projectId: "tv-online-95322",
+      storageBucket: "tv-online-95322.firebasestorage.app",
+      messagingSenderId: "269990274615",
+      appId: "1:269990274615:web:e53a17c151a256338ac1b2",
+      measurementId: "G-JQ2KZDMKVJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let analytics = null;
+    try {
+      analytics = getAnalytics(app);
+    } catch (_) {}
+
+    const CHANNELS_COLLECTION = 'tv_channels';
+    const MESSAGES_COLLECTION = 'tv_contact_messages';
+
+    const STORAGE_THEME_KEY = 'tv_theme_v1';
+    const STORAGE_SORT_KEY = 'tv_sort_v1';
+    const VALID_THEMES = ['midnight', 'emerald', 'crimson', 'violet', 'amber'];
+    const VALID_SORTS = ['default', 'name_asc', 'name_desc'];
+    const THEME_ACCENT_HEX = {
+      midnight: '#3b82f6',
+      emerald: '#10b981',
+      crimson: '#f43f5e',
+      violet: '#8b5cf6',
+      amber: '#f59e0b'
+    };
+
+    function updateFaviconColor(hexColor) {
+      const faviconEl = document.getElementById('dynamicFavicon');
+      if (!faviconEl) return;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='${hexColor}'/><rect x='13' y='17' width='38' height='26' rx='6' fill='none' stroke='%23ffffff' stroke-width='4'/><polygon points='28,24 28,36 38,30' fill='%23ffffff'/><path d='M24 49h16' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/><circle cx='49' cy='15' r='5' fill='%23ef4444'/></svg>`;
+      faviconEl.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    }
+
+    const translator = createTranslator('lo');
+    const t = (key) => translator.t(key);
+
+    let currentTheme = 'midnight';
+    try { currentTheme = localStorage.getItem(STORAGE_THEME_KEY) || 'midnight'; } catch (_) {}
+    if (!VALID_THEMES.includes(currentTheme)) currentTheme = 'midnight';
+
+    let currentSort = 'default';
+    try { currentSort = localStorage.getItem(STORAGE_SORT_KEY) || 'default'; } catch (_) {}
+    if (!VALID_SORTS.includes(currentSort)) currentSort = 'default';
+
+    function applyTheme(themeName) {
+      currentTheme = VALID_THEMES.includes(themeName) ? themeName : 'midnight';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      updateFaviconColor(THEME_ACCENT_HEX[currentTheme] || '#3b82f6');
+      const themeSelectEl = document.getElementById('themeSelect');
+      if (themeSelectEl) themeSelectEl.value = currentTheme;
+      try { localStorage.setItem(STORAGE_THEME_KEY, currentTheme); } catch (_) {}
+    }
+
+    applyTheme(currentTheme);
+
+    const STORAGE_CHANNELS_KEY = 'tv_channels_v4';
+    const STORAGE_FAVS_KEY = 'tv_favorites_v4';
+    const ADMIN_SESSION_KEY = 'tv_admin_logged_in';
+    const ADMIN_PASSCODE = ['999', '222', '46'].join('');
+    const HLS_PROXY_URL = '';
+
+    function resolveStreamUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!/^https?:\/\//i.test(clean)) return clean;
+      const proxyBase = String(HLS_PROXY_URL || '').trim();
+      if (!proxyBase) return clean;
+      return `${proxyBase}${encodeURIComponent(clean)}`;
+    }
+
+    function maskStreamExtension(url = '') {
+      return String(url).replace(/\.m3u8(\?.*)?$/i, '');
+    }
+
+    let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || [...defaultChannels];
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
+    let isAdmin = false;
+    try {
+      isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    } catch (_) {}
+    let editingChannelId = null;
+    let currentChannel = null;
+    let hlsInstance = null;
+    let unsubscribeChannels = null;
+    let hasReceivedFirestoreSnapshot = false;
+
+    const videoEl = document.getElementById('videoPlayer');
+    const currentTitleEl = document.getElementById('currentTitle');
+    const currentCategoryEl = document.getElementById('currentCategory');
+    const streamStatusEl = document.getElementById('streamStatus');
+    const channelListEl = document.getElementById('channelList');
+    const channelCountEl = document.getElementById('channelCount');
+    const searchInputEl = document.getElementById('searchInput');
+    const categoryFilterEl = document.getElementById('categoryFilter');
+    const sortSelectEl = document.getElementById('sortSelect');
+    const qualitySelectEl = document.getElementById('qualitySelect');
+    const reloadStreamBtn = document.getElementById('reloadStreamBtn');
+    const reloadApiBtn = document.getElementById('reloadApiBtn');
+    const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+    const seedFirebaseBtn = document.getElementById('seedFirebaseBtn');
+    const m3uFileInput = document.getElementById('m3uFileInput');
+    const openM3uFileBtn = document.getElementById('openM3uFileBtn');
+
+    const openAboutBtn = document.getElementById('openAboutBtn');
+    const openContactBtn = document.getElementById('openContactBtn');
+    const openPrivacyBtn = document.getElementById('openPrivacyBtn');
+    const footerAboutBtn = document.getElementById('footerAboutBtn');
+    const footerContactBtn = document.getElementById('footerContactBtn');
+    const footerPrivacyBtn = document.getElementById('footerPrivacyBtn');
+
+    const aboutModal = document.getElementById('aboutModal');
+    const closeAboutModalBtn = document.getElementById('closeAboutModal');
+
+    const contactModal = document.getElementById('contactModal');
+    const closeContactModalBtn = document.getElementById('closeContactModal');
+    const contactNameInput = document.getElementById('contactNameInput');
+    const contactEmailInput = document.getElementById('contactEmailInput');
+    const contactMsgInput = document.getElementById('contactMsgInput');
+    const contactFeedbackEl = document.getElementById('contactFeedback');
+    const submitContactBtn = document.getElementById('submitContactBtn');
+
+    const privacyModal = document.getElementById('privacyModal');
+    const closePrivacyModalBtn = document.getElementById('closePrivacyModal');
+
+    const adminBadge = document.getElementById('adminBadge');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const adminModal = document.getElementById('adminModal');
+    const adminCodeInput = document.getElementById('adminCodeInput');
+    const adminErrorMsg = document.getElementById('adminErrorMsg');
+    const closeAdminModalBtn = document.getElementById('closeAdminModal');
+    const confirmAdminBtn = document.getElementById('confirmAdminBtn');
+
+    const addModal = document.getElementById('addModal');
+    const channelModalTitleEl = document.getElementById('channelModalTitle');
+    const newChannelUrlLabelEl = document.getElementById('newChannelUrlLabel');
+    const newChannelNameEl = document.getElementById('newChannelName');
+    const newChannelUrlEl = document.getElementById('newChannelUrl');
+    const newChannelCategoryEl = document.getElementById('newChannelCategory');
+    const newChannelLogoEl = document.getElementById('newChannelLogo');
+    const channelModalErrorEl = document.getElementById('channelModalError');
+    const openAddModalBtn = document.getElementById('openAddModal');
+    const closeAddModalBtn = document.getElementById('closeAddModal');
+    const saveChannelBtn = document.getElementById('saveChannelBtn');
+
+    const m3uUrlModal = document.getElementById('m3uUrlModal');
+    const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
+    const closeM3uUrlModalBtn = document.getElementById('closeM3uUrlModal');
+    const fetchM3uUrlBtn = document.getElementById('fetchM3uUrlBtn');
+
+    function rebuildSortOptions() {
+      if (!sortSelectEl) return;
+      sortSelectEl.innerHTML = `
+        <option value="default">${escapeHtml(t('sortDefault'))}</option>
+        <option value="name_asc">${escapeHtml(t('sortNameAsc'))}</option>
+        <option value="name_desc">${escapeHtml(t('sortNameDesc'))}</option>
+      `;
+      sortSelectEl.value = VALID_SORTS.includes(currentSort) ? currentSort : 'default';
+    }
+
+    function compareChannelNames(a, b, direction = 'asc') {
+      const nameA = String(a?.name || '').trim();
+      const nameB = String(b?.name || '').trim();
+      const result = nameA.localeCompare(nameB, ['lo', 'th', 'en', 'vi'], {
+        sensitivity: 'base',
+        numeric: true
+      });
+      return direction === 'desc' ? -result : result;
+    }
+
+    function sortChannelsList(list) {
+      if (currentSort === 'name_asc') {
+        return [...list].sort((a, b) => compareChannelNames(a, b, 'asc'));
+      }
+      if (currentSort === 'name_desc') {
+        return [...list].sort((a, b) => compareChannelNames(a, b, 'desc'));
+      }
+      return list;
+    }
+
+    function openPageModal(modalEl) {
+      if (!modalEl) return;
+      modalEl.classList.add('open');
+      if (analytics) {
+        try {
+          logEvent(analytics, 'open_info_page', { page: modalEl.id });
+        } catch (_) {}
+      }
+    }
+
+    openAboutBtn.onclick = () => openPageModal(aboutModal);
+    footerAboutBtn.onclick = () => openPageModal(aboutModal);
+    closeAboutModalBtn.onclick = () => aboutModal.classList.remove('open');
+
+    openContactBtn.onclick = () => {
+      contactFeedbackEl.textContent = '';
+      contactFeedbackEl.classList.remove('error');
+      openPageModal(contactModal);
+    };
+    footerContactBtn.onclick = () => {
+      contactFeedbackEl.textContent = '';
+      contactFeedbackEl.classList.remove('error');
+      openPageModal(contactModal);
+    };
+    closeContactModalBtn.onclick = () => contactModal.classList.remove('open');
+
+    openPrivacyBtn.onclick = () => openPageModal(privacyModal);
+    footerPrivacyBtn.onclick = () => openPageModal(privacyModal);
+    closePrivacyModalBtn.onclick = () => privacyModal.classList.remove('open');
+
+    submitContactBtn.onclick = async () => {
+      const name = contactNameInput.value.trim();
+      const contact = contactEmailInput.value.trim();
+      const message = contactMsgInput.value.trim();
+
+      if (!name || !message) {
+        contactFeedbackEl.textContent = t('contactRequiredErr');
+        contactFeedbackEl.classList.add('error');
+        return;
+      }
+
+      submitContactBtn.disabled = true;
+      contactFeedbackEl.textContent = '';
+      contactFeedbackEl.classList.remove('error');
+
+      try {
+        await addDoc(collection(db, MESSAGES_COLLECTION), {
+          name,
+          contact,
+          message,
+          lang: translator.getLang(),
+          createdAt: serverTimestamp()
+        });
+        contactNameInput.value = '';
+        contactEmailInput.value = '';
+        contactMsgInput.value = '';
+        contactFeedbackEl.textContent = t('contactSentOk');
+      } catch (err) {
+        console.error('Contact submit error:', err);
+        contactFeedbackEl.textContent = `${t('statusFirebaseError')}: ${err.message}`;
+        contactFeedbackEl.classList.add('error');
+      } finally {
+        submitContactBtn.disabled = false;
+      }
+    };
+
+    function resetQualityOptions(levels = []) {
+      const options = [`<option value="-1">${escapeHtml(t('qualityAuto'))}</option>`];
+      if (Array.isArray(levels) && levels.length > 1) {
+        const seen = new Set();
+        levels.forEach((lvl, idx) => {
+          const label = lvl.height
+            ? `${lvl.height}p${lvl.bitrate ? ` (${Math.round(lvl.bitrate / 1000)}k)` : ''}`
+            : `Lv.${idx + 1}`;
+          if (!seen.has(`${lvl.height}-${idx}`)) {
+            seen.add(`${lvl.height}-${idx}`);
+            options.push(`<option value="${idx}">${escapeHtml(label)}</option>`);
+          }
+        });
+      }
+      qualitySelectEl.innerHTML = options.join('');
+      qualitySelectEl.value = '-1';
+      qualitySelectEl.disabled = options.length <= 1;
+    }
+
+    function updateAdminUI() {
+      openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
+      seedFirebaseBtn.classList.toggle('is-hidden', !isAdmin);
+      openM3uFileBtn.classList.toggle('is-hidden', !isAdmin);
+      openM3uUrlModalBtn.classList.toggle('is-hidden', !isAdmin);
+      adminBadge.classList.toggle('is-hidden', !isAdmin);
+      adminToggleBtn.classList.remove('is-hidden');
+      adminToggleBtn.textContent = isAdmin ? t('logoutAdminBtn') : t('adminBtn');
+      renderChannels();
+    }
+
+    function setAdminLoggedIn(state) {
+      isAdmin = Boolean(state);
+      if (isAdmin) {
+        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (_) {}
+      } else {
+        editingChannelId = null;
+        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
+        addModal.classList.remove('open');
+      }
+      updateAdminUI();
+    }
+
+    function saveLocalCache() {
+      localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(channels));
+      localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+    }
+
+    function setStatus(msg, isError = false) {
+      streamStatusEl.textContent = msg;
+      streamStatusEl.style.color = isError ? '#f87171' : 'var(--accent)';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isSafeHttpUrl(raw) {
+      try {
+        const u = new URL(String(raw || '').trim());
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function normalizeFirestoreChannel(docSnap, idx) {
+      const data = docSnap.data() || {};
+      const url = String(data.url || '').trim();
+      if (!isSafeHttpUrl(url)) return null;
+
+      return {
+        id: String(data.id || docSnap.id).trim() || docSnap.id,
+        name: String(data.name || '').trim() || `Live Stream ${idx + 1}`,
+        category: String(data.category || '').trim() || 'General',
+        logo: isSafeHttpUrl(data.logo) ? String(data.logo).trim() : '',
+        url,
+        updatedAt: Number(data.updatedAt) || 0,
+        order: typeof data.order === 'number' ? data.order : idx
+      };
+    }
+
+    function applyFirestoreChannels(fetchedList, { autoPlayFirst = false } = {}) {
+      const sorted = [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+
+      if (sorted.length > 0) {
+        channels = sorted;
+      } else if (hasReceivedFirestoreSnapshot) {
+        channels = [...defaultChannels];
+      }
+
+      favorites = favorites.filter(id => channels.some(ch => ch.id === id));
+      saveLocalCache();
+      rebuildCategoryOptions();
+
+      if (currentChannel) {
+        const updatedCurrent = channels.find(ch => ch.id === currentChannel.id);
+        if (!updatedCurrent) {
+          currentChannel = null;
+          currentTitleEl.textContent = t('selectChannel');
+          currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
+          if (hlsInstance) {
+            hlsInstance.destroy();
+            hlsInstance = null;
+          }
+          videoEl.removeAttribute('src');
+          videoEl.load();
+        } else {
+          const urlChanged = currentChannel.url !== updatedCurrent.url;
+          currentChannel = updatedCurrent;
+          currentTitleEl.textContent = updatedCurrent.name;
+          currentCategoryEl.textContent = `${t('categoryPrefix')}${updatedCurrent.category || 'General'}`;
+          if (urlChanged) {
+            playChannel(updatedCurrent);
+            return;
+          }
+        }
+      } else if (autoPlayFirst && channels.length > 0) {
+        playChannel(channels[0]);
+        return;
+      }
+
+      renderChannels();
+    }
+
+    function subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad = true } = {}) {
+      if (unsubscribeChannels) {
+        unsubscribeChannels();
+        unsubscribeChannels = null;
+      }
+
+      setStatus(t('statusLoadingFirebase'));
+      let isFirstSnapshot = true;
+
+      unsubscribeChannels = onSnapshot(
+        collection(db, CHANNELS_COLLECTION),
+        (snapshot) => {
+          hasReceivedFirestoreSnapshot = true;
+          const list = [];
+          snapshot.forEach((docSnap, idx) => {
+            const ch = normalizeFirestoreChannel(docSnap, idx);
+            if (ch) list.push(ch);
+          });
+
+          const shouldAutoPlay = isFirstSnapshot && autoPlayFirstOnFirstLoad && !currentChannel;
+          isFirstSnapshot = false;
+
+          applyFirestoreChannels(list, { autoPlayFirst: shouldAutoPlay });
+          setStatus(t('statusFirebaseSynced'));
+        },
+        (error) => {
+          console.error('Firestore onSnapshot error:', error);
+          setStatus(`${t('statusFirebaseError')}: ${error.message}`, true);
+          if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) {
+            playChannel(channels[0]);
+          } else {
+            renderChannels();
+          }
+        }
+      );
+    }
+
+    async function fetchChannelsOnce({ autoPlayFirst = false } = {}) {
+      setStatus(t('statusLoadingFirebase'));
+      try {
+        const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
+        hasReceivedFirestoreSnapshot = true;
+        const list = [];
+        snap.forEach((docSnap, idx) => {
+          const ch = normalizeFirestoreChannel(docSnap, idx);
+          if (ch) list.push(ch);
+        });
+        applyFirestoreChannels(list, { autoPlayFirst });
+        setStatus(t('statusFirebaseSynced'));
+        return true;
+      } catch (error) {
+        console.error('Firestore getDocs error:', error);
+        setStatus(`${t('statusFirebaseError')}: ${error.message}`, true);
+        return false;
+      }
+    }
+
+    async function upsertChannelToFirestore(channelObj, isUpdate = false) {
+      const updatedAt = Number(channelObj.updatedAt) || Date.now();
+      const docRef = doc(db, CHANNELS_COLLECTION, channelObj.id);
+      const payload = {
+        id: channelObj.id,
+        name: channelObj.name,
+        url: channelObj.url,
+        logo: channelObj.logo || '',
+        category: channelObj.category || 'General',
+        updatedAt,
+        order: typeof channelObj.order === 'number' ? channelObj.order : 0,
+        serverUpdatedAt: serverTimestamp()
+      };
+
+      if (!isUpdate) {
+        payload.createdAt = serverTimestamp();
+      }
+
+      await setDoc(docRef, payload, { merge: true });
+    }
+
+    async function deleteChannelFromFirestore(channelOrId) {
+      const chId = typeof channelOrId === 'string' ? channelOrId : channelOrId?.id;
+      const chUrl = typeof channelOrId === 'object' ? String(channelOrId?.url || '').trim() : '';
+
+      const batch = writeBatch(db);
+      let hasDelete = false;
+
+      if (chId) {
+        batch.delete(doc(db, CHANNELS_COLLECTION, chId));
+        hasDelete = true;
+      }
+
+      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
+      snap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const docUrl = String(data.url || '').trim();
+        if (
+          (chId && (docSnap.id === chId || data.id === chId)) ||
+          (chUrl && docUrl === chUrl)
+        ) {
+          batch.delete(docSnap.ref);
+          hasDelete = true;
+        }
+      });
+
+      if (hasDelete) {
+        await batch.commit();
+      }
+    }
+
+    async function handleDeleteChannel(e, channel) {
+      e.stopPropagation();
+      if (!isAdmin || !channel) return;
+
+      try {
+        setStatus(t('statusLoadingFirebase'));
+        await deleteChannelFromFirestore(channel);
+
+        channels = channels.filter(c => c.id !== channel.id && c.url !== channel.url);
+        favorites = favorites.filter(id => id !== channel.id);
+        saveLocalCache();
+        rebuildCategoryOptions();
+        renderChannels();
+        setStatus(t('statusChannelDeleted'));
+      } catch (err) {
+        console.error('Delete channel error:', err);
+        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+      }
+    }
+
+    async function batchSaveChannelsToFirestore(list, replaceAll = false) {
+      if (replaceAll) {
+        const existingSnap = await getDocs(collection(db, CHANNELS_COLLECTION));
+        const deleteBatch = writeBatch(db);
+        let delCount = 0;
+        existingSnap.forEach((d) => {
+          deleteBatch.delete(d.ref);
+          delCount++;
+        });
+        if (delCount > 0) await deleteBatch.commit();
+      }
+
+      const chunkSize = 400;
+      const nowBase = Date.now();
+      for (let i = 0; i < list.length; i += chunkSize) {
+        const chunk = list.slice(i, i + chunkSize);
+        const batch = writeBatch(db);
+        chunk.forEach((ch, idx) => {
+          const chId = ch.id || makeChannelId(ch.url, i + idx);
+          const ref = doc(db, CHANNELS_COLLECTION, chId);
+          batch.set(ref, {
+            id: chId,
+            name: ch.name,
+            url: ch.url,
+            logo: ch.logo || '',
+            category: ch.category || 'General',
+            updatedAt: Number(ch.updatedAt) || (nowBase + i + idx),
+            order: typeof ch.order === 'number' ? ch.order : i + idx,
+            serverUpdatedAt: serverTimestamp()
+          }, { merge: true });
+        });
+        await batch.commit();
+      }
+    }
+
+    reloadApiBtn.addEventListener('click', async () => {
+      reloadApiBtn.disabled = true;
+      await fetchChannelsOnce({ autoPlayFirst: !currentChannel });
+      reloadApiBtn.disabled = false;
+    });
+
+    seedFirebaseBtn.addEventListener('click', async () => {
+      if (!isAdmin) return;
+      seedFirebaseBtn.disabled = true;
+      setStatus(t('statusLoadingFirebase'));
+      try {
+        await batchSaveChannelsToFirestore(defaultChannels, false);
+        setStatus(t('statusSeeded'));
+      } catch (err) {
+        console.error('Seed error:', err);
+        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+      } finally {
+        seedFirebaseBtn.disabled = false;
+      }
+    });
+
+    function rebuildCategoryOptions() {
+      const currentSelected = categoryFilterEl.value;
+      const categories = [...new Set(channels.map(c => c.category || 'General'))];
+
+      categoryFilterEl.innerHTML = `
+        <option value="ALL">${escapeHtml(t('allCategories'))}</option>
+        <option value="FAV">${escapeHtml(t('favoritesCategory'))}</option>
+        ${categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('')}
+      `;
+
+      if ([...categoryFilterEl.options].some(opt => opt.value === currentSelected)) {
+        categoryFilterEl.value = currentSelected;
+      } else {
+        categoryFilterEl.value = 'ALL';
+      }
+    }
+
+    function playChannel(channel) {
+      if (!channel) return;
+      currentChannel = channel;
+      currentTitleEl.textContent = channel.name;
+      currentCategoryEl.textContent = `${t('categoryPrefix')}${channel.category || 'General'}`;
+      setStatus(t('statusConnecting'));
+      resetQualityOptions([]);
+
+      if (analytics) {
+        try {
+          logEvent(analytics, 'select_channel', {
+            channel_id: channel.id,
+            channel_name: channel.name,
+            category: channel.category || 'General'
+          });
+        } catch (_) {}
+      }
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const url = channel.url.trim();
+      const playableUrl = resolveStreamUrl(url);
+      const isHls = url.toLowerCase().includes('.m3u8');
+
+      if (!HLS_PROXY_URL && window.location.protocol === 'https:' && url.startsWith('http://')) {
+        setStatus(t('statusStreamError'), true);
+      }
+
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new Hls({ enableWorker: true });
+        hlsInstance.loadSource(playableUrl);
+        hlsInstance.attachMedia(videoEl);
+
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          resetQualityOptions(data.levels || hlsInstance.levels || []);
+          setStatus(t('statusLive'));
+          videoEl.play().catch(() => {
+            setStatus(t('statusClickPlay'));
+          });
+        });
+
+        hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+          if (!data.fatal) return;
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+            hlsInstance.recoverMediaError();
+          } else {
+            setStatus(t('statusStreamError'), true);
+          }
+        });
+      } else {
+        videoEl.src = playableUrl;
+        videoEl.play()
+          .then(() => setStatus(t('statusPlaying')))
+          .catch(() => setStatus(t('statusStreamError'), true));
+      }
+
+      renderChannels();
+    }
+
+    qualitySelectEl.onchange = () => {
+      const levelIdx = Number(qualitySelectEl.value);
+      if (hlsInstance) {
+        hlsInstance.currentLevel = levelIdx;
+        hlsInstance.nextLevel = levelIdx;
+        setStatus(t('statusPlaying'));
+      }
+    };
+
+    function toggleFavorite(e, channelId) {
+      e.stopPropagation();
+      if (favorites.includes(channelId)) {
+        favorites = favorites.filter(id => id !== channelId);
+      } else {
+        favorites.push(channelId);
+      }
+      saveLocalCache();
+      renderChannels();
+    }
+
+    function openEditChannelModal(e, channel) {
+      e.stopPropagation();
+      if (!isAdmin || !channel) return;
+      editingChannelId = channel.id;
+      channelModalTitleEl.textContent = t('editChannelTitle');
+      newChannelNameEl.value = channel.name || '';
+      newChannelUrlEl.value = maskStreamExtension(channel.url || '');
+      newChannelCategoryEl.value = channel.category || 'General';
+      newChannelLogoEl.value = channel.logo || '';
+      channelModalErrorEl.textContent = '';
+      addModal.classList.add('open');
+      setTimeout(() => newChannelNameEl.focus(), 50);
+    }
+
+    function renderChannels() {
+      const keyword = searchInputEl.value.trim().toLowerCase();
+      const selectedCat = categoryFilterEl.value;
+
+      const filtered = channels.filter(ch => {
+        const matchName =
+          ch.name.toLowerCase().includes(keyword) ||
+          (ch.category || '').toLowerCase().includes(keyword);
+        const matchCat =
+          selectedCat === 'ALL' ||
+          (selectedCat === 'FAV' && favorites.includes(ch.id)) ||
+          ch.category === selectedCat;
+        return matchName && matchCat;
+      });
+
+      const sortedChannels = sortChannelsList(filtered);
+
+      channelCountEl.textContent = `${sortedChannels.length} ${t('channelUnit')}`;
+      channelListEl.innerHTML = '';
+
+      if (sortedChannels.length === 0) {
+        channelListEl.innerHTML = `<div style="color: var(--text-muted); text-align:center; padding: 16px; font-size: 0.85rem;">${escapeHtml(t('noChannelFound'))}</div>`;
+        return;
+      }
+
+      sortedChannels.forEach(ch => {
+        const item = document.createElement('div');
+        item.className = `channel-item ${currentChannel && currentChannel.id === ch.id ? 'active' : ''}`;
+        item.onclick = () => playChannel(ch);
+
+        const isFav = favorites.includes(ch.id);
+        const safeLogo = isSafeHttpUrl(ch.logo) ? ch.logo.trim() : '';
+        const logoHtml = safeLogo
+          ? `<img class="channel-logo" src="${escapeHtml(safeLogo)}" alt="" onerror="this.style.display='none'" />`
+          : '';
+
+        const adminButtonsHtml = isAdmin
+          ? `
+            <button type="button" class="icon-action-btn edit-btn" title="${escapeHtml(t('editBtnTitle'))}">✏️</button>
+            <button type="button" class="icon-action-btn delete-btn" title="${escapeHtml(t('deleteBtnTitle'))}">🗑️</button>
+          `
+          : '';
+
+        item.innerHTML = `
+          ${logoHtml}
+          <div class="channel-info">
+            <div class="channel-name">${escapeHtml(ch.name)}</div>
+            <div class="channel-cat">${escapeHtml(ch.category || 'General')}</div>
+          </div>
+          <div class="channel-actions">
+            ${adminButtonsHtml}
+            <button type="button" class="fav-btn ${isFav ? 'active' : ''}" title="${escapeHtml(t('favTitle'))}">★</button>
+          </div>
+        `;
+
+        item.querySelector('.fav-btn').onclick = (e) => toggleFavorite(e, ch.id);
+        const editBtn = item.querySelector('.edit-btn');
+        if (editBtn) editBtn.onclick = (e) => openEditChannelModal(e, ch);
+        const delBtn = item.querySelector('.delete-btn');
+        if (delBtn) delBtn.onclick = (e) => handleDeleteChannel(e, ch);
+
+        channelListEl.appendChild(item);
+      });
+    }
+
+    async function importChannelsList(newList, replaceExisting = false) {
+      if (!Array.isArray(newList) || newList.length === 0) {
+        alert(t('noChannelFound'));
+        return;
+      }
+
+      const nowTs = Date.now();
+      const prepared = newList.map((ch, idx) => ({
+        ...ch,
+        id: ch.id || makeChannelId(ch.url, idx),
+        updatedAt: Number(ch.updatedAt) || (nowTs + idx),
+        order: replaceExisting ? idx : -1 * (newList.length - idx)
+      }));
+
+      try {
+        setStatus(t('statusLoadingFirebase'));
+        await batchSaveChannelsToFirestore(prepared, replaceExisting);
+        setStatus(t('statusFirebaseSynced'));
+      } catch (err) {
+        console.error('Import to Firestore error:', err);
+        channels = replaceExisting ? prepared : [...prepared, ...channels];
+        saveLocalCache();
+        rebuildCategoryOptions();
+        renderChannels();
+        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+      }
+    }
+
+    adminToggleBtn.onclick = () => {
+      if (isAdmin) {
+        setAdminLoggedIn(false);
+        setStatus(t('adminLoggedOutMsg'));
+        return;
+      }
+      adminErrorMsg.textContent = '';
+      adminCodeInput.value = '';
+      adminModal.classList.add('open');
+      setTimeout(() => adminCodeInput.focus(), 50);
+    };
+
+    closeAdminModalBtn.onclick = () => {
+      adminModal.classList.remove('open');
+      adminCodeInput.value = '';
+      adminErrorMsg.textContent = '';
+    };
+
+    function verifyAdminPasscode() {
+      const entered = adminCodeInput.value.trim();
+      if (entered === ADMIN_PASSCODE) {
+        setAdminLoggedIn(true);
+        adminModal.classList.remove('open');
+        adminCodeInput.value = '';
+        adminErrorMsg.textContent = '';
+        setStatus(t('adminLoggedInMsg'));
+      } else {
+        adminErrorMsg.textContent = t('adminWrongCode');
+      }
+    }
+
+    confirmAdminBtn.onclick = verifyAdminPasscode;
+    adminCodeInput.onkeydown = (e) => {
+      if (e.key === 'Enter') verifyAdminPasscode();
+    };
+
+    resetDefaultBtn.onclick = async () => {
+      channels = [...defaultChannels];
+      saveLocalCache();
+      rebuildCategoryOptions();
+      renderChannels();
+      if (channels.length > 0) playChannel(channels[0]);
+      setStatus(t('statusResetDone'));
+    };
+
+    m3uFileInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const parsed = parseM3U(String(event.target.result || ''));
+        importChannelsList(parsed, true);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    openM3uUrlModalBtn.onclick = () => m3uUrlModal.classList.add('open');
+    closeM3uUrlModalBtn.onclick = () => m3uUrlModal.classList.remove('open');
+
+    fetchM3uUrlBtn.onclick = async () => {
+      const url = document.getElementById('m3uUrlInput').value.trim();
+      if (!url) return;
+
+      try {
+        setStatus(t('statusConnecting'));
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const parsed = parseM3U(text);
+        await importChannelsList(parsed, false);
+        document.getElementById('m3uUrlInput').value = '';
+        m3uUrlModal.classList.remove('open');
+      } catch (err) {
+        setStatus(t('statusStreamError'), true);
+      }
+    };
+
+    openAddModalBtn.onclick = () => {
+      if (!isAdmin) return;
+      editingChannelId = null;
+      channelModalTitleEl.textContent = t('addModalTitle');
+      newChannelNameEl.value = '';
+      newChannelUrlEl.value = '';
+      newChannelCategoryEl.value = 'General';
+      newChannelLogoEl.value = '';
+      channelModalErrorEl.textContent = '';
+      addModal.classList.add('open');
+      setTimeout(() => newChannelNameEl.focus(), 50);
+    };
+
+    closeAddModalBtn.onclick = () => {
+      editingChannelId = null;
+      addModal.classList.remove('open');
+    };
+
+    saveChannelBtn.onclick = async () => {
+      if (!isAdmin) return;
+      const chName = newChannelNameEl.value.trim();
+      const existing = editingChannelId ? channels.find(c => c.id === editingChannelId) : null;
+      let chUrl = newChannelUrlEl.value.trim();
+      if (existing && chUrl === maskStreamExtension(existing.url)) {
+        chUrl = existing.url;
+      }
+      const chCategory = newChannelCategoryEl.value.trim() || 'General';
+      const chLogo = newChannelLogoEl.value.trim();
+      const nowTs = Date.now();
+
+      if (!chName || !chUrl || !isSafeHttpUrl(chUrl)) {
+        channelModalErrorEl.textContent = t('statusStreamError');
+        return;
+      }
+
+      saveChannelBtn.disabled = true;
+      channelModalErrorEl.textContent = '';
+
+      try {
+        if (editingChannelId) {
+          const urlChanged = existing && existing.url !== chUrl;
+          const updatedCh = {
+            id: editingChannelId,
+            name: chName,
+            url: chUrl,
+            category: chCategory,
+            logo: isSafeHttpUrl(chLogo) ? chLogo : '',
+            updatedAt: nowTs,
+            order: existing && typeof existing.order === 'number' ? existing.order : 0
+          };
+          await upsertChannelToFirestore(updatedCh, true);
+          if (currentChannel && currentChannel.id === editingChannelId) {
+            currentChannel = updatedCh;
+            currentTitleEl.textContent = updatedCh.name;
+            currentCategoryEl.textContent = `${t('categoryPrefix')}${updatedCh.category}`;
+            if (urlChanged) {
+              playChannel(updatedCh);
+            }
+          }
+          setStatus(t('statusChannelUpdated'));
+        } else {
+          const minOrder = channels.reduce((min, c) => Math.min(min, typeof c.order === 'number' ? c.order : 0), 0);
+          const newChId = `${makeChannelId(chUrl, nowTs)}-${Math.random().toString(36).slice(2, 6)}`;
+          const newCh = {
+            id: newChId,
+            name: chName,
+            url: chUrl,
+            category: chCategory,
+            logo: isSafeHttpUrl(chLogo) ? chLogo : '',
+            updatedAt: nowTs,
+            order: minOrder - 1
+          };
+          await upsertChannelToFirestore(newCh, false);
+          playChannel(newCh);
+          setStatus(t('statusChannelSaved'));
+        }
+
+        editingChannelId = null;
+        addModal.classList.remove('open');
+      } catch (err) {
+        console.error('Save channel error:', err);
+        channelModalErrorEl.textContent = `${t('statusFirebaseError')}: ${err.message}`;
+      } finally {
+        saveChannelBtn.disabled = false;
+      }
+    };
+
+    reloadStreamBtn.onclick = () => {
+      if (currentChannel) playChannel(currentChannel);
+    };
+
+    searchInputEl.oninput = renderChannels;
+    categoryFilterEl.onchange = renderChannels;
+
+    if (sortSelectEl) {
+      sortSelectEl.addEventListener('change', (e) => {
+        currentSort = VALID_SORTS.includes(e.target.value) ? e.target.value : 'default';
+        try { localStorage.setItem(STORAGE_SORT_KEY, currentSort); } catch (_) {}
+        renderChannels();
+      });
+    }
+
+    function applyLanguage(lang) {
+      const activeLang = translator.setLang(lang);
+      document.documentElement.lang = activeLang;
+      document.title = t('pageTitle');
+
+      const langSelectEl = document.getElementById('langSelect');
+      if (langSelectEl) langSelectEl.value = activeLang;
+
+      document.getElementById('brandTitleText').textContent = t('brandTitle');
+      searchInputEl.placeholder = t('searchPlaceholder');
+      openAboutBtn.textContent = t('aboutBtn');
+      openContactBtn.textContent = t('contactBtn');
+      openPrivacyBtn.textContent = t('privacyBtn');
+      footerAboutBtn.textContent = t('aboutTitle');
+      footerContactBtn.textContent = t('contactTitle');
+      footerPrivacyBtn.textContent = t('privacyTitle');
+
+      reloadApiBtn.textContent = t('reloadApiBtn');
+      reloadApiBtn.title = t('reloadApiTitle');
+      openM3uFileBtn.childNodes[0].textContent = t('openM3uFile') + ' ';
+      openM3uUrlModalBtn.textContent = t('openM3uUrl');
+      openAddModalBtn.textContent = t('addChannelBtn');
+      resetDefaultBtn.textContent = t('resetBtn');
+
+      if (!currentChannel) {
+        currentTitleEl.textContent = t('selectChannel');
+        currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
+      } else {
+        currentTitleEl.textContent = currentChannel.name;
+        currentCategoryEl.textContent = `${t('categoryPrefix')}${currentChannel.category || 'General'}`;
+      }
+
+      document.querySelector('#qualityLabelWrap span').textContent = t('qualityLabel');
+      resetQualityOptions(hlsInstance && hlsInstance.levels ? hlsInstance.levels : []);
+      reloadStreamBtn.textContent = t('reloadBtn');
+
+      document.getElementById('aboutModalTitle').textContent = t('aboutTitle');
+      document.getElementById('aboutModalContent').innerHTML = t('aboutBody');
+      closeAboutModalBtn.textContent = t('closeBtn');
+
+      document.getElementById('contactModalTitle').textContent = t('contactTitle');
+      document.getElementById('contactInfoBox').innerHTML = t('contactInfo');
+      document.getElementById('contactNameLabel').textContent = t('contactNameLabel');
+      contactNameInput.placeholder = t('contactNamePlaceholder');
+      document.getElementById('contactEmailLabel').textContent = t('contactEmailLabel');
+      contactEmailInput.placeholder = t('contactEmailPlaceholder');
+      document.getElementById('contactMsgLabel').textContent = t('contactMsgLabel');
+      contactMsgInput.placeholder = t('contactMsgPlaceholder');
+      closeContactModalBtn.textContent = t('cancelBtn');
+      submitContactBtn.textContent = t('contactSendBtn');
+
+      document.getElementById('privacyModalTitle').textContent = t('privacyTitle');
+      document.getElementById('privacyModalContent').innerHTML = t('privacyBody');
+      closePrivacyModalBtn.textContent = t('closeBtn');
+
+      document.querySelector('#adminModal h3').textContent = t('adminModalTitle');
+      adminCodeInput.placeholder = t('adminCodePlaceholder');
+      closeAdminModalBtn.textContent = t('cancelBtn');
+      confirmAdminBtn.textContent = t('confirmBtn');
+
+      channelModalTitleEl.textContent = editingChannelId ? t('editChannelTitle') : t('addModalTitle');
+      if (newChannelUrlLabelEl) newChannelUrlLabelEl.textContent = t('newChUrlLabel');
+      newChannelNameEl.placeholder = t('newChNamePlaceholder');
+      newChannelUrlEl.placeholder = t('newChUrlPlaceholder');
+      newChannelCategoryEl.placeholder = t('newChCatPlaceholder');
+      closeAddModalBtn.textContent = t('cancelBtn');
+      saveChannelBtn.textContent = t('saveBtn');
+
+      updateAdminUI();
+      rebuildCategoryOptions();
+      rebuildSortOptions();
+      renderChannels();
+    }
+
+    document.getElementById('themeSelect').addEventListener('change', (e) => {
+      applyTheme(e.target.value);
+    });
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      applyLanguage(e.target.value);
+    });
+
+    resetQualityOptions([]);
+    applyLanguage(translator.getLang());
+    rebuildCategoryOptions();
+    rebuildSortOptions();
+    renderChannels();
+    subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad: true });
+  </script>
+</body>
+</html>
