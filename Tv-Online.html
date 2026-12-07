@@ -2556,6 +2556,47 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
     });
 
     applyLanguage(currentLang);
+    let firestoreChannels = [];
+
+function rebuildAllChannels() {
+  const fsIds = new Set(firestoreChannels.map(ch => ch.id));
+  const nonFsChannels = channels.filter(ch => !ch.fromFirestore && !fsIds.has(ch.id));
+  channels = [...firestoreChannels, ...nonFsChannels];
+  favorites = favorites.filter(id => channels.some(ch => ch.id === id));
+  saveData();
+  rebuildCategoryOptions();
+  renderChannels();
+}
+
+onSnapshot(channelsColRef, (snapshot) => {
+  const remoteList = [];
+  snapshot.forEach((snapDoc) => {
+    const d = snapDoc.data() || {};
+    if (isSafeHttpUrl(d.url)) {
+      remoteList.push({
+        id: d.id || snapDoc.id,
+        name: d.name || 'Live Channel',
+        url: d.url.trim(),
+        logo: isSafeHttpUrl(d.logo) ? d.logo.trim() : '',
+        category: d.category || 'General',
+        updatedAt: Number(d.updatedAt) || 0,
+        fromFirestore: true
+      });
+    }
+  });
+
+  remoteList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  firestoreChannels = remoteList;
+
+  if (firestoreChannels.length > 0) {
+    rebuildAllChannels();
+    if (!currentChannel && channels.length > 0) {
+      playChannel(channels[0]);
+    }
+  }
+}, (err) => {
+  console.warn('Firestore listener error:', err);
+});
   </script>
 </body>
 </html>
