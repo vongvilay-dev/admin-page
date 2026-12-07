@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ສູນລວມລິ້ງ - Link Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #283548;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Noto Sans Lao", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, var(--bg) 55%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .profile {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+    }
+
+    .profile h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .profile p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .search-box {
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .link-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .link-item:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .link-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .link-info {
+      min-width: 0;
+    }
+
+    .link-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 0;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="profile">
+      <div class="avatar">LH</div>
+      <h1>ລວມລິ້ງທີ່ສຳຄັນ</h1>
+      <p>ເລືອກລິ້ງດ້ານລຸ່ມເພື່ອເຂົ້າຫາໜ້າຕ່າງໆໄດ້ທັນທີ</p>
+    </header>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ຄົ້ນຫາຊື່ລິ້ງ ຫຼື ຄຳອະທິບາຍ..." />
+    </div>
+
+    <main class="link-list" id="linkList"></main>
+    <div class="empty" id="emptyState">ບໍ່ພົບລິ້ງທີ່ຄົ້ນຫາ</div>
+
+    <footer>ສ້າງດ້ວຍ HTML, CSS &amp; JavaScript</footer>
+  </div>
+
+  <script>
+    // ແກ້ໄຂລາຍການລິ້ງຂອງທ່ານໄດ້ທີ່ນີ້
+    const links = [
+      {
+        icon: "01",
+        title: "ໜ້າຫຼັກ / ພອດໂຟລິໂອ",
+        desc: "ຂໍ້ມູນສ່ວນຕົວ ແລະ ຜົນງານຕ່າງໆ",
+        url: "https://example.com"
+      },
+      {
+        icon: "02",
+        title: "ໂປຣເຈັກ & ຊອດໂຄດ",
+        desc: "ລວມຄັງໂຄດ ແລະ ລະບົບທີ່ພັດທະນາ",
+        url: "https://github.com"
+      },
+      {
+        icon: "03",
+        title: "ຫ້ອງຮຽນ / ເອກະສານອ່ານ",
+        desc: "ບົດຮຽນ ແລະ ແຫຼ່ງຄວາມຮູ້ເພີ່ມເຕີມ",
+        url: "https://developer.mozilla.org"
+      },
+      {
+        icon: "04",
+        title: "ຕິດຕໍ່ສື່ສານ",
+        desc: "ຊ່ອງທາງຕິດຕໍ່ ແລະ ໂຊຊຽວມີເດຍ",
+        url: "https://example.com/contact"
+      }
+    ];
+
+    const linkListEl = document.getElementById("linkList");
+    const searchInputEl = document.getElementById("searchInput");
+    const emptyStateEl = document.getElementById("emptyState");
+
+    function renderLinks(items) {
+      linkListEl.innerHTML = "";
+
+      if (items.length === 0) {
+        emptyStateEl.style.display = "block";
+        return;
+      }
+
+      emptyStateEl.style.display = "none";
+
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "link-item";
+
+        const anchor = document.createElement("a");
+        anchor.className = "link-main";
+        anchor.href = item.url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.textContent = item.icon;
+
+        const info = document.createElement("div");
+        info.className = "link-info";
+
+        const title = document.createElement("div");
+        title.className = "link-title";
+        title.textContent = item.title;
+
+        const desc = document.createElement("div");
+        desc.className = "link-desc";
+        desc.textContent = item.desc;
+
+        info.append(title, desc);
+        anchor.append(badge, info);
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.type = "button";
+        copyBtn.textContent = "ກັອບປີ້";
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(item.url);
+            copyBtn.textContent = "ກັອບປີ້ແລ້ວ";
+            setTimeout(() => {
+              copyBtn.textContent = "ກັອບປີ້";
+            }, 1500);
+          } catch {
+            copyBtn.textContent = "ຜິດພາດ";
+          }
+        });
+
+        card.append(anchor, copyBtn);
+        linkListEl.appendChild(card);
+      });
+    }
+
+    searchInputEl.addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const filtered = links.filter(
+        (l) =>
+          l.title.toLowerCase().includes(q) ||
+          l.desc.toLowerCase().includes(q) ||
+          l.url.toLowerCase().includes(q)
+      );
+      renderLinks(filtered);
+    });
+
+    renderLinks(links);
+  </script>
+</body>
+</html>
