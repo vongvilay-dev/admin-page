@@ -153,7 +153,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       flex-shrink: 0;
     }
 
@@ -232,25 +232,24 @@
   </div>
 
   <script>
-    // ລາຍຊື່ໄຟລ໌ HTML / ໂຟນເດີໃນ Repository admin-page
     const pages = [
       {
         tag: "RADIO",
         title: "Radio Online",
         file: "./Radio-Online.html",
-        desc: "ຟັງວິທະຍຸອອນລາຍ (Radio-Online.html)"
+        desc: "ຟັງວິທະຍຸອອນລາຍ "
       },
       {
         tag: "TV",
         title: "TV Online",
-        file: "./Tv-Online/",
-        desc: "ເບິ່ງທີວີອອນລາຍ (Tv-Online/)"
+        file: "./Tv-Online/Tv-Online.html",
+        desc: "ເບິ່ງທີວີອອນລາຍ "
       },
       {
         tag: "STORE",
         title: "Vong Store",
         file: "./vong-store.html",
-        desc: "ໜ້າຮ້ານຄ້າ / ບໍລິການ (vong-store.html)"
+        desc: "ໜ້າຮ້ານຄ້າ / ບໍລິການ "
       }
     ];
 
@@ -312,7 +311,8 @@
         copyBtn.type = "button";
         copyBtn.className = "copy-btn";
         copyBtn.textContent = "ກັອບປີ້ລິ້ງ";
-        copyBtn.addEventListener("click", async () => {
+        copyBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
           try {
             await navigator.clipboard.writeText(getFullUrl(page.file));
             copyBtn.textContent = "ກັອບປີ້ແລ້ວ";
