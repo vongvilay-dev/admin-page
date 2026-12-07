@@ -165,7 +165,7 @@
 
     .container {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 410px);
+      grid-template-columns: minmax(0, 1fr) clamp(320px, 29vw, 430px);
       gap: clamp(14px, 2vw, 22px);
       padding: clamp(12px, 2.2vw, 24px);
       max-width: 1680px;
@@ -359,6 +359,14 @@
       color: #fca5a5;
     }
 
+    .btn-mini-edit {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
     .sidebar {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -420,7 +428,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       transition: 0.18s ease;
       min-width: 0;
@@ -465,6 +473,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .channel-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .fav-btn {
@@ -627,7 +642,7 @@
       </label>
       <button id="openM3uUrlModal" class="is-hidden">ໂຫຼດ .M3U ຈາກ URL</button>
       <button class="btn-primary is-hidden" id="openAddModal">+ ເພີ່ມຊ່ອງ</button>
-      <button class="btn-admin is-hidden" id="adminToggleBtn">ແອັດມິນ</button>
+      <button class="btn-admin" id="adminToggleBtn">ແອັດມິນ</button>
       <button id="resetDefaultBtn" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
     </div>
   </header>
@@ -713,6 +728,20 @@
       <div class="modal-actions">
         <button id="closeAddModal">ຍົກເລີກ</button>
         <button class="btn-primary" id="saveChannelBtn">ບັນທຶກ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ແກ້ໄຂຊ່ອງ -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>ແກ້ໄຂຊ່ອງໂທລະພາບ</h3>
+      <input type="text" id="editChannelName" placeholder="ຊື່ຊ່ອງ" />
+      <input type="url" id="editChannelUrl" placeholder="ລິ້ງສາຍສົດ (.m3u8 ຫຼື .mp4)" />
+      <input type="text" id="editChannelCategory" placeholder="ໝວດໝູ່" />
+      <div class="modal-actions">
+        <button id="closeEditModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="updateChannelBtn">ບັນທຶກການແກ້ໄຂ</button>
       </div>
     </div>
   </div>
@@ -1010,6 +1039,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
     let workerItems = [];
     let currentChannel = null;
+    let editingChannelId = null;
     let hlsInstance = null;
 
     const videoEl = document.getElementById('videoPlayer');
@@ -1048,6 +1078,13 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     const closeAddModalBtn = document.getElementById('closeAddModal');
     const saveChannelBtn = document.getElementById('saveChannelBtn');
 
+    const editModal = document.getElementById('editModal');
+    const editChannelNameInput = document.getElementById('editChannelName');
+    const editChannelUrlInput = document.getElementById('editChannelUrl');
+    const editChannelCategoryInput = document.getElementById('editChannelCategory');
+    const closeEditModalBtn = document.getElementById('closeEditModal');
+    const updateChannelBtn = document.getElementById('updateChannelBtn');
+
     const m3uUrlModal = document.getElementById('m3uUrlModal');
     const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
     const closeM3uUrlModalBtn = document.getElementById('closeM3uUrlModal');
@@ -1084,21 +1121,21 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     }
 
     function updateAdminUI() {
-      // ซ่อนปุ่มแอดมินและเครื่องมือจัดการเมื่อไม่ได้ล็อกอิน
-      openAddModalBtn.classList.add('is-hidden');
-      openM3uFileBtn.classList.add('is-hidden');
-      openM3uUrlModalBtn.classList.add('is-hidden');
-      adminToggleBtn.classList.add('is-hidden');
+      openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
+      openM3uFileBtn.classList.toggle('is-hidden', !isAdmin);
+      openM3uUrlModalBtn.classList.toggle('is-hidden', !isAdmin);
       adminBadge.classList.toggle('is-hidden', !isAdmin);
       workerAdminBar.classList.toggle('is-hidden', !isAdmin);
-      if (isAdmin) {
-        openAddModalBtn.classList.remove('is-hidden');
-        adminToggleBtn.classList.remove('is-hidden');
-        adminToggleBtn.textContent = 'ອອກຈາກແອັດມິນ';
-      } else {
-        adminToggleBtn.textContent = 'ແອັດມິນ';
+      adminToggleBtn.textContent = isAdmin ? 'ອອກຈາກແອັດມິນ' : 'ແອັດມິນ';
+
+      if (!isAdmin) {
+        addModal.classList.remove('open');
+        editModal.classList.remove('open');
+        editingChannelId = null;
       }
+
       renderWorkerItems();
+      renderChannels();
     }
 
     function setAdminLoggedIn(state) {
@@ -1107,7 +1144,6 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
         sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
       } else {
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        addModal.classList.remove('open');
       }
       updateAdminUI();
     }
@@ -1371,6 +1407,59 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       renderChannels();
     }
 
+    function openEditChannelModal(e, channelId) {
+      e.stopPropagation();
+      if (!isAdmin) return;
+      const target = channels.find(c => c.id === channelId);
+      if (!target) return;
+
+      editingChannelId = target.id;
+      editChannelNameInput.value = target.name || '';
+      editChannelUrlInput.value = target.url || '';
+      editChannelCategoryInput.value = target.category || 'General';
+      editModal.classList.add('open');
+      setTimeout(() => editChannelNameInput.focus(), 50);
+    }
+
+    function deleteChannelById(e, channelId) {
+      e.stopPropagation();
+      if (!isAdmin) return;
+      const target = channels.find(c => c.id === channelId);
+      if (!target) return;
+
+      if (!confirm(`ຕ້ອງການລົບຊ່ອງ "${target.name}" ແທ້ບໍ່?`)) return;
+
+      const idx = channels.findIndex(c => c.id === channelId);
+      channels = channels.filter(c => c.id !== channelId);
+      favorites = favorites.filter(id => id !== channelId);
+      saveData();
+      rebuildCategoryOptions();
+
+      if (currentChannel && currentChannel.id === channelId) {
+        if (hlsInstance) {
+          hlsInstance.destroy();
+          hlsInstance = null;
+        }
+        videoEl.removeAttribute('src');
+        videoEl.load();
+        currentChannel = null;
+
+        if (channels.length > 0) {
+          const nextCh = channels[Math.min(idx, channels.length - 1)];
+          playChannel(nextCh);
+        } else {
+          currentTitleEl.textContent = 'ເລືອກຊ່ອງເພື່ອຮັບຊົມ';
+          currentCategoryEl.textContent = 'ໝວດໝູ່: -';
+          resetQualityOptions([]);
+          setStatus('ລົບຊ່ອງສຳເລັດ');
+          renderChannels();
+        }
+      } else {
+        renderChannels();
+        setStatus(`ລົບຊ່ອງ "${target.name}" ແລ້ວ`);
+      }
+    }
+
     function renderChannels() {
       const keyword = searchInputEl.value.trim().toLowerCase();
       const selectedCat = categoryFilterEl.value;
@@ -1411,10 +1500,23 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
             <div class="channel-name">${escapeHtml(ch.name)}</div>
             <div class="channel-cat">${escapeHtml(ch.category || 'General')}</div>
           </div>
-          <button class="fav-btn ${isFav ? 'active' : ''}" title="ຊ່ອງທີ່ມັກ">★</button>
+          <div class="channel-actions">
+            ${
+              isAdmin
+                ? `<button type="button" class="btn-mini-edit" title="ແກ້ໄຂຊ່ອງ">ແກ້ໄຂ</button>
+                   <button type="button" class="btn-mini-danger" title="ລົບຊ່ອງ">ລົບ</button>`
+                : ''
+            }
+            <button type="button" class="fav-btn ${isFav ? 'active' : ''}" title="ຊ່ອງທີ່ມັກ">★</button>
+          </div>
         `;
 
         item.querySelector('.fav-btn').onclick = (e) => toggleFavorite(e, ch.id);
+        if (isAdmin) {
+          item.querySelector('.btn-mini-edit').onclick = (e) => openEditChannelModal(e, ch.id);
+          item.querySelector('.btn-mini-danger').onclick = (e) => deleteChannelById(e, ch.id);
+        }
+
         channelListEl.appendChild(item);
       });
     }
@@ -1556,6 +1658,51 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       addModal.classList.remove('open');
     };
 
+    closeEditModalBtn.onclick = () => {
+      editModal.classList.remove('open');
+      editingChannelId = null;
+    };
+
+    updateChannelBtn.onclick = () => {
+      if (!isAdmin || !editingChannelId) return;
+      const name = editChannelNameInput.value.trim();
+      const url = editChannelUrlInput.value.trim();
+      const category = editChannelCategoryInput.value.trim() || 'General';
+
+      if (!name || !url) {
+        alert('ກະລຸນາປ້ອນຊື່ຊ່ອງ ແລະ ລິ້ງສາຍສົດ');
+        return;
+      }
+
+      const idx = channels.findIndex(c => c.id === editingChannelId);
+      if (idx === -1) return;
+
+      const urlChanged = channels[idx].url !== url;
+      channels[idx] = {
+        ...channels[idx],
+        name,
+        url,
+        category
+      };
+
+      saveData();
+      rebuildCategoryOptions();
+      renderChannels();
+
+      if (currentChannel && currentChannel.id === editingChannelId) {
+        currentChannel = channels[idx];
+        currentTitleEl.textContent = currentChannel.name;
+        currentCategoryEl.textContent = `ໝວດໝູ່: ${currentChannel.category || 'General'}`;
+        if (urlChanged) {
+          playChannel(currentChannel);
+        }
+      }
+
+      editModal.classList.remove('open');
+      editingChannelId = null;
+      setStatus(`ແກ້ໄຂຊ່ອງ "${name}" ສຳເລັດ`);
+    };
+
     reloadStreamBtn.onclick = () => {
       if (currentChannel) playChannel(currentChannel);
     };
@@ -1571,16 +1718,17 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       playChannel(channels[0]);
     }
     loadWorkerItems();
+
     const SHOW_WORKER_BOX = false; // ປ່ຽນເປັນ true ຖ້າຕ້ອງການສະແດງກ່ອງຄືນ
 
-function toggleWorkerPanel(show) {
-  const panel = document.getElementById('workerPanel');
-  if (!panel) return;
-  panel.style.display = show ? '' : 'none';
-}
+    function toggleWorkerPanel(show) {
+      const panel = document.getElementById('workerPanel');
+      if (!panel) return;
+      panel.style.display = show ? '' : 'none';
+    }
 
-// ເອີ້ນໃຊ້ຕອນເລີ່ມຕົ້ນໜ້າເວັບ
-toggleWorkerPanel(SHOW_WORKER_BOX);
+    // ເອີ້ນໃຊ້ຕອນເລີ່ມຕົ້ນໜ້າເວັບ
+    toggleWorkerPanel(SHOW_WORKER_BOX);
   </script>
 </body>
 </html>
