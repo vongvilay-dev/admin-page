@@ -1637,6 +1637,7 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
 
     let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || defaultChannels;
     let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
+    let firestoreChannels = [];
     let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
     let workerItems = [];
     let currentChannel = null;
@@ -1681,10 +1682,20 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
     const saveChannelBtn = document.getElementById('saveChannelBtn');
     const addErrorMsg = document.getElementById('addErrorMsg');
 
+    const addNameInput = document.getElementById('newChannelName');
+    const addUrlInput = document.getElementById('newChannelUrl');
+    const addLogoInput = document.getElementById('newChannelLogo');
+    const addCategoryInput = document.getElementById('newChannelCategory');
+
     const editModal = document.getElementById('editModal');
     const closeEditModalBtn = document.getElementById('closeEditModal');
     const updateChannelBtn = document.getElementById('updateChannelBtn');
     const editErrorMsg = document.getElementById('editErrorMsg');
+
+    const editNameInput = document.getElementById('editChannelName');
+    const editUrlInput = document.getElementById('editChannelUrl');
+    const editLogoInput = document.getElementById('editChannelLogo');
+    const editCategoryInput = document.getElementById('editChannelCategory');
 
     const m3uUrlModal = document.getElementById('m3uUrlModal');
     const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
@@ -1752,7 +1763,28 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
       localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
     }
 
+    function buildChannelPayload({ id, name, url, logo, category, updatedAt = Date.now() }) {
+      const cleanUpdatedAt = Number(updatedAt) || Date.now();
+      const cleanId = String(id || '').trim() || makeChannelId(url, cleanUpdatedAt);
+      const cleanName = String(name || '').trim();
+      const cleanUrl = String(url || '').trim();
+      const cleanLogo = String(logo || '').trim();
+      const cleanCategory = String(category || '').trim() || 'General';
+
+      return {
+        id: cleanId,
+        name: cleanName,
+        url: cleanUrl,
+        logo: cleanLogo,
+        category: cleanCategory,
+        updatedAt: cleanUpdatedAt,
+        isCustom: true,
+        fromFirestore: true
+      };
+    }
+
     async function syncChannelToFirestore(channel) {
+      const updatedAt = Number(channel.updatedAt) || Date.now();
       try {
         await setDoc(doc(channelsColRef, channel.id), {
           id: channel.id,
@@ -1760,7 +1792,7 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
           url: channel.url,
           logo: channel.logo || '',
           category: channel.category || 'General',
-          updatedAt: Date.now()
+          updatedAt
         }, { merge: true });
       } catch (err) {
         console.warn('Firestore save fallback to localStorage:', err);
@@ -1775,34 +1807,25 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
       }
     }
 
-    function mergeFirestoreChannels(remoteList) {
-      if (!Array.isArray(remoteList) || remoteList.length === 0) return;
-
-      const remoteById = new Map(remoteList.map(ch => [ch.id, ch]));
-      const merged = [];
-
-      remoteList.forEach(ch => merged.push({ ...ch, fromFirestore: true }));
-
-      channels.forEach(ch => {
-        if (!remoteById.has(ch.id)) {
-          merged.push(ch);
-        }
-      });
-
-      channels = merged;
+    function rebuildAllChannels() {
+      const fsIds = new Set(firestoreChannels.map(ch => ch.id));
+      const nonFsChannels = channels.filter(ch => !ch.fromFirestore && !fsIds.has(ch.id));
+      channels = [...firestoreChannels, ...nonFsChannels];
       favorites = favorites.filter(id => channels.some(ch => ch.id === id));
       saveData();
       rebuildCategoryOptions();
       renderChannels();
 
-      if (currentChannel && remoteById.has(currentChannel.id)) {
-        const updatedCurr = remoteById.get(currentChannel.id);
-        const urlChanged = currentChannel.url !== updatedCurr.url;
-        currentChannel = updatedCurr;
-        currentTitleEl.textContent = currentChannel.name;
-        currentCategoryEl.textContent = `${t('categoryPrefix')}${currentChannel.category || 'General'}`;
-        if (urlChanged) {
-          playChannel(currentChannel);
+      if (currentChannel) {
+        const latestCurrent = channels.find(ch => ch.id === currentChannel.id);
+        if (latestCurrent) {
+          const urlChanged = currentChannel.url !== latestCurrent.url;
+          currentChannel = latestCurrent;
+          currentTitleEl.textContent = currentChannel.name;
+          currentCategoryEl.textContent = `${t('categoryPrefix')}${currentChannel.category || 'General'}`;
+          if (urlChanged) {
+            playChannel(currentChannel);
+          }
         }
       }
     }
@@ -1818,14 +1841,20 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
             url: d.url.trim(),
             logo: isSafeHttpUrl(d.logo) ? d.logo.trim() : '',
             category: d.category || 'General',
-            updatedAt: d.updatedAt || 0,
+            updatedAt: Number(d.updatedAt) || 0,
             fromFirestore: true
           });
         }
       });
+
       remoteList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      if (remoteList.length > 0) {
-        mergeFirestoreChannels(remoteList);
+      firestoreChannels = remoteList;
+
+      if (firestoreChannels.length > 0) {
+        rebuildAllChannels();
+        if (!currentChannel && firestoreChannels.length > 0) {
+          playChannel(firestoreChannels[0]);
+        }
       }
     }, (err) => {
       console.warn('Firestore listener error:', err);
@@ -2146,12 +2175,12 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
       if (!ch) return;
       editingChannelId = channelId;
       editErrorMsg.textContent = '';
-      document.getElementById('editChannelName').value = ch.name || '';
-      document.getElementById('editChannelUrl').value = ch.url || '';
-      document.getElementById('editChannelLogo').value = ch.logo || '';
-      document.getElementById('editChannelCategory').value = ch.category || 'General';
+      editNameInput.value = ch.name || '';
+      editUrlInput.value = ch.url || '';
+      editLogoInput.value = ch.logo || '';
+      editCategoryInput.value = ch.category || 'General';
       editModal.classList.add('open');
-      setTimeout(() => document.getElementById('editChannelName').focus(), 50);
+      setTimeout(() => editNameInput.focus(), 50);
     }
 
     function deleteChannelItem(e, channelId) {
@@ -2163,6 +2192,7 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
 
       const wasCurrent = currentChannel && currentChannel.id === channelId;
       channels.splice(idx, 1);
+      firestoreChannels = firestoreChannels.filter(item => item.id !== channelId);
       favorites = favorites.filter(id => id !== channelId);
       saveData();
       removeChannelFromFirestore(channelId);
@@ -2349,7 +2379,7 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
     openAddModalBtn.onclick = () => {
       addErrorMsg.textContent = '';
       addModal.classList.add('open');
-      setTimeout(() => document.getElementById('newChannelName').focus(), 50);
+      setTimeout(() => addNameInput.focus(), 50);
     };
 
     closeAddModalBtn.onclick = () => {
@@ -2358,43 +2388,46 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
     };
 
     saveChannelBtn.onclick = async () => {
-      const name = document.getElementById('newChannelName').value.trim();
-      const url = document.getElementById('newChannelUrl').value.trim();
-      const logo = document.getElementById('newChannelLogo').value.trim();
-      const category = document.getElementById('newChannelCategory').value.trim() || 'General';
+      const chName = addNameInput.value.trim();
+      const chUrl = addUrlInput.value.trim();
+      const chLogo = addLogoInput.value.trim();
+      const chCategory = addCategoryInput.value.trim() || 'General';
+      const nowTs = Date.now();
+      const chId = makeChannelId(chUrl, nowTs);
 
-      if (!name || !url || !logo) {
+      if (!chName || !chUrl || !chLogo) {
         addErrorMsg.textContent = t('errRequiredFields');
         return;
       }
 
-      if (!isSafeHttpUrl(url) || !isSafeHttpUrl(logo)) {
+      if (!isSafeHttpUrl(chUrl) || !isSafeHttpUrl(chLogo)) {
         addErrorMsg.textContent = t('errInvalidUrl');
         return;
       }
 
-      const newCh = {
-        id: makeChannelId(url, Date.now()),
-        name,
-        url,
-        category,
-        logo,
-        isCustom: true,
-        fromFirestore: true
-      };
+      const newChannel = buildChannelPayload({
+        id: chId,
+        name: chName,
+        url: chUrl,
+        logo: chLogo,
+        category: chCategory,
+        updatedAt: nowTs
+      });
 
-      channels.unshift(newCh);
+      firestoreChannels = [newChannel, ...firestoreChannels.filter(item => item.id !== newChannel.id)];
+      channels.unshift(newChannel);
       saveData();
-      await syncChannelToFirestore(newCh);
+      await syncChannelToFirestore(newChannel);
       rebuildCategoryOptions();
       renderChannels();
-      playChannel(newCh);
+      playChannel(newChannel);
       setStatus(t('statusAdded'));
 
       addErrorMsg.textContent = '';
-      document.getElementById('newChannelName').value = '';
-      document.getElementById('newChannelUrl').value = '';
-      document.getElementById('newChannelLogo').value = '';
+      addNameInput.value = '';
+      addUrlInput.value = '';
+      addLogoInput.value = '';
+      addCategoryInput.value = 'General';
       addModal.classList.remove('open');
     };
 
@@ -2406,45 +2439,52 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
 
     updateChannelBtn.onclick = async () => {
       if (!editingChannelId) return;
-      const idx = channels.findIndex(item => item.id === editingChannelId);
-      if (idx === -1) return;
+      const targetIndex = channels.findIndex(item => item.id === editingChannelId);
+      if (targetIndex === -1) return;
 
-      const name = document.getElementById('editChannelName').value.trim();
-      const url = document.getElementById('editChannelUrl').value.trim();
-      const logo = document.getElementById('editChannelLogo').value.trim();
-      const category = document.getElementById('editChannelCategory').value.trim() || 'General';
+      const oldChannel = channels[targetIndex];
+      const updatedName = editNameInput.value.trim();
+      const updatedUrl = editUrlInput.value.trim();
+      const updatedLogo = editLogoInput.value.trim();
+      const updatedCategory = editCategoryInput.value.trim() || 'General';
+      const updatedTs = Date.now();
 
-      if (!name || !url) {
+      if (!updatedName || !updatedUrl) {
         editErrorMsg.textContent = t('errRequiredFields');
         return;
       }
 
-      if (!isSafeHttpUrl(url) || (logo && !isSafeHttpUrl(logo))) {
+      if (!isSafeHttpUrl(updatedUrl) || (updatedLogo && !isSafeHttpUrl(updatedLogo))) {
         editErrorMsg.textContent = t('errInvalidUrl');
         return;
       }
 
-      const oldUrl = channels[idx].url;
-      channels[idx] = {
-        ...channels[idx],
-        name,
-        url,
-        logo,
-        category,
-        isCustom: true,
-        fromFirestore: true
-      };
+      const updatedChannel = buildChannelPayload({
+        id: oldChannel.id,
+        name: updatedName,
+        url: updatedUrl,
+        logo: updatedLogo,
+        category: updatedCategory,
+        updatedAt: updatedTs
+      });
+
+      const isUrlChanged = oldChannel.url !== updatedChannel.url;
+      channels[targetIndex] = updatedChannel;
+      firestoreChannels = [
+        updatedChannel,
+        ...firestoreChannels.filter(item => item.id !== updatedChannel.id)
+      ].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       saveData();
-      await syncChannelToFirestore(channels[idx]);
+      await syncChannelToFirestore(updatedChannel);
       rebuildCategoryOptions();
       renderChannels();
 
       if (currentChannel && currentChannel.id === editingChannelId) {
-        currentChannel = channels[idx];
+        currentChannel = updatedChannel;
         currentTitleEl.textContent = currentChannel.name;
         currentCategoryEl.textContent = `${t('categoryPrefix')}${currentChannel.category}`;
-        if (oldUrl !== url) {
+        if (isUrlChanged) {
           playChannel(currentChannel);
         }
       }
@@ -2522,10 +2562,10 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
       document.getElementById('addUrlLabel').textContent = t('urlLabel');
       document.getElementById('addLogoLabel').textContent = t('logoLabelAdd');
       document.getElementById('addCatLabel').textContent = t('catLabel');
-      document.getElementById('newChannelName').placeholder = t('newChNamePlaceholder');
-      document.getElementById('newChannelUrl').placeholder = t('newChUrlPlaceholder');
-      document.getElementById('newChannelLogo').placeholder = t('newChLogoPlaceholder');
-      document.getElementById('newChannelCategory').placeholder = t('newChCatPlaceholder');
+      addNameInput.placeholder = t('newChNamePlaceholder');
+      addUrlInput.placeholder = t('newChUrlPlaceholder');
+      addLogoInput.placeholder = t('newChLogoPlaceholder');
+      addCategoryInput.placeholder = t('newChCatPlaceholder');
       closeAddModalBtn.textContent = t('cancelBtn');
       saveChannelBtn.textContent = t('saveBtn');
 
@@ -2534,10 +2574,10 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
       document.getElementById('editUrlLabel').textContent = t('urlLabel');
       document.getElementById('editLogoLabel').textContent = t('logoLabelEdit');
       document.getElementById('editCatLabel').textContent = t('catLabel');
-      document.getElementById('editChannelName').placeholder = t('newChNamePlaceholder');
-      document.getElementById('editChannelUrl').placeholder = t('newChUrlPlaceholder');
-      document.getElementById('editChannelLogo').placeholder = t('newChLogoPlaceholder');
-      document.getElementById('editChannelCategory').placeholder = t('newChCatPlaceholder');
+      editNameInput.placeholder = t('newChNamePlaceholder');
+      editUrlInput.placeholder = t('newChUrlPlaceholder');
+      editLogoInput.placeholder = t('newChLogoPlaceholder');
+      editCategoryInput.placeholder = t('newChCatPlaceholder');
       closeEditModalBtn.textContent = t('cancelBtn');
       updateChannelBtn.textContent = t('updateBtn');
 
@@ -2556,47 +2596,6 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
     });
 
     applyLanguage(currentLang);
-    let firestoreChannels = [];
-
-function rebuildAllChannels() {
-  const fsIds = new Set(firestoreChannels.map(ch => ch.id));
-  const nonFsChannels = channels.filter(ch => !ch.fromFirestore && !fsIds.has(ch.id));
-  channels = [...firestoreChannels, ...nonFsChannels];
-  favorites = favorites.filter(id => channels.some(ch => ch.id === id));
-  saveData();
-  rebuildCategoryOptions();
-  renderChannels();
-}
-
-onSnapshot(channelsColRef, (snapshot) => {
-  const remoteList = [];
-  snapshot.forEach((snapDoc) => {
-    const d = snapDoc.data() || {};
-    if (isSafeHttpUrl(d.url)) {
-      remoteList.push({
-        id: d.id || snapDoc.id,
-        name: d.name || 'Live Channel',
-        url: d.url.trim(),
-        logo: isSafeHttpUrl(d.logo) ? d.logo.trim() : '',
-        category: d.category || 'General',
-        updatedAt: Number(d.updatedAt) || 0,
-        fromFirestore: true
-      });
-    }
-  });
-
-  remoteList.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  firestoreChannels = remoteList;
-
-  if (firestoreChannels.length > 0) {
-    rebuildAllChannels();
-    if (!currentChannel && channels.length > 0) {
-      playChannel(channels[0]);
-    }
-  }
-}, (err) => {
-  console.warn('Firestore listener error:', err);
-});
   </script>
 </body>
 </html>
