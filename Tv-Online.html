@@ -272,6 +272,93 @@
       word-break: break-word;
     }
 
+    .worker-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .worker-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .worker-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .worker-badge {
+      font-size: 0.72rem;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .worker-admin-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .worker-admin-bar input {
+      flex: 1 1 160px;
+      font-size: 0.82rem;
+    }
+
+    .worker-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .worker-item-card {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .worker-item-title {
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .worker-item-detail {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .btn-mini-danger {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
     .sidebar {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -540,7 +627,7 @@
       </label>
       <button id="openM3uUrlModal" class="is-hidden">ໂຫຼດ .M3U ຈາກ URL</button>
       <button class="btn-primary is-hidden" id="openAddModal">+ ເພີ່ມຊ່ອງ</button>
-      <button class="btn-admin" id="adminToggleBtn">ແອັດມິນ</button>
+      <button class="btn-admin is-hidden" id="adminToggleBtn">ແອັດມິນ</button>
       <button id="resetDefaultBtn" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
     </div>
   </header>
@@ -565,6 +652,27 @@
             </select>
           </label>
           <button id="reloadStreamBtn">ໂຫຼດສາຍໃໝ່</button>
+        </div>
+      </div>
+
+      <div class="worker-panel" id="workerPanel">
+        <div class="worker-header">
+          <div class="worker-title">
+            <span>☁️ ລາຍການຈາກ Cloudflare Worker API (app=tv)</span>
+            <span class="worker-badge" id="workerCountBadge">0 ລາຍການ</span>
+          </div>
+          <button type="button" id="refreshWorkerBtn">ໂຫຼດ Worker ໃໝ່</button>
+        </div>
+
+        <div class="worker-admin-bar is-hidden" id="workerAdminBar">
+          <input type="password" id="workerTokenInput" placeholder="ADMIN_TOKEN" />
+          <input type="text" id="workerTitleInput" placeholder="ຊື່ຊ່ອງ / ຫົວຂໍ້" />
+          <input type="text" id="workerDetailInput" placeholder="ລິ້ງ .m3u8 / ລາຍລະອຽດ" />
+          <button type="button" class="btn-primary" id="addWorkerItemBtn">ບັນທຶກລົງ Worker</button>
+        </div>
+
+        <div class="worker-items" id="workerItemsBox">
+          <div class="modal-note">ກຳລັງໂຫຼດຂໍ້ມູນຈາກ Worker API...</div>
         </div>
       </div>
     </section>
@@ -628,7 +736,11 @@
     const STORAGE_CHANNELS_KEY = 'tv_channels_v4';
     const STORAGE_FAVS_KEY = 'tv_favorites_v4';
     const ADMIN_SESSION_KEY = 'tv_admin_logged_in';
+    const WORKER_TOKEN_KEY = 'tv_worker_admin_token';
     const ADMIN_PASSCODE = ['999', '222', '46'].join('');
+
+    const WORKER_API_URL = 'https://multi-app-api.saisathomevongvilay.workers.dev/api/items';
+    const WORKER_APP_NAME = 'tv';
 
     const rawM3uData = `#EXTM3U
 #PLAYLIST:Popular Thailand IPTV - CODECS.COM
@@ -896,6 +1008,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || defaultChannels;
     let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
     let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    let workerItems = [];
     let currentChannel = null;
     let hlsInstance = null;
 
@@ -911,6 +1024,16 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     const reloadStreamBtn = document.getElementById('reloadStreamBtn');
     const resetDefaultBtn = document.getElementById('resetDefaultBtn');
     const m3uFileInput = document.getElementById('m3uFileInput');
+    const openM3uFileBtn = document.getElementById('openM3uFileBtn');
+
+    const workerCountBadge = document.getElementById('workerCountBadge');
+    const workerItemsBox = document.getElementById('workerItemsBox');
+    const workerAdminBar = document.getElementById('workerAdminBar');
+    const workerTokenInput = document.getElementById('workerTokenInput');
+    const workerTitleInput = document.getElementById('workerTitleInput');
+    const workerDetailInput = document.getElementById('workerDetailInput');
+    const refreshWorkerBtn = document.getElementById('refreshWorkerBtn');
+    const addWorkerItemBtn = document.getElementById('addWorkerItemBtn');
 
     const adminBadge = document.getElementById('adminBadge');
     const adminToggleBtn = document.getElementById('adminToggleBtn');
@@ -929,6 +1052,17 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
     const closeM3uUrlModalBtn = document.getElementById('closeM3uUrlModal');
     const fetchM3uUrlBtn = document.getElementById('fetchM3uUrlBtn');
+
+    try {
+      const savedToken = sessionStorage.getItem(WORKER_TOKEN_KEY);
+      if (savedToken) workerTokenInput.value = savedToken;
+    } catch (_) {}
+
+    workerTokenInput.addEventListener('input', () => {
+      try {
+        sessionStorage.setItem(WORKER_TOKEN_KEY, workerTokenInput.value.trim());
+      } catch (_) {}
+    });
 
     function resetQualityOptions(levels = []) {
       const options = [`<option value="-1">ອັດຕະໂນມັດ</option>`];
@@ -950,9 +1084,21 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     }
 
     function updateAdminUI() {
-      openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
+      // ซ่อนปุ่มแอดมินและเครื่องมือจัดการเมื่อไม่ได้ล็อกอิน
+      openAddModalBtn.classList.add('is-hidden');
+      openM3uFileBtn.classList.add('is-hidden');
+      openM3uUrlModalBtn.classList.add('is-hidden');
+      adminToggleBtn.classList.add('is-hidden');
       adminBadge.classList.toggle('is-hidden', !isAdmin);
-      adminToggleBtn.textContent = isAdmin ? 'ອອກຈາກແອັດມິນ' : 'ແອັດມິນ';
+      workerAdminBar.classList.toggle('is-hidden', !isAdmin);
+      if (isAdmin) {
+        openAddModalBtn.classList.remove('is-hidden');
+        adminToggleBtn.classList.remove('is-hidden');
+        adminToggleBtn.textContent = 'ອອກຈາກແອັດມິນ';
+      } else {
+        adminToggleBtn.textContent = 'ແອັດມິນ';
+      }
+      renderWorkerItems();
     }
 
     function setAdminLoggedIn(state) {
@@ -977,12 +1123,164 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+
+    function isSafeHttpUrl(raw) {
+      try {
+        const u = new URL(String(raw || '').trim());
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function mergeWorkerChannels(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      const existingIds = new Set(channels.map(c => c.id));
+      const existingUrls = new Set(channels.map(c => c.url));
+      const addedChannels = [];
+
+      items.forEach((item, idx) => {
+        const candidateUrl = isSafeHttpUrl(item.detail)
+          ? item.detail.trim()
+          : (isSafeHttpUrl(item.url) ? item.url.trim() : '');
+        if (!candidateUrl) return;
+        const chId = `wk-${item.id || idx}`;
+        if (existingIds.has(chId) || existingUrls.has(candidateUrl)) return;
+        existingIds.add(chId);
+        existingUrls.add(candidateUrl);
+        addedChannels.push({
+          id: chId,
+          name: item.title || `Worker Channel ${idx + 1}`,
+          category: item.category || 'Worker TV',
+          logo: '',
+          url: candidateUrl
+        });
+      });
+
+      if (addedChannels.length > 0) {
+        channels = [...addedChannels, ...channels];
+        saveData();
+        rebuildCategoryOptions();
+        renderChannels();
+      }
+    }
+
+    function renderWorkerItems() {
+      workerCountBadge.textContent = `${workerItems.length} ລາຍການ`;
+      if (!workerItems.length) {
+        workerItemsBox.innerHTML = `<div class="modal-note">ຍັງບໍ່ມີລາຍການຈາກ Worker API (app=${escapeHtml(WORKER_APP_NAME)})</div>`;
+        return;
+      }
+
+      workerItemsBox.innerHTML = workerItems.map(item => {
+        const safeUrl = isSafeHttpUrl(item.detail) ? item.detail.trim() : '';
+        return `
+          <div class="worker-item-card">
+            <div>
+              <div class="worker-item-title">${escapeHtml(item.title || 'ລາຍການ')}</div>
+              <div class="worker-item-detail">${
+                safeUrl
+                  ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#60a5fa;">${escapeHtml(safeUrl)}</a>`
+                  : escapeHtml(item.detail || '')
+              }</div>
+            </div>
+            ${
+              isAdmin
+                ? `<button type="button" class="btn-mini-danger" onclick="deleteWorkerItem('${encodeURIComponent(item.id)}')">ລົບ</button>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadWorkerItems() {
+      workerCountBadge.textContent = 'ກຳລັງໂຫຼດ...';
+      try {
+        const res = await fetch(`${WORKER_API_URL}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        workerItems = Array.isArray(data.items) ? data.items : [];
+        renderWorkerItems();
+        mergeWorkerChannels(workerItems);
+      } catch (err) {
+        console.error('Worker GET error:', err);
+        workerCountBadge.textContent = 'ຜິດພາດ';
+        workerItemsBox.innerHTML = `<div class="modal-error">ໂຫຼດ Worker API ບໍ່ສຳເລັດ: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    window.deleteWorkerItem = async (encodedId) => {
+      if (!isAdmin) return;
+      const token = workerTokenInput.value.trim();
+      if (!token) {
+        alert('ກະລຸນາປ້ອນ ADMIN_TOKEN');
+        return;
+      }
+      const id = decodeURIComponent(encodedId);
+      if (!confirm('ຕ້ອງການລົບລາຍການນີ້ອອກຈາກ Worker API ແທ້ບໍ່?')) return;
+
+      try {
+        const res = await fetch(`${WORKER_API_URL}/${encodeURIComponent(id)}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'X-Admin-Token': token
+          }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        await loadWorkerItems();
+      } catch (err) {
+        console.error('Worker DELETE error:', err);
+        alert(`ລົບບໍ່ສຳເລັດ: ${err.message}`);
+      }
+    };
+
+    addWorkerItemBtn.onclick = async () => {
+      if (!isAdmin) return;
+      const token = workerTokenInput.value.trim();
+      const title = workerTitleInput.value.trim();
+      const detail = workerDetailInput.value.trim();
+      if (!token) {
+        alert('ກະລຸນາປ້ອນ ADMIN_TOKEN');
+        return;
+      }
+      if (!title) {
+        alert('ກະລຸນາປ້ອນຊື່ຊ່ອງ / ຫົວຂໍ້');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${WORKER_API_URL}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+            'X-Admin-Token': token
+          },
+          body: JSON.stringify({ app: WORKER_APP_NAME, title, detail })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        workerTitleInput.value = '';
+        workerDetailInput.value = '';
+        await loadWorkerItems();
+      } catch (err) {
+        console.error('Worker POST error:', err);
+        alert(`ບັນທຶກບໍ່ສຳເລັດ: ${err.message}`);
+      }
+    };
+
+    refreshWorkerBtn.onclick = loadWorkerItems;
 
     function rebuildCategoryOptions() {
       const currentSelected = categoryFilterEl.value;
@@ -1102,8 +1400,9 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
         item.onclick = () => playChannel(ch);
 
         const isFav = favorites.includes(ch.id);
-        const logoHtml = ch.logo
-          ? `<img class="channel-logo" src="${escapeHtml(ch.logo)}" alt="" onerror="this.style.display='none'" />`
+        const safeLogo = isSafeHttpUrl(ch.logo) ? ch.logo.trim() : '';
+        const logoHtml = safeLogo
+          ? `<img class="channel-logo" src="${escapeHtml(safeLogo)}" alt="" onerror="this.style.display='none'" />`
           : '';
 
         item.innerHTML = `
@@ -1175,6 +1474,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     resetDefaultBtn.onclick = () => {
       channels = [...defaultChannels];
       saveData();
+      mergeWorkerChannels(workerItems);
       rebuildCategoryOptions();
       renderChannels();
       if (channels.length > 0) playChannel(channels[0]);
@@ -1270,6 +1570,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     if (channels.length > 0) {
       playChannel(channels[0]);
     }
+    loadWorkerItems();
   </script>
 </body>
 </html>
