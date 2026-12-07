@@ -55,7 +55,7 @@
           <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
             ວົງເກມ
           </h1>
-          <p class="text-xs text-slate-400">ອັບໂຫລດ ແລະ ດາວໂຫລດໄຟລ໌ເກມ APK ຜ່ານ Google Drive &amp; Firebase</p>
+          <p class="text-xs text-slate-400">ອັບໂຫລດ ແລະ ດາວໂຫລດໄຟລ໌ເກມ APK ຜ່ານ Google Drive, Firebase &amp; Worker API</p>
         </div>
       </div>
 
@@ -83,7 +83,7 @@
     </div>
   </header>
 
-  <!-- Search & Category Filter -->
+  <!-- Search, Category Filter, Worker API & Games -->
   <main class="max-w-6xl mx-auto px-4 py-8">
     <section class="glass scroll-reveal is-visible rounded-2xl p-4 sm:p-5 mb-8 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
       <div class="relative flex-1">
@@ -98,6 +98,46 @@
         <button data-cat="ແຂ່ງລົດ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ແຂ່ງລົດ</button>
         <button data-cat="ວາງແຜນ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ວາງແຜນ</button>
         <button data-cat="ອື່ນໆ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ອື່ນໆ</button>
+      </div>
+    </section>
+
+    <!-- Worker API Section (app=store) -->
+    <section id="workerApiSection" class="glass rounded-3xl p-5 mb-8 border border-slate-800 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-white">⚡ ລາຍການຈາກ Worker API (app=store)</h2>
+            <span id="workerSyncBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
+              ກຳລັງໂຫລດ...
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">ແຈ້ງເຕືອນ, ເວີຊັນແກ້ໄຂ ຫຼື ລິ້ງສຳຮອງຈາກ Cloudflare KV</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="workerAdminTokenInput" type="password" placeholder="ADMIN_TOKEN (ສຳລັບ POST / DELETE)"
+            class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs w-56" />
+          <button type="button" onclick="loadWorkerItems()"
+            class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200 cursor-pointer">
+            🔄 ໂຫລດ API ໃໝ່
+          </button>
+        </div>
+      </div>
+
+      <!-- Form thêm vào Worker API (ສະແດງເມື່ອ Login Admin ແລ້ວ) -->
+      <form id="workerAddForm" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800/80">
+        <input id="workerItemTitle" type="text" required placeholder="ຫົວຂໍ້ (ເຊັ່ນ: ອັບເດດ v1.0.1 / ລິ້ງສຳຮອງ)"
+          class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs" />
+        <input id="workerItemDetail" type="text" placeholder="ລາຍລະອຽດ ຫຼື URL ດາວໂຫລດ..."
+          class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs" />
+        <button type="submit"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer">
+          + ບັນທຶກລົງ Worker API
+        </button>
+      </form>
+
+      <div id="workerItemsList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="text-slate-400">ກຳລັງເຊື່ອມຕໍ່ Worker API...</div>
       </div>
     </section>
 
@@ -213,7 +253,6 @@
             <span id="reviewCountLabel" class="text-xs text-slate-400">0 ຄອມເມັນ</span>
           </div>
 
-          <!-- Locked notice if not downloaded on this device -->
           <div id="reviewLockedBox" class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p class="text-xs text-amber-200 leading-relaxed">
               🔒 ສະເພາະໂທລະສັບ/ອຸປະກອນທີ່<strong>ດາວໂຫລດເກມນີ້ແລ້ວ</strong>ເທົ່ານັ້ນ ຈຶ່ງສາມາດໃຫ້ດາວ ແລະ ພິມຄອມເມັນໄດ້ ເພື່ອໃຫ້ຣີວິວຈິງຈາກຜູ້ຫຼິ້ນແທ້.
@@ -224,7 +263,6 @@
             </button>
           </div>
 
-          <!-- Review Form (Unlocked when downloaded) -->
           <form id="reviewForm" class="hidden space-y-3 bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold text-slate-300">ເລືອກຄະແນນດາວຂອງທ່ານ *:</span>
@@ -266,7 +304,6 @@
             </div>
           </form>
 
-          <!-- Comments List -->
           <div id="commentsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
             <div class="text-xs text-slate-400 text-center py-4">ກຳລັງໂຫລດຄອມເມັນ...</div>
           </div>
@@ -417,6 +454,9 @@
     };
 
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby1k09ZcT6Y4TxFIkQzOlC8VNHaE7DbNmRR3SvVclt10SlKE3c6cGgalxALCgt-e8oaSQ/exec";
+    const WORKER_API_BASE = "https://multi-app-api.saisathomevongvilay.workers.dev/api/items";
+    const WORKER_APP_NAME = "store";
+    const WORKER_TOKEN_STORAGE_KEY = "vonggame_worker_admin_token_v1";
     const DOWNLOADED_STORAGE_KEY = "vonggame_downloaded_games_v1";
     const DEVICE_NAME_STORAGE_KEY = "vonggame_device_name_v1";
 
@@ -427,6 +467,7 @@
 
     let currentUser = null;
     let allGames = [];
+    let workerItems = [];
     let selectedCategory = 'ທັງໝົດ';
     let searchQuery = '';
     let initialGameOpened = false;
@@ -508,6 +549,242 @@
       });
     }
 
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl text-white text-sm font-semibold shadow-xl ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '0 MB';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    function toTimestamp(value) {
+      if (!value) return 0;
+      if (typeof value === 'number') return value;
+      if (typeof value === 'object' && typeof value.toMillis === 'function') return value.toMillis();
+      if (typeof value === 'object' && typeof value.seconds === 'number') return value.seconds * 1000;
+      const parsed = Date.parse(value);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function formatDate(value) {
+      const ts = toTimestamp(value);
+      if (!ts) return 'ບໍ່ລະບຸ ວ.ດ.ປີ';
+      const d = new Date(ts);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    function isNewGame(value) {
+      const ts = toTimestamp(value);
+      if (!ts) return false;
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+      return (Date.now() - ts) <= threeDaysMs;
+    }
+
+    function escapeHTML(str = '') {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function safeExternalUrl(rawUrl = '') {
+      const trimmed = String(rawUrl || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+          return parsed.href;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    /* ---------------- Worker API (app=store) ---------------- */
+    function getWorkerToken() {
+      const input = document.getElementById('workerAdminTokenInput');
+      const fromInput = (input?.value || '').trim();
+      if (fromInput) {
+        try { sessionStorage.setItem(WORKER_TOKEN_STORAGE_KEY, fromInput); } catch (_) {}
+        return fromInput;
+      }
+      try {
+        return (sessionStorage.getItem(WORKER_TOKEN_STORAGE_KEY) || '').trim();
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function initWorkerTokenInput() {
+      const input = document.getElementById('workerAdminTokenInput');
+      if (!input) return;
+      try {
+        const saved = sessionStorage.getItem(WORKER_TOKEN_STORAGE_KEY) || '';
+        if (saved) input.value = saved;
+      } catch (_) {}
+      input.addEventListener('input', () => {
+        try {
+          sessionStorage.setItem(WORKER_TOKEN_STORAGE_KEY, input.value.trim());
+        } catch (_) {}
+      });
+    }
+
+    function renderWorkerItems() {
+      const listEl = document.getElementById('workerItemsList');
+      const badgeEl = document.getElementById('workerSyncBadge');
+      const addFormEl = document.getElementById('workerAddForm');
+      if (!listEl) return;
+
+      if (addFormEl) {
+        addFormEl.classList.toggle('hidden', !currentUser);
+        addFormEl.classList.toggle('grid', Boolean(currentUser));
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = `${workerItems.length} ລາຍການ`;
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      }
+
+      if (!workerItems.length) {
+        listEl.innerHTML = `<div class="text-slate-400 col-span-full py-2">ຍັງບໍ່ມີລາຍການໃນ Worker API (app=${escapeHTML(WORKER_APP_NAME)}).</div>`;
+        return;
+      }
+
+      listEl.innerHTML = workerItems.map((item) => {
+        const validUrl = safeExternalUrl(item.detail || item.url || '');
+        return `
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="font-bold text-white truncate">${escapeHTML(item.title || '')}</div>
+              <div class="text-slate-300 break-words">${escapeHTML(item.detail || '')}</div>
+              ${
+                validUrl
+                  ? `<a href="${escapeHTML(validUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] text-indigo-300 hover:underline">🔗 ເປີດລິ້ງ</a>`
+                  : ''
+              }
+              <div class="text-[11px] text-slate-500">ອັບເດດ: ${escapeHTML(formatDate(item.updatedAt || item.createdAt))}</div>
+            </div>
+            ${
+              currentUser
+                ? `<button type="button" onclick="deleteWorkerItem('${encodeURIComponent(item.id)}')"
+                    class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/45 text-rose-300 text-[11px] font-semibold cursor-pointer">
+                    ລົບ
+                  </button>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.loadWorkerItems = async () => {
+      const badgeEl = document.getElementById('workerSyncBadge');
+      if (badgeEl) {
+        badgeEl.textContent = 'ກຳລັງໂຫລດ...';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      try {
+        const res = await fetch(`${WORKER_API_BASE}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
+          cache: 'no-store'
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        workerItems = Array.isArray(data.items) ? data.items : [];
+        renderWorkerItems();
+      } catch (err) {
+        console.error('Worker GET error:', err);
+        if (badgeEl) {
+          badgeEl.textContent = 'ຜິດພາດ';
+          badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-600/20 text-rose-300 border border-rose-500/30';
+        }
+        const listEl = document.getElementById('workerItemsList');
+        if (listEl) {
+          listEl.innerHTML = `<div class="text-rose-300 col-span-full">ໂຫລດຂໍ້ມູນຈາກ Worker API ບໍ່ສຳເລັດ: ${escapeHTML(err.message)}</div>`;
+        }
+      }
+    };
+
+    document.getElementById('workerAddForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = getWorkerToken();
+      if (!token) {
+        showToast('ກະລຸນາໃສ່ ADMIN_TOKEN ຂອງ Worker API ກ່ອນ', true);
+        return;
+      }
+
+      const titleInput = document.getElementById('workerItemTitle');
+      const detailInput = document.getElementById('workerItemDetail');
+      const title = titleInput.value.trim();
+      const detail = detailInput.value.trim();
+      if (!title) return;
+
+      try {
+        const res = await fetch(`${WORKER_API_BASE}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+            'X-Admin-Token': token
+          },
+          body: JSON.stringify({ app: WORKER_APP_NAME, title, detail })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        titleInput.value = '';
+        detailInput.value = '';
+        showToast('ບັນທຶກລົງ Worker API ສຳເລັດແລ້ວ!');
+        await window.loadWorkerItems();
+      } catch (err) {
+        console.error('Worker POST error:', err);
+        showToast(`ບັນທຶກ Worker API ບໍ່ສຳເລັດ: ${err.message}`, true);
+      }
+    });
+
+    window.deleteWorkerItem = async (encodedId) => {
+      const token = getWorkerToken();
+      if (!token) {
+        showToast('ກະລຸນາໃສ່ ADMIN_TOKEN ຂອງ Worker API ກ່ອນ', true);
+        return;
+      }
+      const id = decodeURIComponent(encodedId);
+      if (!confirm('ຕ້ອງການລົບລາຍການນີ້ອອກຈາກ Worker API ແທ້ບໍ່?')) return;
+
+      try {
+        const res = await fetch(
+          `${WORKER_API_BASE}/${encodeURIComponent(id)}?app=${encodeURIComponent(WORKER_APP_NAME)}`,
+          {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'X-Admin-Token': token
+            }
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        showToast('ລົບລາຍການອອກຈາກ Worker API ແລ້ວ');
+        await window.loadWorkerItems();
+      } catch (err) {
+        console.error('Worker DELETE error:', err);
+        showToast(`ລົບ Worker API ບໍ່ສຳເລັດ: ${err.message}`, true);
+      }
+    };
+
+    /* ---------------- Reviews & Download Tracking ---------------- */
     function getDownloadedSet() {
       try {
         const raw = localStorage.getItem(DOWNLOADED_STORAGE_KEY);
@@ -681,7 +958,6 @@
 
         renderCommentsList();
 
-        // Sync aggregate rating fields on parent game document when available
         const count = currentGameReviews.length;
         const avg = count > 0
           ? Number((currentGameReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / count).toFixed(1))
@@ -798,52 +1074,7 @@
       }
     });
 
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl text-white text-sm font-semibold shadow-xl ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 3500);
-    }
-
-    function formatSize(bytes) {
-      if (!bytes) return '0 MB';
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
-    }
-
-    function toTimestamp(value) {
-      if (!value) return 0;
-      if (typeof value === 'number') return value;
-      if (typeof value === 'object' && typeof value.toMillis === 'function') return value.toMillis();
-      if (typeof value === 'object' && typeof value.seconds === 'number') return value.seconds * 1000;
-      const parsed = Date.parse(value);
-      return Number.isNaN(parsed) ? 0 : parsed;
-    }
-
-    function formatDate(value) {
-      const ts = toTimestamp(value);
-      if (!ts) return 'ບໍ່ລະບຸ ວ.ດ.ປີ';
-      const d = new Date(ts);
-      const day = String(d.getDate()).padStart(2, '0');
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const year = d.getFullYear();
-      return `${day}/${month}/${year}`;
-    }
-
-    function isNewGame(value) {
-      const ts = toTimestamp(value);
-      if (!ts) return false;
-      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
-      return (Date.now() - ts) <= threeDaysMs;
-    }
-
-    function escapeHTML(str = '') {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
+    /* ---------------- Share & Modal ---------------- */
     function getGameShareUrl(game) {
       const url = new URL(window.location.href);
       url.searchParams.set('game', game.id);
@@ -931,8 +1162,9 @@
 
       const coverImg = document.getElementById('detailCoverImg');
       const coverFallback = document.getElementById('detailCoverFallback');
-      if (game.coverUrl) {
-        coverImg.src = game.coverUrl;
+      const safeCover = safeExternalUrl(game.coverUrl);
+      if (safeCover) {
+        coverImg.src = safeCover;
         coverImg.alt = game.name || '';
         coverImg.classList.remove('hidden');
         coverFallback.classList.add('hidden');
@@ -997,6 +1229,7 @@
       }
     });
 
+    /* ---------------- Admin Auth & Upload ---------------- */
     function updateAdminUI() {
       const isAdmin = Boolean(currentUser);
       const badge = document.getElementById('adminStatusBadge');
@@ -1024,6 +1257,7 @@
         emptyHint.textContent = 'ລໍຖ້າ Admin ອັບໂຫລດໄຟລ໌ເກມ APK';
       }
 
+      renderWorkerItems();
       if (activeDetailGameId) {
         renderCommentsList();
       }
@@ -1209,15 +1443,16 @@
 
     window.downloadGame = async (id) => {
       const game = allGames.find((g) => g.id === id);
-      if (!game || !game.apkUrl) {
-        showToast('ບໍ່ພົບລິ້ງດາວໂຫລດ APK', true);
+      const safeApk = safeExternalUrl(game?.apkUrl || '');
+      if (!game || !safeApk) {
+        showToast('ບໍ່ພົບລິ້ງດາວໂຫລດ APK ທີ່ຖືກຕ້ອງ', true);
         return;
       }
 
       markGameDownloaded(id);
 
       const a = document.createElement('a');
-      a.href = game.apkUrl;
+      a.href = safeApk;
       a.download = game.fileName || `${game.name}.apk`;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
@@ -1252,6 +1487,7 @@
       }
     };
 
+    /* ---------------- Render Games ---------------- */
     function renderGames() {
       const isAdmin = Boolean(currentUser);
       document.getElementById('gameCountBadge').textContent = `${allGames.length} ເກມ`;
@@ -1286,14 +1522,15 @@
         const rCount = Number(game.ratingCount) || 0;
         const rAvg = Number(game.ratingAvg) || 0;
         const ratingDisplay = rCount > 0 ? `⭐ ${rAvg.toFixed(1)} (${rCount})` : '⭐ 0.0';
+        const safeCover = safeExternalUrl(game.coverUrl);
 
         return `
         <article style="--reveal-delay: ${staggerDelay}ms;" class="scroll-reveal glass rounded-3xl overflow-hidden flex flex-col justify-between border border-slate-800 hover:border-indigo-500/50 shadow-lg">
           <div>
             <div class="h-40 bg-gradient-to-br from-indigo-900/60 via-slate-900 to-purple-900/60 flex items-center justify-center relative overflow-hidden">
               ${
-                game.coverUrl
-                  ? `<img src="${escapeHTML(game.coverUrl)}" alt="${escapeHTML(game.name)}" class="w-full h-full object-cover" />`
+                safeCover
+                  ? `<img src="${escapeHTML(safeCover)}" alt="${escapeHTML(game.name)}" class="w-full h-full object-cover" />`
                   : `<span class="text-5xl">🕹️</span>`
               }
               <div class="absolute top-3 left-3 flex items-center gap-1.5">
@@ -1390,6 +1627,9 @@
         renderGames();
       });
     });
+
+    initWorkerTokenInput();
+    window.loadWorkerItems();
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
