@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ເບິ່ງໂທລະພາບອອນລາຍ — Live TV Player</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-main: #0b0f17;
+      --bg-card: #131a26;
+      --bg-hover: #1c2638;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --star: #facc15;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #243044;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Lao', sans-serif;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(19, 26, 38, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .admin-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--danger);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--danger);
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.2); }
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    input, select, button, .file-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: clamp(0.82rem, 1.1vw, 0.9rem);
+      outline: none;
+      line-height: 1.3;
+      max-width: 100%;
+    }
+
+    #searchInput {
+      min-width: 160px;
+      flex: 0 1 220px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    button, .file-btn {
+      cursor: pointer;
+      transition: 0.2s ease;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    button:hover, .file-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-admin {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde047;
+    }
+
+    .btn-admin:hover {
+      background: rgba(250, 204, 21, 0.22);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(310px, 28vw, 410px);
+      gap: clamp(14px, 2vw, 22px);
+      padding: clamp(12px, 2.2vw, 24px);
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    .player-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .video-box {
+      position: relative;
+      background: #000;
+      border-radius: clamp(10px, 1.5vw, 14px);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-height: 76dvh;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .now-playing-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(12px, 1.8vw, 16px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .now-playing-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .quality-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .quality-control select {
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      font-size: 0.84rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .quality-control select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .channel-title {
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .channel-meta {
+      color: var(--text-muted);
+      font-size: clamp(0.8rem, 1vw, 0.88rem);
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      font-size: clamp(0.78rem, 0.95vw, 0.85rem);
+      color: #38bdf8;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(12px, 1.5vw, 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100dvh - 105px);
+      min-height: 360px;
+      position: sticky;
+      top: 80px;
+      min-width: 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .filters select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .count-badge {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .channel-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .channel-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .channel-list::-webkit-scrollbar-thumb {
+      background: #2c3a52;
+      border-radius: 999px;
+    }
+
+    .channel-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.18s ease;
+      min-width: 0;
+    }
+
+    .channel-item:hover {
+      background: var(--bg-hover);
+      border-color: #334155;
+    }
+
+    .channel-item.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--accent);
+    }
+
+    .channel-logo {
+      width: 44px;
+      height: 30px;
+      object-fit: contain;
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .channel-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .channel-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .channel-cat {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fav-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .fav-btn:hover {
+      background: transparent;
+      transform: scale(1.1);
+    }
+
+    .fav-btn.active {
+      color: var(--star);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(16px, 2.5vw, 22px);
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      font-size: 1.08rem;
+    }
+
+    .modal input {
+      width: 100%;
+    }
+
+    .modal-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-error {
+      font-size: 0.82rem;
+      color: #f87171;
+      min-height: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* Tablet & Mobile */
+    @media (max-width: 980px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 12px 14px 20px;
+      }
+
+      .sidebar {
+        position: static;
+        max-height: 55dvh;
+        min-height: 280px;
+      }
+
+      .video-box {
+        max-height: 56dvh;
+      }
+    }
+
+    /* Small Mobile */
+    @media (max-width: 600px) {
+      header {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+      }
+
+      .header-actions::-webkit-scrollbar {
+        display: none;
+      }
+
+      #searchInput {
+        min-width: 150px;
+        flex: 0 0 165px;
+      }
+
+      .now-playing-card {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .player-controls {
+        width: 100%;
+      }
+
+      .quality-control {
+        flex: 1;
+        justify-content: space-between;
+      }
+
+      #reloadStreamBtn {
+        flex-shrink: 0;
+      }
+
+      .channel-logo {
+        width: 38px;
+        height: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="live-dot"></span>
+      <span>ໂທລະພາບອອນລາຍ</span>
+      <span class="admin-badge is-hidden" id="adminBadge">ADMIN</span>
+    </div>
+
+    <div class="header-actions">
+      <input type="text" id="searchInput" placeholder="ຄົ້ນຫາຊ່ອງ..." />
+      <label class="btn-primary file-btn is-hidden" id="openM3uFileBtn">
+        ເປີດໄຟລ໌ .M3U
+        <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,text/plain" hidden />
+      </label>
+      <button id="openM3uUrlModal" class="is-hidden">ໂຫຼດ .M3U ຈາກ URL</button>
+      <button class="btn-primary is-hidden" id="openAddModal">+ ເພີ່ມຊ່ອງ</button>
+      <button class="btn-admin" id="adminToggleBtn">ແອັດມິນ</button>
+      <button id="resetDefaultBtn" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="player-section">
+      <div class="video-box">
+        <video id="videoPlayer" controls autoplay playsinline></video>
+      </div>
+
+      <div class="now-playing-card">
+        <div class="now-playing-info">
+          <div class="channel-title" id="currentTitle">ເລືອກຊ່ອງເພື່ອຮັບຊົມ</div>
+          <div class="channel-meta" id="currentCategory">ໝວດໝູ່: -</div>
+          <div class="status-msg" id="streamStatus">ພ້ອມໃຊ້ງານ</div>
+        </div>
+        <div class="player-controls">
+          <label class="quality-control" title="ປັບຄຸນນະພາບວິດີໂອ">
+            <span>ຄຸນນະພາບ:</span>
+            <select id="qualitySelect">
+              <option value="-1">ອັດຕະໂນມັດ</option>
+            </select>
+          </label>
+          <button id="reloadStreamBtn">ໂຫຼດສາຍໃໝ່</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="filters">
+        <select id="categoryFilter">
+          <option value="ALL">ທຸກໝວດໝູ່</option>
+          <option value="FAV">⭐ ຊ່ອງທີ່ມັກ</option>
+        </select>
+        <span class="count-badge" id="channelCount">0 ຊ່ອງ</span>
+      </div>
+
+      <div class="channel-list" id="channelList"></div>
+    </aside>
+  </main>
+
+  <!-- Modal ຢືນຢັນລະຫັດແອັດມິນ -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <h3>ເຂົ້າສູ່ໂໝດແອັດມິນ</h3>
+      <input type="password" id="adminCodeInput" inputmode="numeric" autocomplete="off" placeholder="ປ້ອນລະຫັດແອັດມິນ" />
+      <div class="modal-error" id="adminErrorMsg"></div>
+      <div class="modal-actions">
+        <button id="closeAdminModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="confirmAdminBtn">ຢືນຢັນ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ເພີ່ມຊ່ອງໃໝ່ -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3>ເພີ່ມຊ່ອງໂທລະພາບໃໝ່</h3>
+      <input type="text" id="newChannelName" placeholder="ຊື່ຊ່ອງ (ເຊັ່ນ: Lao News TV)" />
+      <input type="url" id="newChannelUrl" placeholder="ລິ້ງສາຍສົດ (.m3u8 ຫຼື .mp4)" />
+      <input type="text" id="newChannelCategory" placeholder="ໝວດໝູ່ (ເຊັ່ນ: General, News)" value="General" />
+      <div class="modal-actions">
+        <button id="closeAddModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="saveChannelBtn">ບັນທຶກ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ໂຫຼດ Playlist .M3U ຈາກ URL -->
+  <div class="modal-backdrop" id="m3uUrlModal">
+    <div class="modal">
+      <h3>ນຳເຂົ້າ Playlist (.m3u / .m3u8) ຈາກ URL</h3>
+      <input type="url" id="m3uUrlInput" placeholder="https://example.com/playlist.m3u" />
+      <p class="modal-note">
+        ໝາຍເຫດ: ເຊີເວີປາຍທາງຕ້ອງອະນຸຍາດ CORS (Access-Control-Allow-Origin) ຈຶ່ງຈະດຶງໄຟລ໌ຜ່ານ Browser ໄດ້ໂດຍກົງ. ຖ້າຕິດ CORS ໃຫ້ດາວໂຫຼດໄຟລ໌ .m3u ແລ້ວກົດ <strong>ເປີດໄຟລ໌ .M3U</strong> ແທນ.
+      </p>
+      <div class="modal-actions">
+        <button id="closeM3uUrlModal">ຍົກເລີກ</button>
+        <button class="btn-primary" id="fetchM3uUrlBtn">ດຶງລາຍການ</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_CHANNELS_KEY = 'tv_channels_v4';
+    const STORAGE_FAVS_KEY = 'tv_favorites_v4';
+    const ADMIN_SESSION_KEY = 'tv_admin_logged_in';
+    const ADMIN_PASSCODE = ['999', '222', '46'].join('');
+
+    const rawM3uData = `#EXTM3U
+#PLAYLIST:Popular Thailand IPTV - CODECS.COM
+
+#EXTINF:-1 tvg-id="3HD.th@SD" tvg-logo="https://i.imgur.com/YRiulCU.png" group-title="General",3HD (576p)
+https://live-us1.thaimomo.com/live-as/ch3hd-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="13SiamThai.th@SD" tvg-logo="https://i.imgur.com/FvEp1S2.png" group-title="News",13 Siam Thai (1080p)
+https://live.x2.co.th/live/13livetv-th.m3u8
+
+#EXTINF:-1 tvg-id="ALTV.th@SD" tvg-logo="https://i.imgur.com/MCbCSWv.png" group-title="Education",ALTV (1080p)
+https://thaipbs-ujxrch.cdn.byteark.com/live/playlist_1080p/index.m3u8
+
+#EXTINF:-1 tvg-id="AmarinTV.th@SD" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/f/ff/Amarin_TV_2015.svg/revision/latest/scale-to-width-down/512" group-title="Entertainment",Amarin TV (576p)
+https://live-us1.thaimomo.com/live-as/chamarin-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="BaanBaanTV73.th@SD" tvg-logo="https://i.imgur.com/JGLy1Pm.png" group-title="Undefined",Baan Baan TV 73
+https://vdo.plathong.net/live8794/live8794/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Boom.th@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/af/BoomThailand2025.png" group-title="Kids",Boom (576p)
+https://live-us1.thaimomo.com/live-as/chboomerang-2/chunklist_w135479847.m3u8
+
+#EXTINF:-1 tvg-id="BoonniyomTV.th@SD" tvg-logo="https://i.imgur.com/KvdFCD5.png" group-title="Religious",Boonniyom TV (720p)
+https://live.x2.co.th/live/bntv.m3u8
+
+#EXTINF:-1 tvg-id="BTLTV.nl@SD" tvg-logo="https://yt3.googleusercontent.com/ytc/APkrFKZYgQTsDhkbaqmPRCPZIf0UgZqF1wa6aG2eo8ti=s176-c-k-c0x00ffffff-no-rj-mo" group-title="Religious",BTL TV (Netherlands) (1080p)
+https://cdn.liveplustv.com/v1/live/btl-tv/master.m3u8
+
+#EXTINF:-1 tvg-id="CartoonNetworkAsia.sg@Thailand" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" group-title="Animation;Kids",Cartoon Network Asia Thailand
+http://103.148.210.190:8000/play/a14r
+
+#EXTINF:-1 tvg-id="Channel5.th@SD" tvg-logo="https://i.imgur.com/wOIaqg7.png" group-title="General",Channel 5 (Thailand) (1080p)
+https://639bc5877c5fe.streamlock.net/tv5hdlive/tv5hdlive/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Channel7.th@SD" tvg-logo="https://i.imgur.com/SBCIwek.png" group-title="General",Channel 7 (Thailand) (1080p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffac/gohg/gohg.m3u8
+
+#EXTINF:-1 tvg-id="Channel8.th@SD" tvg-logo="https://i.imgur.com/P3c5jAu.png" group-title="General",Channel 8 (Thailand) (576p)
+https://live-us1.thaimomo.com/live-as/cheight-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CharoenCable37TV.th@SD" tvg-logo="https://www.cabletv.co.th/wp-content/uploads/2023/01/Artboard-3.png" group-title="General",Charoen Cable 37 TV (1080p)
+http://www5.cabletv.co.th/StreamToCTV/cablechannel/playlist.m3u8
+
+#EXTINF:-1 tvg-id="CoolChannel.th@SD" tvg-logo="https://i.imgur.com/MU4E0A7.png" group-title="Undefined",Cool Channel
+https://live-iptv.cool-channel.com/cool/live-720P.m3u8
+
+#EXTINF:-1 tvg-id="DLTV1.th@SD" tvg-logo="https://i.imgur.com/nLzdGeX.png" group-title="Education",DLTV 1 (1080p)
+https://cdn-live.dltv.ac.th/dltv01.m3u8
+
+#EXTINF:-1 tvg-id="DLTV2.th@SD" tvg-logo="https://i.imgur.com/lDBSTfE.png" group-title="Education",DLTV 2 (1080p)
+https://cdn-live.dltv.ac.th/dltv02.m3u8
+
+#EXTINF:-1 tvg-id="DLTV3.th@SD" tvg-logo="https://i.imgur.com/wmrxerm.png" group-title="Education",DLTV 3 (1080p)
+https://cdn-live.dltv.ac.th/dltv03.m3u8
+
+#EXTINF:-1 tvg-id="DLTV4.th@SD" tvg-logo="https://i.imgur.com/WkpoQhU.png" group-title="Education",DLTV 4 (1080p)
+https://cdn-live.dltv.ac.th/dltv04.m3u8
+
+#EXTINF:-1 tvg-id="DLTV5.th@SD" tvg-logo="https://i.imgur.com/J1E89jX.png" group-title="Education",DLTV 5 (1080p)
+https://cdn-live.dltv.ac.th/dltv05.m3u8
+
+#EXTINF:-1 tvg-id="DLTV6.th@SD" tvg-logo="https://i.imgur.com/qeIHWC0.png" group-title="Education",DLTV 6 (1080p)
+https://cdn-live.dltv.ac.th/dltv06.m3u8
+
+#EXTINF:-1 tvg-id="DLTV7.th@SD" tvg-logo="https://i.imgur.com/OjYwMe3.png" group-title="Education",DLTV 7 (1080p)
+https://cdn-live.dltv.ac.th/dltv07.m3u8
+
+#EXTINF:-1 tvg-id="DLTV8.th@SD" tvg-logo="https://i.imgur.com/xIwn5Ha.png" group-title="Education",DLTV 8 (1080p)
+https://cdn-live.dltv.ac.th/dltv08.m3u8
+
+#EXTINF:-1 tvg-id="DLTV9.th@SD" tvg-logo="https://i.imgur.com/yPeSAry.png" group-title="Education",DLTV 9 (1080p)
+https://cdn-live.dltv.ac.th/dltv09.m3u8
+
+#EXTINF:-1 tvg-id="DLTV10.th@SD" tvg-logo="https://i.imgur.com/TgN81Zr.png" group-title="Education",DLTV 10 (1080p)
+https://cdn-live.dltv.ac.th/dltv10.m3u8
+
+#EXTINF:-1 tvg-id="DLTV11.th@SD" tvg-logo="https://i.imgur.com/hFk2b5s.png" group-title="Education",DLTV 11 (1080p)
+https://cdn-live.dltv.ac.th/dltv11.m3u8
+
+#EXTINF:-1 tvg-id="DLTV12.th@SD" tvg-logo="https://i.imgur.com/ITt6lY7.png" group-title="Education",DLTV 12 (1080p)
+https://cdn-live.dltv.ac.th/dltv12.m3u8
+
+#EXTINF:-1 tvg-id="DLTV13.th@SD" tvg-logo="https://i.imgur.com/asB5w3v.png" group-title="Education",DLTV 13 (1080p)
+https://cdn-live.dltv.ac.th/dltv13.m3u8
+
+#EXTINF:-1 tvg-id="DLTV14.th@SD" tvg-logo="https://i.imgur.com/HOjZRNS.png" group-title="Education",DLTV 14 (1080p)
+https://cdn-live.dltv.ac.th/dltv14.m3u8
+
+#EXTINF:-1 tvg-id="DLTV15.th@SD" tvg-logo="https://i.imgur.com/onJi2b6.png" group-title="Education",DLTV 15 (1080p)
+https://cdn-live.dltv.ac.th/dltv15.m3u8
+
+#EXTINF:-1 tvg-id="DopaChannel.th@SD" tvg-logo="https://i.imgur.com/Z9vxti4.png" group-title="General",Dopa Channel
+http://dopachannel.truegse.com/live/dopatv03.m3u8
+
+#EXTINF:-1 tvg-id="DramaChannel.th@SD" tvg-logo="https://i.imgur.com/ill1Ux6.png" group-title="Series",Drama Channel (1080p)
+https://lb1-live-mv.v2h-cdn.com/hls/fdee/mvmalldd/mvmalldd.m3u8
+
+#EXTINF:-1 tvg-id="ETV.th@SD" tvg-logo="https://i.imgur.com/HTnQGcs.png" group-title="Education",ETV (Thailand) (1080p)
+http://150.95.66.20:1935/live/livestream/playlist.m3u8
+
+#EXTINF:-1 tvg-id="GMM25.th@SD" tvg-logo="https://i.imgur.com/uARba6N.png" group-title="General",GMM 25 (720p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffbf/ugvhgvh/ugvhgvh.m3u8
+
+#EXTINF:-1 tvg-id="GoodIdeaTV.th@SD" tvg-logo="https://i.imgur.com/ETgVyTy.png" group-title="Entertainment",Good Idea TV (720p) [Not 24/7]
+http://stream1.ai-net.net:1935/gtv1/_definst_/smil:gtv.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="HalalTV.th@SD" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/halal-tv-th.png" group-title="General",Halal TV
+https://vdo.plathong.net/Halaltv/Halaltv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="JKN18.th@SD" tvg-logo="https://i.imgur.com/m4nPR2L.png" group-title="News",JKN 18 (1080p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffda/jkn18/jkn18.m3u8
+
+#EXTINF:-1 tvg-id="LanthungTV.th@SD" tvg-logo="https://i.imgur.com/JGLy1Pm.png" group-title="Undefined",Lanthung TV (576p)
+https://live-us1.thaimomo.com/live-as/chlantung-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="LaoThaiTV.us@SD" tvg-logo="https://i.imgur.com/q6cQzbv.png" group-title="Shop",Lao-Thai TV (720p)
+https://livefta.malimarcdn.com/ftaedge00/laothaius.sdp/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Mangorn.th@SD" tvg-logo="https://i.imgur.com/YRiulCU.png" group-title="General",Mangorn (720p)
+http://49.0.87.24:1936/HDDragon/Dragon/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MayaChannel.th@SD" tvg-logo="https://i.imgur.com/UropueN.png" group-title="Entertainment",Maya Channel
+http://146.88.62.69:1935/Transcoder/มายาHD.stream_576p/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MCOTHD.th@SD" tvg-logo="https://i.imgur.com/ejPxGmU.png" group-title="General",MCOT HD (576p)
+https://live-us1.thaimomo.com/live-as/chmcothd-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="MONO29.th@SD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d5/Mono_29_Logo.png" group-title="Entertainment",MONO 29 (576p)
+https://live-us1.thaimomo.com/live-as/chmono29-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NATTV.us@SD" tvg-logo="https://i.imgur.com/a7tNaD5.png" group-title="General",NAT TV (1080p)
+https://livefta.malimarcdn.com/ftaedge00/nat.sdp/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NationTV.th@SD" tvg-logo="https://i.imgur.com/h3TY38F.png" group-title="News",Nation TV (576p)
+https://live-us1.thaimomo.com/live-as/chNation-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NBT2HD.th@SD" tvg-logo="https://i.imgur.com/IJh6SHb.png" group-title="General",NBT 2 HD (1080p)
+https://cdn-edge.iiptvcdn.com/live_event/smil:f180-054a-38d7-ce66-f7cf.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NBTTVChiangMai.th@SD" tvg-logo="https://i.imgur.com/u0Zv1yb.png" group-title="General",NBT TV Chiang Mai
+https://cdn-edge.iiptvcdn.com/live_event/smil:4f6e-aa34-2034-5492-c82d.smil/playlist.m3u8
+
+#EXTINF:-1 tvg-id="NewTM.th@SD" tvg-logo="https://i.imgur.com/BYEtAN5.png" group-title="Undefined",New TM (1080p)
+https://vdo.plathong.net/flash7253/flash7253/playlist.m3u8
+
+#EXTINF:-1 tvg-id="News1.th@SD" tvg-logo="https://i.imgur.com/h3TY38F.png" group-title="News",News1 (576p)
+https://live-us1.thaimomo.com/live-as/chnews1-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="One31.th@SD" tvg-logo="https://i.imgur.com/HXFNbuc.png" group-title="General",One 31 (720p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffba/yogvfi/yogvfi.m3u8
+
+#EXTINF:-1 tvg-id="PoliceTV.th@SD" tvg-logo="https://i.imgur.com/GhboFGt.png" group-title="Undefined",Police TV (1080p)
+https://cdn-th-vip.livestreaming.in.th/policetv/policetv/playlist.m3u8
+
+#EXTINF:-1 tvg-id="RChannel.th@SD" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/R%20Channel.png" group-title="Education",R Channel
+http://180.180.243.239/streams/3/hls
+
+#EXTINF:-1 tvg-id="RamaChannel.th@SD" tvg-logo="https://i.imgur.com/pnbzE2V.png" group-title="Undefined",Rama Channel
+https://ramach.ddns.net/live/ramalive/index.m3u8
+
+#EXTINF:-1 tvg-id="SBBTV.th@SD" tvg-logo="https://i.imgur.com/B1tyK1Z.png" group-title="Undefined",SBB TV (1080p)
+https://cdn-th-vip2.livestreaming.in.th/watsanghathan/watsanghathan/playlist.m3u8
+
+#EXTINF:-1 tvg-id="SBTTV.th@SD" tvg-logo="https://i.imgur.com/rmNDylW.png" group-title="Undefined",SBT TV (720p)
+http://122.155.12.107:1935/live/sbt_tv_aac_300/playlist.m3u8
+
+#EXTINF:-1 tvg-id="STOUChannel.th@SD" tvg-logo="https://i.imgur.com/L3T2QZz.png" group-title="Undefined",STOU Channel (720p)
+https://stream1.stou.ac.th/live/stou_720p/playlist.m3u8
+
+#EXTINF:-1 tvg-id="SuwannabhumiChannel.th@SD" tvg-logo="https://i.imgur.com/6AGKP0A.png" group-title="Undefined",Suwannabhumi Channel (720p)
+https://live.bangkokstream.com:19360/suwannabhumi/suwannabhumi.m3u8
+
+#EXTINF:-1 tvg-id="TSports7.th@SD" tvg-logo="https://i.imgur.com/KyI0s5n.png" group-title="Sports",T Sports 7 (240p)
+https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8
+
+#EXTINF:-1 tvg-id="ThaiChaiyo.th@SD" tvg-logo="https://i.imgur.com/uOfb3y1.png" group-title="Undefined",Thai Chaiyo
+https://live.thaichaiyo.tv/tcy/live-transmux.m3u8
+
+#EXTINF:-1 tvg-id="ThaiParliamentTelevision.th@SD" tvg-logo="https://i.imgur.com/Okcnmt6.png" group-title="Legislative",Thai Parliament Television (1080p) [Not 24/7]
+https://tv-live.tpchannel.org/live/tv.m3u8
+
+#EXTINF:-1 tvg-id="ThaiPBS.th@SD" tvg-logo="https://i.imgur.com/CwalZjr.png" group-title="Undefined",Thai PBS (576p)
+https://live-us1.thaimomo.com/live-as/chThaipbshd-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="Thaiban83.th@SD" tvg-logo="https://i.imgur.com/JGLy1Pm.png" group-title="Undefined",Thaiban 83 (576p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffcd/thaibaan/thaibaan.m3u8
+
+#EXTINF:-1 tvg-id="ThairathTV.th@SD" tvg-logo="https://i.imgur.com/qIorZoy.png" group-title="Undefined",Thairath TV (576p)
+https://live-us1.thaimomo.com/live-as/chthairathhd-3/playlist.m3u8
+
+#EXTINF:-1 tvg-id="TNN16.th@SD" tvg-logo="https://i.imgur.com/skpvuKq.png" group-title="Undefined",TNN16 (720p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffdc/mugvhogvho/mugvhogvho.m3u8
+
+#EXTINF:-1 tvg-id="TopNews.th@SD" tvg-logo="https://i.imgur.com/tRFnV9M.png" group-title="News",Top News (720p)
+https://live.topnews.co.th/hls/topnews_a_720.m3u8
+
+#EXTINF:-1 tvg-id="True4U.th@SD" tvg-logo="https://i.imgur.com/O6Xre1O.png" group-title="Undefined",True4U (720p)
+https://lb1-live-mv.v2h-cdn.com/hls/ffca/mifainp/mifainp.m3u8
+
+#EXTINF:-1 tvg-id="TVMuslimThailand.th@SD" tvg-logo="https://i.imgur.com/aCFpuzW.png" group-title="Religious",TV Muslim Thailand
+https://vdo.plathong.net/tvmuslim/tvmuslim/playlist.m3u8
+
+#EXTINF:-1 tvg-id="UmmTV.th@SD" tvg-logo="https://i.imgur.com/5AV0JpL.png" group-title="Undefined",Umm TV (576p)
+https://live-us1.thaimomo.com/live-as/chtvb-2/playlist.m3u8
+
+#EXTINF:-1 tvg-id="VipaTV.th@SD" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/Vipa%20TV.jpg" group-title="General",Vipa TV (1080p)
+https://fastly.live.brightcove.com/1846248737588002042/ap-southeast-1/6075037809001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoibzRoaGc2LmVncmVzcy5zYjBmOGsiLCJhY2NvdW50X2lkIjoiNjA3NTAzNzgwOTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDc1MDM3ODA5MDAxIl0sImp0aSI6IjE4NDYyNDg3Mzc1ODgwMDIwNDIifQ.HbjGHxGv87ivAdsCtAdEDjj2SVCfRnCUMYWn2fCkVPY/playlist-hls.m3u8
+
+#EXTINF:-1 tvg-id="WhiteChannel.th@SD" tvg-logo="https://i.imgur.com/Chx0AV9.png" group-title="Undefined",White Channel (1080p)
+http://symc-cdn.violin.co.th:1935/tndedge/whitechannel/chunklist.m3u8
+
+#EXTINF:-1 tvg-id="WorkpointTV.th@SD" tvg-logo="https://i.imgur.com/zq6Xshf.png" group-title="Undefined",Workpoint TV (1080p)
+https://rumble.com/live-hls-dvr/QK6l2_u7Kds/playlist.m3u8
+
+#EXTINF:-1 tvg-id="WorldEntertainmentTV42.th@SD" tvg-logo="https://i.imgur.com/03bcq49.png" group-title="Entertainment",World Entertainment TV 42
+http://3bb.engatetv.com:25461/hstn/line/147
+
+#EXTINF:-1 tvg-id="ZabbChannel.th@SD" tvg-logo="https://i.imgur.com/4TMtUjW.png" group-title="Undefined",Zabb Channel (720p)
+https://vdo.plathong.net/flash7057/flash7057/playlist.m3u8
+
+#EXTINF:-1 tvg-id="ZeeNung.th@SD" tvg-logo="https://i.imgur.com/OqlxU7t.png" group-title="Undefined",Zee Nung (1080p) [Geo-blocked]
+https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/amg17931-asiatvusaltdfast-zeenung-samsungth/playlist.m3u8`;
+
+    function makeChannelId(url, fallbackIndex) {
+      const clean = String(url).replace(/[^a-zA-Z0-9]/g, '').slice(-18);
+      return clean ? `ch-${clean}` : `ch-idx-${fallbackIndex}`;
+    }
+
+    function parseM3U(content) {
+      const lines = content.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const parsed = [];
+      let pendingMeta = null;
+
+      lines.forEach((line, index) => {
+        if (line.startsWith('#EXTINF')) {
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const tvgNameMatch = line.match(/tvg-name="([^"]*)"/i);
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const commaIdx = line.indexOf(',');
+          const titleFromExtinf = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+          const name = titleFromExtinf || (tvgNameMatch ? tvgNameMatch[1].trim() : '') || `ຊ່ອງທີ ${parsed.length + 1}`;
+          const category = (groupMatch && groupMatch[1].trim()) ? groupMatch[1].trim() : 'General';
+          const logo = (logoMatch && logoMatch[1].trim()) ? logoMatch[1].trim() : '';
+
+          pendingMeta = { name, category, logo };
+        } else if (!line.startsWith('#')) {
+          if (/^https?:\/\//i.test(line)) {
+            parsed.push({
+              id: makeChannelId(line, index),
+              name: pendingMeta ? pendingMeta.name : `Live Stream ${parsed.length + 1}`,
+              category: pendingMeta ? pendingMeta.category : 'General',
+              logo: pendingMeta ? pendingMeta.logo : '',
+              url: line
+            });
+          }
+          pendingMeta = null;
+        }
+      });
+
+      return parsed;
+    }
+
+    const defaultChannels = parseM3U(rawM3uData);
+
+    let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || defaultChannels;
+    let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
+    let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    let currentChannel = null;
+    let hlsInstance = null;
+
+    const videoEl = document.getElementById('videoPlayer');
+    const currentTitleEl = document.getElementById('currentTitle');
+    const currentCategoryEl = document.getElementById('currentCategory');
+    const streamStatusEl = document.getElementById('streamStatus');
+    const channelListEl = document.getElementById('channelList');
+    const channelCountEl = document.getElementById('channelCount');
+    const searchInputEl = document.getElementById('searchInput');
+    const categoryFilterEl = document.getElementById('categoryFilter');
+    const qualitySelectEl = document.getElementById('qualitySelect');
+    const reloadStreamBtn = document.getElementById('reloadStreamBtn');
+    const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+    const m3uFileInput = document.getElementById('m3uFileInput');
+
+    const adminBadge = document.getElementById('adminBadge');
+    const adminToggleBtn = document.getElementById('adminToggleBtn');
+    const adminModal = document.getElementById('adminModal');
+    const adminCodeInput = document.getElementById('adminCodeInput');
+    const adminErrorMsg = document.getElementById('adminErrorMsg');
+    const closeAdminModalBtn = document.getElementById('closeAdminModal');
+    const confirmAdminBtn = document.getElementById('confirmAdminBtn');
+
+    const addModal = document.getElementById('addModal');
+    const openAddModalBtn = document.getElementById('openAddModal');
+    const closeAddModalBtn = document.getElementById('closeAddModal');
+    const saveChannelBtn = document.getElementById('saveChannelBtn');
+
+    const m3uUrlModal = document.getElementById('m3uUrlModal');
+    const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
+    const closeM3uUrlModalBtn = document.getElementById('closeM3uUrlModal');
+    const fetchM3uUrlBtn = document.getElementById('fetchM3uUrlBtn');
+
+    function resetQualityOptions(levels = []) {
+      const options = [`<option value="-1">ອັດຕະໂນມັດ</option>`];
+      if (Array.isArray(levels) && levels.length > 1) {
+        const seen = new Set();
+        levels.forEach((lvl, idx) => {
+          const label = lvl.height
+            ? `${lvl.height}p${lvl.bitrate ? ` (${Math.round(lvl.bitrate / 1000)}k)` : ''}`
+            : `ລະດັບ ${idx + 1}`;
+          if (!seen.has(`${lvl.height}-${idx}`)) {
+            seen.add(`${lvl.height}-${idx}`);
+            options.push(`<option value="${idx}">${escapeHtml(label)}</option>`);
+          }
+        });
+      }
+      qualitySelectEl.innerHTML = options.join('');
+      qualitySelectEl.value = '-1';
+      qualitySelectEl.disabled = options.length <= 1;
+    }
+
+    function updateAdminUI() {
+      openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
+      adminBadge.classList.toggle('is-hidden', !isAdmin);
+      adminToggleBtn.textContent = isAdmin ? 'ອອກຈາກແອັດມິນ' : 'ແອັດມິນ';
+    }
+
+    function setAdminLoggedIn(state) {
+      isAdmin = Boolean(state);
+      if (isAdmin) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      } else {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        addModal.classList.remove('open');
+      }
+      updateAdminUI();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(channels));
+      localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+    }
+
+    function setStatus(msg, isError = false) {
+      streamStatusEl.textContent = msg;
+      streamStatusEl.style.color = isError ? '#f87171' : '#38bdf8';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function rebuildCategoryOptions() {
+      const currentSelected = categoryFilterEl.value;
+      const categories = [...new Set(channels.map(c => c.category || 'General'))];
+
+      categoryFilterEl.innerHTML = `
+        <option value="ALL">ທຸກໝວດໝູ່</option>
+        <option value="FAV">⭐ ຊ່ອງທີ່ມັກ</option>
+        ${categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('')}
+      `;
+
+      if ([...categoryFilterEl.options].some(opt => opt.value === currentSelected)) {
+        categoryFilterEl.value = currentSelected;
+      } else {
+        categoryFilterEl.value = 'ALL';
+      }
+    }
+
+    function playChannel(channel) {
+      if (!channel) return;
+      currentChannel = channel;
+      currentTitleEl.textContent = channel.name;
+      currentCategoryEl.textContent = `ໝວດໝູ່: ${channel.category || 'General'}`;
+      setStatus('ກຳລັງເຊື່ອມຕໍ່ສາຍສົດ...');
+      resetQualityOptions([]);
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const url = channel.url.trim();
+      const isHls = url.toLowerCase().includes('.m3u8');
+
+      if (window.location.protocol === 'https:' && url.startsWith('http://')) {
+        setStatus('ຄຳເຕືອນ: ລິ້ງເປັນ http:// ໃນໜ້າ https:// ບາງ Browser ອາດບລັອກ', true);
+      }
+
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new Hls({ enableWorker: true });
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(videoEl);
+
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          resetQualityOptions(data.levels || hlsInstance.levels || []);
+          setStatus('ກຳລັງອອກອາກາດສົດ');
+          videoEl.play().catch(() => {
+            setStatus('ກົດປຸ່ມ Play ເທິງວິດີໂອເພື່ອເລີ່ມຮັບຊົມ');
+          });
+        });
+
+        hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            setStatus('ບໍ່ສາມາດໂຫຼດສາຍສົດໄດ້ (ກວດສອບລິ້ງ, CORS ຫຼື ສະຖານະສາຍສົດ)', true);
+          }
+        });
+      } else {
+        videoEl.src = url;
+        videoEl.play()
+          .then(() => setStatus('ກຳລັງຫຼິ້ນສາຍສົດ'))
+          .catch(() => setStatus('ກົດ Play ເພື່ອເລີ່ມຫຼິ້ນ ຫຼື ກວດສອບລິ້ງ', true));
+      }
+
+      renderChannels();
+    }
+
+    qualitySelectEl.onchange = () => {
+      const levelIdx = Number(qualitySelectEl.value);
+      if (hlsInstance) {
+        hlsInstance.currentLevel = levelIdx;
+        hlsInstance.nextLevel = levelIdx;
+        setStatus(
+          levelIdx === -1
+            ? 'ປ່ຽນຄຸນນະພາບເປັນ: ອັດຕະໂນມັດ'
+            : `ປ່ຽນຄຸນນະພາບເປັນ: ${qualitySelectEl.options[qualitySelectEl.selectedIndex].text}`
+        );
+      }
+    };
+
+    function toggleFavorite(e, channelId) {
+      e.stopPropagation();
+      if (favorites.includes(channelId)) {
+        favorites = favorites.filter(id => id !== channelId);
+      } else {
+        favorites.push(channelId);
+      }
+      saveData();
+      renderChannels();
+    }
+
+    function renderChannels() {
+      const keyword = searchInputEl.value.trim().toLowerCase();
+      const selectedCat = categoryFilterEl.value;
+
+      const filtered = channels.filter(ch => {
+        const matchName =
+          ch.name.toLowerCase().includes(keyword) ||
+          (ch.category || '').toLowerCase().includes(keyword);
+        const matchCat =
+          selectedCat === 'ALL' ||
+          (selectedCat === 'FAV' && favorites.includes(ch.id)) ||
+          ch.category === selectedCat;
+        return matchName && matchCat;
+      });
+
+      channelCountEl.textContent = `${filtered.length} ຊ່ອງ`;
+      channelListEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        channelListEl.innerHTML = `<div style="color: var(--text-muted); text-align:center; padding: 20px;">ບໍ່ພົບຊ່ອງທີ່ຄົ້ນຫາ</div>`;
+        return;
+      }
+
+      filtered.forEach(ch => {
+        const item = document.createElement('div');
+        item.className = `channel-item ${currentChannel && currentChannel.id === ch.id ? 'active' : ''}`;
+        item.onclick = () => playChannel(ch);
+
+        const isFav = favorites.includes(ch.id);
+        const logoHtml = ch.logo
+          ? `<img class="channel-logo" src="${escapeHtml(ch.logo)}" alt="" onerror="this.style.display='none'" />`
+          : '';
+
+        item.innerHTML = `
+          ${logoHtml}
+          <div class="channel-info">
+            <div class="channel-name">${escapeHtml(ch.name)}</div>
+            <div class="channel-cat">${escapeHtml(ch.category || 'General')}</div>
+          </div>
+          <button class="fav-btn ${isFav ? 'active' : ''}" title="ຊ່ອງທີ່ມັກ">★</button>
+        `;
+
+        item.querySelector('.fav-btn').onclick = (e) => toggleFavorite(e, ch.id);
+        channelListEl.appendChild(item);
+      });
+    }
+
+    function importChannelsList(newList, replaceExisting = false) {
+      if (!Array.isArray(newList) || newList.length === 0) {
+        alert('ບໍ່ພົບລິ້ງຊ່ອງທີ່ໃຊ້ງານໄດ້ໃນໄຟລ໌ .m3u');
+        return;
+      }
+
+      channels = replaceExisting ? newList : [...newList, ...channels];
+      saveData();
+      rebuildCategoryOptions();
+      renderChannels();
+      setStatus(`ນຳເຂົ້າສຳເລັດ ${newList.length} ຊ່ອງ`);
+      if (!currentChannel && channels.length > 0) {
+        playChannel(channels[0]);
+      }
+    }
+
+    adminToggleBtn.onclick = () => {
+      if (isAdmin) {
+        setAdminLoggedIn(false);
+        setStatus('ອອກຈາກໂໝດແອັດມິນແລ້ວ');
+        return;
+      }
+      adminErrorMsg.textContent = '';
+      adminCodeInput.value = '';
+      adminModal.classList.add('open');
+      setTimeout(() => adminCodeInput.focus(), 50);
+    };
+
+    closeAdminModalBtn.onclick = () => {
+      adminModal.classList.remove('open');
+      adminCodeInput.value = '';
+      adminErrorMsg.textContent = '';
+    };
+
+    function verifyAdminPasscode() {
+      const entered = adminCodeInput.value.trim();
+      if (entered === ADMIN_PASSCODE) {
+        setAdminLoggedIn(true);
+        adminModal.classList.remove('open');
+        adminCodeInput.value = '';
+        adminErrorMsg.textContent = '';
+        setStatus('ເຂົ້າສູ່ໂໝດແອັດມິນສຳເລັດ');
+      } else {
+        adminErrorMsg.textContent = 'ລະຫັດແອັດມິນບໍ່ຖືກຕ້ອງ';
+      }
+    }
+
+    confirmAdminBtn.onclick = verifyAdminPasscode;
+    adminCodeInput.onkeydown = (e) => {
+      if (e.key === 'Enter') verifyAdminPasscode();
+    };
+
+    resetDefaultBtn.onclick = () => {
+      channels = [...defaultChannels];
+      saveData();
+      rebuildCategoryOptions();
+      renderChannels();
+      if (channels.length > 0) playChannel(channels[0]);
+      setStatus('ໂຫຼດລາຍການເລີ່ມຕົ້ນຄືນແລ້ວ');
+    };
+
+    m3uFileInput.onchange = (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const parsed = parseM3U(String(event.target.result || ''));
+        const replace = confirm('ຕ້ອງການປ່ຽນລາຍການຊ່ອງທັງໝົດເປັນໄຟລ໌ .m3u ນີ້ບໍ່?\n(ກົດ OK ເພື່ອປ່ຽນທັງໝົດ, ຫຼື Cancel ເພື່ອເພີ່ມຕໍ່ຈາກລາຍການເດີມ)');
+        importChannelsList(parsed, replace);
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    };
+
+    openM3uUrlModalBtn.onclick = () => m3uUrlModal.classList.add('open');
+    closeM3uUrlModalBtn.onclick = () => m3uUrlModal.classList.remove('open');
+
+    fetchM3uUrlBtn.onclick = async () => {
+      const url = document.getElementById('m3uUrlInput').value.trim();
+      if (!url) {
+        alert('ກະລຸນາປ້ອນ URL ຂອງໄຟລ໌ .m3u');
+        return;
+      }
+
+      try {
+        setStatus('ກຳລັງດຶງ Playlist .m3u...');
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        const parsed = parseM3U(text);
+        importChannelsList(parsed, false);
+        document.getElementById('m3uUrlInput').value = '';
+        m3uUrlModal.classList.remove('open');
+      } catch (err) {
+        setStatus('ດຶງໄຟລ໌ .m3u ຈາກ URL ບໍ່ສຳເລັດ (ອາດຕິດ CORS)', true);
+        alert('ບໍ່ສາມາດດຶງໄຟລ໌ .m3u ຈາກ URL ໄດ້ໂດຍກົງ (ອາດຕິດ CORS). ແນະນຳໃຫ້ດາວໂຫຼດໄຟລ໌ .m3u ແລ້ວກົດ "ເປີດໄຟລ໌ .M3U" ແທນ.');
+      }
+    };
+
+    openAddModalBtn.onclick = () => {
+      if (!isAdmin) return;
+      addModal.classList.add('open');
+    };
+    closeAddModalBtn.onclick = () => addModal.classList.remove('open');
+
+    saveChannelBtn.onclick = () => {
+      if (!isAdmin) return;
+      const name = document.getElementById('newChannelName').value.trim();
+      const url = document.getElementById('newChannelUrl').value.trim();
+      const category = document.getElementById('newChannelCategory').value.trim() || 'General';
+
+      if (!name || !url) {
+        alert('ກະລຸນາປ້ອນຊື່ຊ່ອງ ແລະ ລິ້ງສາຍສົດ');
+        return;
+      }
+
+      const newCh = {
+        id: makeChannelId(url, Date.now()),
+        name,
+        url,
+        category,
+        logo: ''
+      };
+
+      channels.unshift(newCh);
+      saveData();
+      rebuildCategoryOptions();
+      renderChannels();
+      playChannel(newCh);
+
+      document.getElementById('newChannelName').value = '';
+      document.getElementById('newChannelUrl').value = '';
+      addModal.classList.remove('open');
+    };
+
+    reloadStreamBtn.onclick = () => {
+      if (currentChannel) playChannel(currentChannel);
+    };
+
+    searchInputEl.oninput = renderChannels;
+    categoryFilterEl.onchange = renderChannels;
+
+    resetQualityOptions([]);
+    updateAdminUI();
+    rebuildCategoryOptions();
+    renderChannels();
+    if (channels.length > 0) {
+      playChannel(channels[0]);
+    }
+  </script>
+</body>
+</html>
