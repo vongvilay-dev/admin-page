@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Online Radio)</title>
+  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -48,7 +48,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     h1 {
@@ -58,17 +60,47 @@
       gap: 10px;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .status-badge {
       font-size: 0.8rem;
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .status-badge.live {
       background: rgba(34, 197, 94, 0.15);
       color: var(--success);
+    }
+
+    .token-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .token-box input {
+      flex: 1;
+      min-width: 220px;
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .token-box input:focus {
+      border-color: var(--accent);
     }
 
     .now-playing {
@@ -131,6 +163,17 @@
 
     .btn-play:hover {
       background: #7dd3fc;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
     .btn-add {
@@ -220,6 +263,14 @@
       margin-top: 2px;
     }
 
+    .empty-msg {
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 12px;
+    }
+
     .add-form {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -259,8 +310,21 @@
   <div class="app">
     <header>
       <h1>📻 ວິທະຍຸອອນລາຍ</h1>
-      <div id="statusBadge" class="status-badge">ພ້ອມໃຊ້ງານ</div>
+      <div class="header-actions">
+        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່</button>
+        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...</div>
+      </div>
     </header>
+
+    <div class="token-box">
+      <input
+        id="tokenInput"
+        type="password"
+        placeholder="ADMIN_TOKEN (ຈຳເປັນສະເພາະຕອນເພີ່ມ / ລຶບສະຖານີ)"
+        autocomplete="off"
+      />
+      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Token</button>
+    </div>
 
     <section class="now-playing">
       <div class="station-meta">
@@ -270,7 +334,7 @@
       </div>
 
       <div class="controls">
-        <button id="playBtn" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
+        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
 
         <div class="volume-box">
           <span>🔊</span>
@@ -280,7 +344,7 @@
       </div>
     </section>
 
-    <h2 class="section-title">ລາຍການສະຖານີ</h2>
+    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)</h2>
     <div id="stationList" class="station-list"></div>
 
     <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
@@ -295,36 +359,19 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "online_radio_stations_v1";
+    const API_BASE_URL = "https://multi-app-api.saisathomevongvilay.workers.dev";
+    const APP_NAME = "radio";
+    const TOKEN_STORAGE_KEY = "multi_app_admin_token";
 
-    // ລາຍການສະຖານີຕົວຢ່າງ (ສາມາດປ່ຽນ ຫຼື ລຶບໄດ້)
-    const defaultStations = [
-      {
-        id: "st-1",
-        name: "SomaFM - Groove Salad",
-        genre: "Ambient / Downtempo",
-        url: "https://ice1.somafm.com/groovesalad-128-mp3"
-      },
-      {
-        id: "st-2",
-        name: "SomaFM - Drone Zone",
-        genre: "Deep / Atmospheric",
-        url: "https://ice1.somafm.com/dronezone-128-mp3"
-      },
-      {
-        id: "st-3",
-        name: "SomaFM - Lush",
-        genre: "Chill / Vocal",
-        url: "https://ice1.somafm.com/lush-128-mp3"
-      }
-    ];
-
-    let stations = loadStations();
+    let stations = [];
     let currentStation = null;
     let isPlaying = false;
 
     const audio = document.getElementById("audioPlayer");
     const playBtn = document.getElementById("playBtn");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const tokenInput = document.getElementById("tokenInput");
+    const clearTokenBtn = document.getElementById("clearTokenBtn");
     const volumeSlider = document.getElementById("volumeSlider");
     const volumeText = document.getElementById("volumeText");
     const stationListEl = document.getElementById("stationList");
@@ -335,21 +382,37 @@
 
     audio.volume = parseFloat(volumeSlider.value);
 
-    function loadStations() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {
-        console.warn("ບໍ່ສາມາດໂຫຼດຂໍ້ມູນຈາກ localStorage:", e);
-      }
-      return [...defaultStations];
+    tokenInput.value = sessionStorage.getItem(TOKEN_STORAGE_KEY) || "";
+    tokenInput.addEventListener("input", () => {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, tokenInput.value.trim());
+    });
+
+    clearTokenBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+      tokenInput.value = "";
+      setStatus("ລ້າງ Token ແລ້ວ", false);
+    });
+
+    function getToken() {
+      return tokenInput.value.trim();
     }
 
-    function saveStations() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+    function isSafeStreamUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    }
+
+    function normalizeStation(raw) {
+      return {
+        id: String(raw.id ?? ""),
+        name: String(raw.title ?? raw.name ?? "").trim(),
+        genre: String(raw.genre ?? "General").trim() || "General",
+        url: String(raw.detail ?? raw.url ?? "").trim(),
+      };
     }
 
     function setStatus(text, isLive = false) {
@@ -357,22 +420,96 @@
       statusBadgeEl.classList.toggle("live", isLive);
     }
 
-    function renderStations() {
-      stationListEl.innerHTML = "";
+    async function apiRequest(method, path, body = null) {
+      const headers = { "Content-Type": "application/json" };
+      if (method !== "GET") {
+        const token = getToken();
+        if (!token) {
+          throw new Error("ກະລຸນາໃສ່ ADMIN_TOKEN ກ່ອນ");
+        }
+        headers["Authorization"] = `Bearer ${token}`;
+        headers["X-Admin-Token"] = token;
+      }
 
-      stations.forEach((station) => {
+      const res = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers,
+        cache: "no-store",
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadStationsFromApi() {
+      setStatus("ກຳລັງໂຫຼດ...", false);
+      try {
+        const data = await apiRequest("GET", `/api/items?app=${encodeURIComponent(APP_NAME)}`);
+        const list = Array.isArray(data.items) ? data.items : [];
+        stations = list
+          .map(normalizeStation)
+          .filter((s) => s.id && s.name && isSafeStreamUrl(s.url));
+
+        if (currentStation && !stations.some((s) => s.id === currentStation.id)) {
+          stopCurrentAudio();
+        }
+
+        renderStations();
+        setStatus(isPlaying ? "● ກຳລັງຫຼິ້ນສົດ" : `ໂຫຼດແລ້ວ (${stations.length})`, isPlaying);
+      } catch (err) {
+        stations = [];
+        renderStations("ໂຫຼດຂໍ້ມູນຈາກ API ບໍ່ສຳເລັດ");
+        setStatus(err.message || "ເກີດຂໍ້ຜິດພາດ", false);
+      }
+    }
+
+    function stopCurrentAudio() {
+      audio.pause();
+      audio.src = "";
+      currentStation = null;
+      isPlaying = false;
+      playBtn.disabled = true;
+      playBtn.textContent = "▶ ຫຼິ້ນ";
+      currentTitleEl.textContent = "ຍັງບໍ່ໄດ້ເລືອກສະຖານີ";
+      currentUrlEl.textContent = "ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່";
+    }
+
+    function renderStations(customEmptyMessage = "") {
+      stationListEl.replaceChildren();
+
+      if (stations.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "empty-msg";
+        emptyEl.textContent = customEmptyMessage || "ຍັງບໍ່ມີສະຖານີວິທະຍຸໃນ API (app=radio)";
+        stationListEl.appendChild(emptyEl);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const station of stations) {
         const item = document.createElement("div");
         item.className = "station-item" + (currentStation?.id === station.id ? " active" : "");
 
         const info = document.createElement("div");
         info.className = "station-info";
-        info.innerHTML = `
-          <div class="station-name">${escapeHtml(station.name)}</div>
-          <div class="station-genre">${escapeHtml(station.genre || "General")}</div>
-        `;
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "station-name";
+        nameEl.textContent = station.name;
+
+        const genreEl = document.createElement("div");
+        genreEl.className = "station-genre";
+        genreEl.textContent = station.genre;
+
+        info.append(nameEl, genreEl);
         info.addEventListener("click", () => selectAndPlay(station));
 
         const delBtn = document.createElement("button");
+        delBtn.type = "button";
         delBtn.className = "btn-del";
         delBtn.textContent = "ລຶບ";
         delBtn.title = "ລຶບສະຖານີ";
@@ -381,13 +518,18 @@
           deleteStation(station.id);
         });
 
-        item.appendChild(info);
-        item.appendChild(delBtn);
-        stationListEl.appendChild(item);
-      });
+        item.append(info, delBtn);
+        fragment.appendChild(item);
+      }
+
+      stationListEl.appendChild(fragment);
     }
 
     function selectAndPlay(station) {
+      if (!isSafeStreamUrl(station.url)) {
+        setStatus("URL Stream ບໍ່ຖືກຕ້ອງ", false);
+        return;
+      }
       currentStation = station;
       currentTitleEl.textContent = station.name;
       currentUrlEl.textContent = station.url;
@@ -423,22 +565,24 @@
       setStatus("ຢຸດຊົ່ວຄາວ", false);
     }
 
-    function deleteStation(id) {
-      stations = stations.filter((s) => s.id !== id);
-      saveStations();
+    async function deleteStation(id) {
+      if (!id) return;
+      if (!confirm("ຢືນຢັນການລຶບສະຖານີນີ້ອອກຈາກ API?")) return;
 
-      if (currentStation?.id === id) {
-        audio.pause();
-        audio.src = "";
-        currentStation = null;
-        isPlaying = false;
-        playBtn.disabled = true;
-        playBtn.textContent = "▶ ຫຼິ້ນ";
-        currentTitleEl.textContent = "ຍັງບໍ່ໄດ້ເລືອກສະຖານີ";
-        currentUrlEl.textContent = "ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່";
-        setStatus("ພ້ອມໃຊ້ງານ", false);
+      setStatus("ກຳລັງລຶບ...", false);
+      try {
+        await apiRequest(
+          "DELETE",
+          `/api/items/${encodeURIComponent(id)}?app=${encodeURIComponent(APP_NAME)}`
+        );
+        if (currentStation?.id === id) {
+          stopCurrentAudio();
+        }
+        await loadStationsFromApi();
+        setStatus("ລຶບສະຖານີແລ້ວ", isPlaying);
+      } catch (err) {
+        setStatus(err.message || "ລຶບບໍ່ສຳເລັດ", isPlaying);
       }
-      renderStations();
     }
 
     playBtn.addEventListener("click", () => {
@@ -451,6 +595,8 @@
       }
     });
 
+    reloadBtn.addEventListener("click", loadStationsFromApi);
+
     volumeSlider.addEventListener("input", () => {
       const vol = parseFloat(volumeSlider.value);
       audio.volume = vol;
@@ -460,40 +606,45 @@
     audio.addEventListener("error", () => {
       isPlaying = false;
       playBtn.textContent = "▶ ຫຼິ້ນ";
-      setStatus("ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດ Stream", false);
+      setStatus("ໂຫຼດ Stream ບໍ່ສຳເລັດ", false);
     });
 
-    addForm.addEventListener("submit", (e) => {
+    addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const nameInput = document.getElementById("stationName");
       const genreInput = document.getElementById("stationGenre");
       const urlInput = document.getElementById("stationUrl");
 
-      const newStation = {
-        id: "st-" + Date.now(),
-        name: nameInput.value.trim(),
-        genre: genreInput.value.trim() || "Custom Stream",
-        url: urlInput.value.trim()
-      };
+      const name = nameInput.value.trim();
+      const genre = genreInput.value.trim() || "Custom Stream";
+      const cleanUrl = urlInput.value.trim();
 
-      stations.push(newStation);
-      saveStations();
-      renderStations();
+      if (!isSafeStreamUrl(cleanUrl)) {
+        setStatus("URL ຕ້ອງເລີ່ມດ້ວຍ http:// ຫຼື https://", isPlaying);
+        return;
+      }
 
-      nameInput.value = "";
-      genreInput.value = "";
-      urlInput.value = "";
+      setStatus("ກຳລັງບັນທຶກ...", false);
+      try {
+        // ສົ່ງ title ແລະ detail ເປັນຫຼັກໃຫ້ເຂົ້າກັບໂຄງສ້າງ /api/items ພ້ອມແນບ genre ແລະ url
+        await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
+          title: name,
+          detail: cleanUrl,
+          genre,
+          url: cleanUrl,
+        });
+
+        nameInput.value = "";
+        genreInput.value = "";
+        urlInput.value = "";
+        await loadStationsFromApi();
+        setStatus("ເພີ່ມສະຖານີໃໝ່ແລ້ວ", isPlaying);
+      } catch (err) {
+        setStatus(err.message || "ເພີ່ມບໍ່ສຳເລັດ", isPlaying);
+      }
     });
 
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    renderStations();
+    loadStationsFromApi();
   </script>
 </body>
 </html>
