@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="lo">
 <head>
@@ -1175,42 +1176,72 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       }
     }
 
-    function mergeWorkerChannels(items) {
-      if (!Array.isArray(items) || items.length === 0) return;
-      const existingIds = new Set(channels.map(c => c.id));
-      const existingUrls = new Set(channels.map(c => c.url));
-      const addedChannels = [];
+    function normalizeWorkerChannel(item, idx) {
+      const candidateUrl = isSafeHttpUrl(item.detail)
+        ? item.detail.trim()
+        : (isSafeHttpUrl(item.url) ? item.url.trim() : '');
+      if (!candidateUrl) return null;
 
-      items.forEach((item, idx) => {
-        const candidateUrl = isSafeHttpUrl(item.detail)
-          ? item.detail.trim()
-          : (isSafeHttpUrl(item.url) ? item.url.trim() : '');
-        if (!candidateUrl) return;
-        const chId = `wk-${item.id || idx}`;
-        if (existingIds.has(chId) || existingUrls.has(candidateUrl)) return;
-        existingIds.add(chId);
-        existingUrls.add(candidateUrl);
-        addedChannels.push({
-          id: chId,
-          name: item.title || `Worker Channel ${idx + 1}`,
-          category: item.category || 'Worker TV',
-          logo: '',
-          url: candidateUrl
-        });
-      });
+      return {
+        id: `wk-${item.id || idx}`,
+        name: item.title || `Worker Channel ${idx + 1}`,
+        category: item.category || 'Worker TV',
+        logo: isSafeHttpUrl(item.logo) ? item.logo.trim() : '',
+        url: candidateUrl,
+        fromWorker: true,
+        workerId: item.id != null ? String(item.id) : ''
+      };
+    }
 
-      if (addedChannels.length > 0) {
-        channels = [...addedChannels, ...channels];
-        saveData();
-        rebuildCategoryOptions();
-        renderChannels();
+    function applyWorkerPrimaryChannels(items, { autoPlayFirst = false, preserveCurrent = true } = {}) {
+      const prevId = preserveCurrent && currentChannel ? currentChannel.id : null;
+      const prevUrl = preserveCurrent && currentChannel ? currentChannel.url : null;
+
+      const apiChannels = Array.isArray(items)
+        ? items.map((item, idx) => normalizeWorkerChannel(item, idx)).filter(Boolean)
+        : [];
+
+      if (apiChannels.length > 0) {
+        channels = apiChannels;
+      } else {
+        channels = [...defaultChannels];
       }
+
+      favorites = favorites.filter(id => channels.some(ch => ch.id === id));
+      saveData();
+      rebuildCategoryOptions();
+
+      let nextTarget = null;
+      if (prevId) {
+        nextTarget = channels.find(ch => ch.id === prevId) || null;
+      }
+      if (!nextTarget && prevUrl) {
+        nextTarget = channels.find(ch => ch.url === prevUrl) || null;
+      }
+      if (!nextTarget && (autoPlayFirst || !currentChannel) && channels.length > 0) {
+        nextTarget = channels[0];
+      }
+
+      if (nextTarget) {
+        const shouldPlay = autoPlayFirst || !currentChannel || currentChannel.url !== nextTarget.url;
+        currentChannel = nextTarget;
+        if (shouldPlay) {
+          playChannel(nextTarget);
+          return;
+        }
+      } else if (channels.length === 0) {
+        currentChannel = null;
+        currentTitleEl.textContent = 'ເລືອກຊ່ອງເພື່ອຮັບຊົມ';
+        currentCategoryEl.textContent = 'ໝວດໝູ່: -';
+      }
+
+      renderChannels();
     }
 
     function renderWorkerItems() {
       workerCountBadge.textContent = `${workerItems.length} ລາຍການ`;
       if (!workerItems.length) {
-        workerItemsBox.innerHTML = `<div class="modal-note">ຍັງບໍ່ມີລາຍການຈາກ Worker API (app=${escapeHtml(WORKER_APP_NAME)})</div>`;
+        workerItemsBox.innerHTML = `<div class="modal-note">ຍັງບໍ່ມີລາຍການຈາກ Worker API (app=${escapeHtml(WORKER_APP_NAME)}) — ກຳລັງໃຊ້ລາຍການສຳຮອງ</div>`;
         return;
       }
 
@@ -1236,7 +1267,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       }).join('');
     }
 
-    async function loadWorkerItems() {
+    async function loadWorkerItems({ autoPlayFirst = false } = {}) {
       workerCountBadge.textContent = 'ກຳລັງໂຫຼດ...';
       try {
         const res = await fetch(`${WORKER_API_URL}?app=${encodeURIComponent(WORKER_APP_NAME)}`, {
@@ -1246,11 +1277,21 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         workerItems = Array.isArray(data.items) ? data.items : [];
         renderWorkerItems();
-        mergeWorkerChannels(workerItems);
+        applyWorkerPrimaryChannels(workerItems, { autoPlayFirst, preserveCurrent: !autoPlayFirst });
+        return true;
       } catch (err) {
         console.error('Worker GET error:', err);
         workerCountBadge.textContent = 'ຜິດພາດ';
         workerItemsBox.innerHTML = `<div class="modal-error">ໂຫຼດ Worker API ບໍ່ສຳເລັດ: ${escapeHtml(err.message)}</div>`;
+        if (!channels.length) {
+          channels = [...defaultChannels];
+        }
+        rebuildCategoryOptions();
+        renderChannels();
+        if (autoPlayFirst && channels.length > 0 && !currentChannel) {
+          playChannel(channels[0]);
+        }
+        return false;
       }
     }
 
@@ -1573,14 +1614,19 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
       if (e.key === 'Enter') verifyAdminPasscode();
     };
 
-    resetDefaultBtn.onclick = () => {
-      channels = [...defaultChannels];
-      saveData();
-      mergeWorkerChannels(workerItems);
-      rebuildCategoryOptions();
-      renderChannels();
-      if (channels.length > 0) playChannel(channels[0]);
-      setStatus('ໂຫຼດລາຍການເລີ່ມຕົ້ນຄືນແລ້ວ');
+    resetDefaultBtn.onclick = async () => {
+      setStatus('ກຳລັງໂຫຼດລາຍການຫຼັກຈາກ Worker API...');
+      const ok = await loadWorkerItems({ autoPlayFirst: true });
+      if (ok && workerItems.length > 0) {
+        setStatus('ໂຫຼດລາຍການຫຼັກຈາກ Worker API ຄືນແລ້ວ');
+      } else {
+        channels = [...defaultChannels];
+        saveData();
+        rebuildCategoryOptions();
+        renderChannels();
+        if (channels.length > 0) playChannel(channels[0]);
+        setStatus('ໂຫຼດລາຍການສຳຮອງເລີ່ມຕົ້ນຄືນແລ້ວ');
+      }
     };
 
     m3uFileInput.onchange = (e) => {
@@ -1714,10 +1760,7 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
     updateAdminUI();
     rebuildCategoryOptions();
     renderChannels();
-    if (channels.length > 0) {
-      playChannel(channels[0]);
-    }
-    loadWorkerItems();
+    loadWorkerItems({ autoPlayFirst: true });
 
     const SHOW_WORKER_BOX = false; // ປ່ຽນເປັນ true ຖ້າຕ້ອງການສະແດງກ່ອງຄືນ
 
@@ -1732,3 +1775,4 @@ https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/a
   </script>
 </body>
 </html>
+ก
