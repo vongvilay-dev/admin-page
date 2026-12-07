@@ -1654,6 +1654,16 @@
     }, (err) => {
       console.error('Firestore listener error:', err);
     });
+    const SHOW_WORKER_BOX = false; // ປ່ຽນເປັນ true ຖ້າຕ້ອງການສະແດງກ່ອງຄືນ
+
+function toggleWorkerPanel(show) {
+  const panel = document.getElementById('workerPanel');
+  if (!panel) return;
+  panel.style.display = show ? '' : 'none';
+}
+
+// ເອີ້ນໃຊ້ຕອນເລີ່ມຕົ້ນໜ້າເວັບ
+toggleWorkerPanel(SHOW_WORKER_BOX);
   </script>
 </body>
 </html>
