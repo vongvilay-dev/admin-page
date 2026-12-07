@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ວົງເກມ - ອັບໂຫລດ ແລະ ດາວໂຫລດເກມ APK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans Lao', sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b, #090d16 70%);
+      min-height: 100vh;
+      color: #f8fafc;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Compact Bounce Cascade Scroll Animation */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(14px) scale(0.992);
+      transition:
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+        transform 0.42s cubic-bezier(0.25, 1.16, 0.5, 1) var(--reveal-delay, 0ms),
+        border-color 0.2s ease;
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Header -->
+  <header class="glass sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-2xl shadow-lg shadow-indigo-500/30">
+          🎮
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
+            ວົງເກມ
+          </h1>
+          <p class="text-xs text-slate-400">ອັບໂຫລດ ແລະ ດາວໂຫລດໄຟລ໌ເກມ APK ຜ່ານ Google Drive &amp; Firebase</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="gameCountBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+          0 ເກມ
+        </span>
+
+        <span id="adminStatusBadge" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+          ຜູ້ເຂົ້າຊົມ
+        </span>
+
+        <button id="uploadBtn" onclick="openUploadModal()" class="hidden px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-sm font-semibold shadow-lg shadow-indigo-600/30 transition cursor-pointer">
+          + ອັບໂຫລດ APK
+        </button>
+
+        <button id="loginBtn" onclick="openLoginModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-white transition cursor-pointer">
+          🔐 Admin Login
+        </button>
+
+        <button id="logoutBtn" onclick="logoutAdmin()" class="hidden px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-sm font-semibold text-rose-300 transition cursor-pointer">
+          ອອກຈາກລະບົບ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Category Filter -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <section class="glass scroll-reveal is-visible rounded-2xl p-4 sm:p-5 mb-8 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+      <div class="relative flex-1">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+        <input id="searchInput" type="text" placeholder="ຄົ້ນຫາຊື່ເກມ, ເວີຊັນ ຫຼື ລາຍລະອຽດ (ລາວ / ໄທ / ຫວຽດນາມ / EN)..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm" />
+      </div>
+
+      <div id="categoryTabs" class="flex flex-wrap gap-2">
+        <button data-cat="ທັງໝົດ" class="cat-btn active px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white cursor-pointer">ທັງໝົດ</button>
+        <button data-cat="ແອັກຊັນ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ແອັກຊັນ</button>
+        <button data-cat="ແຂ່ງລົດ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ແຂ່ງລົດ</button>
+        <button data-cat="ວາງແຜນ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ວາງແຜນ</button>
+        <button data-cat="ອື່ນໆ" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">ອື່ນໆ</button>
+      </div>
+    </section>
+
+    <!-- Games Grid -->
+    <section id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden glass rounded-3xl p-12 text-center mt-4">
+      <div class="text-5xl mb-3">🕹️</div>
+      <h2 class="text-lg font-bold text-slate-200 mb-1">ຍັງບໍ່ມີເກມໃນລະບົບ</h2>
+      <p id="emptyHint" class="text-sm text-slate-400 mb-5">ລໍຖ້າ Admin ອັບໂຫລດໄຟລ໌ເກມ APK</p>
+      <button id="emptyUploadBtn" onclick="openUploadModal()" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold cursor-pointer">
+        ອັບໂຫລດເກມດຽວນີ້
+      </button>
+    </div>
+  </main>
+
+  <!-- Game Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="if (event.target === this) closeDetailModal()">
+    <div class="glass w-full max-w-2xl rounded-3xl overflow-hidden border border-slate-700 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div id="detailCoverBox" class="h-52 bg-gradient-to-br from-indigo-900/70 via-slate-900 to-purple-900/70 flex items-center justify-center relative">
+        <span id="detailCoverFallback" class="text-6xl">🕹️</span>
+        <img id="detailCoverImg" src="" alt="" class="hidden w-full h-full object-cover" />
+        <button type="button" onclick="closeDetailModal()" aria-label="ປິດ"
+          class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-black/70 hover:bg-black text-slate-200 hover:text-white flex items-center justify-center text-xl leading-none border border-white/15 cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="detailCategory" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"></span>
+          <span id="detailVersion" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"></span>
+          <span id="detailDateBadge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/30"></span>
+          <span id="detailRatingBadge" class="px-3 py-1 rounded-lg text-xs font-semibold bg-yellow-500/15 text-yellow-300 border border-yellow-400/30">⭐ 0.0 (0 ຣີວິວ)</span>
+        </div>
+
+        <h2 id="detailName" class="text-2xl font-bold text-white"></h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+            <div class="text-slate-400 mb-0.5">ວ.ດ.ປີ ທີ່ອັບ</div>
+            <div id="detailDate" class="font-semibold text-slate-100"></div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+            <div class="text-slate-400 mb-0.5">ຂະໜາດໄຟລ໌</div>
+            <div id="detailSize" class="font-semibold text-slate-100"></div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+            <div class="text-slate-400 mb-0.5">ດາວໂຫລດແລ້ວ</div>
+            <div id="detailDownloads" class="font-semibold text-slate-100"></div>
+          </div>
+          <div class="bg-slate-900/85 border border-slate-800 rounded-xl p-3">
+            <div class="text-slate-400 mb-0.5">ຊື່ໄຟລ໌</div>
+            <div id="detailFileName" class="font-semibold text-slate-100 truncate"></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">ລາຍລະອຽດເກມ</h3>
+          <div id="detailDesc" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line bg-slate-900/60 border border-slate-800/90 rounded-2xl p-4 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <!-- Share & Copy Link Box -->
+        <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-semibold text-slate-300 flex items-center justify-between">
+            <span>🔗 ແຊເກມ ແລະ ກັອບປີ້ລິ້ງ</span>
+            <span id="detailShareHint" class="text-[11px] text-slate-400">ແບ່ງປັນໃຫ້ໝູ່ດາວໂຫລດ</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="detailCopyBtn"
+              class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-100 transition cursor-pointer">
+              📋 ກັອບປີ້ລິ້ງ
+            </button>
+            <button type="button" id="detailNativeShareBtn"
+              class="px-3.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-xs font-semibold text-indigo-200 transition cursor-pointer">
+              📤 ແຊດ່ວນ
+            </button>
+            <a id="detailShareFb" href="#" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/45 border border-blue-400/35 text-xs font-semibold text-blue-200 transition">
+              Facebook
+            </a>
+            <a id="detailShareWa" href="#" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/45 border border-emerald-400/35 text-xs font-semibold text-emerald-200 transition">
+              WhatsApp
+            </a>
+            <a id="detailShareTg" href="#" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-600/45 border border-sky-400/35 text-xs font-semibold text-sky-200 transition">
+              Telegram
+            </a>
+          </div>
+        </div>
+
+        <!-- Download Action -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <span id="downloadedStatusTag" class="text-xs text-slate-400">📱 ຍັງບໍ່ໄດ້ດາວໂຫລດໃນເຄື່ອງນີ້</span>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold cursor-pointer">
+              ປິດໜ້າຕ່າງ
+            </button>
+            <button type="button" id="detailDownloadBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
+              ⬇️ ດາວໂຫລດ APK
+            </button>
+          </div>
+        </div>
+
+        <!-- Rating & Comments Section (For Downloaded Devices) -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              ⭐ ໃຫ້ດາວ ແລະ ຄອມເມັນສຳລັບໂທລະສັບທີ່ດາວໂຫລດແລ້ວ
+            </h3>
+            <span id="reviewCountLabel" class="text-xs text-slate-400">0 ຄອມເມັນ</span>
+          </div>
+
+          <!-- Locked notice if not downloaded on this device -->
+          <div id="reviewLockedBox" class="rounded-xl bg-amber-500/10 border border-amber-400/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-amber-200 leading-relaxed">
+              🔒 ສະເພາະໂທລະສັບ/ອຸປະກອນທີ່<strong>ດາວໂຫລດເກມນີ້ແລ້ວ</strong>ເທົ່ານັ້ນ ຈຶ່ງສາມາດໃຫ້ດາວ ແລະ ພິມຄອມເມັນໄດ້ ເພື່ອໃຫ້ຣີວິວຈິງຈາກຜູ້ຫຼິ້ນແທ້.
+            </p>
+            <button type="button" id="unlockByDownloadBtn"
+              class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition cursor-pointer">
+              ⬇️ ດາວໂຫລດເພື່ອຣີວິວ
+            </button>
+          </div>
+
+          <!-- Review Form (Unlocked when downloaded) -->
+          <form id="reviewForm" class="hidden space-y-3 bg-slate-950/60 border border-slate-800/90 rounded-2xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300">ເລືອກຄະແນນດາວຂອງທ່ານ *:</span>
+              <div id="starSelector" class="flex items-center gap-1">
+                <button type="button" data-star="1" class="star-btn text-2xl text-slate-600 hover:scale-110 transition cursor-pointer" aria-label="1 ດາວ">★</button>
+                <button type="button" data-star="2" class="star-btn text-2xl text-slate-600 hover:scale-110 transition cursor-pointer" aria-label="2 ດາວ">★</button>
+                <button type="button" data-star="3" class="star-btn text-2xl text-slate-600 hover:scale-110 transition cursor-pointer" aria-label="3 ດາວ">★</button>
+                <button type="button" data-star="4" class="star-btn text-2xl text-slate-600 hover:scale-110 transition cursor-pointer" aria-label="4 ດາວ">★</button>
+                <button type="button" data-star="5" class="star-btn text-2xl text-slate-600 hover:scale-110 transition cursor-pointer" aria-label="5 ດາວ">★</button>
+                <span id="selectedStarText" class="ml-2 text-xs font-semibold text-amber-300">0/5 ດາວ</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">ຊື່ / ຮຸ່ນໂທລະສັບທີ່ໃຊ້ຫຼິ້ນ *</label>
+              <input id="reviewerDevice" type="text" required maxlength="60"
+                placeholder="ເຊັ່ນ: Redmi 15, Samsung Galaxy A55, iPhone 15..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm" />
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="setDevicePreset('Android Phone')" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 cursor-pointer">Android Phone</button>
+                <button type="button" onclick="setDevicePreset('Redmi / Xiaomi')" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 cursor-pointer">Redmi / Xiaomi</button>
+                <button type="button" onclick="setDevicePreset('Samsung Galaxy')" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 cursor-pointer">Samsung Galaxy</button>
+                <button type="button" onclick="setDevicePreset('iPhone')" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 cursor-pointer">iPhone</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">ຄອມເມັນຄວາມຮູ້ສຶກຫຼັງຫຼິ້ນ *</label>
+              <textarea id="reviewComment" rows="2" required maxlength="500"
+                placeholder="ເກມລື່ນບໍ່? ກາຟິກເປັນແນວໃດ? ແນະນຳໝູ່ໄດ້ບໍ່..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" id="reviewSubmitBtn"
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-xs sm:text-sm font-semibold text-white transition cursor-pointer">
+                💬 ສົ່ງດາວ ແລະ ຄອມເມັນ
+              </button>
+            </div>
+          </form>
+
+          <!-- Comments List -->
+          <div id="commentsList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <div class="text-xs text-slate-400 text-center py-4">ກຳລັງໂຫລດຄອມເມັນ...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Admin Login Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="if (event.target === this) closeLoginModal()">
+    <div class="glass w-full max-w-md rounded-3xl p-6 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold flex items-center gap-2">🔐 ເຂົ້າສູ່ລະບົບ Admin (Firebase)</h2>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ອີເມວ Admin (Email)</label>
+          <input id="adminEmail" type="email" required placeholder="admin@vongtore.app"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ລະຫັດຜ່ານ (Password)</label>
+          <input id="adminPass" type="password" required placeholder="ປ້ອນລະຫັດຜ່ານ"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold cursor-pointer">
+            ຍົກເລີກ
+          </button>
+          <button type="submit" id="loginSubmitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-sm font-semibold cursor-pointer">
+            ເຂົ້າສູ່ລະບົບ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Modal (Admin Only) -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="if (event.target === this) closeUploadModal()">
+    <div class="glass w-full max-w-lg rounded-3xl p-6 border border-slate-700 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold flex items-center gap-2">📦 ອັບໂຫລດເກມໃໝ່ (Google Drive)</h2>
+        <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="uploadForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ຊື່ເກມ *</label>
+          <input id="gameName" type="text" required placeholder="ເຊັ່ນ: ແຂ່ງລົດນັບຄະແນນ"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">ເວີຊັນ</label>
+            <input id="gameVersion" type="text" value="1.0.0" placeholder="1.0.0"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">ໝວດໝູ່</label>
+            <select id="gameCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm">
+              <option value="ແອັກຊັນ">ແອັກຊັນ</option>
+              <option value="ແຂ່ງລົດ">ແຂ່ງລົດ</option>
+              <option value="ວາງແຜນ">ວາງແຜນ</option>
+              <option value="ອື່ນໆ">ອື່ນໆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ເລືອກໄຟລ໌ເກມ (.apk) *</label>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-2xl p-5 cursor-pointer bg-slate-900/60 transition">
+            <span class="text-2xl mb-1">📲</span>
+            <span id="apkFileLabel" class="text-xs text-slate-300 text-center">ຄລິກເພື່ອເລືອກໄຟລ໌ .apk</span>
+            <input id="apkFileInput" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ຮູບໜ້າປົກເກມ (ທາງເລືອກ)</label>
+          <input id="coverInput" type="file" accept="image/*"
+            class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ລາຍລະອຽດເກມ</label>
+          <textarea id="gameDesc" rows="2" placeholder="ບອກລາຍລະອຽດສັ້ນໆ ກ່ຽວກັບເກມ..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div id="uploadProgressBox" class="hidden">
+          <div class="flex justify-between text-xs text-indigo-300 mb-1">
+            <span id="uploadStatusText">ກຳລັງກຽມໄຟລ໌...</span>
+            <span id="uploadPercent">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="uploadBar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold cursor-pointer">
+            ຍົກເລີກ
+          </button>
+          <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-sm font-semibold cursor-pointer">
+            ອັບໂຫລດຂຶ້ນ Cloud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl text-white text-sm font-semibold shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      updateDoc,
+      increment,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDQDZlDtcyYbqSwQMBfGC2UiNYBDgtD4bY",
+      authDomain: "vongtore.firebaseapp.com",
+      projectId: "vongtore",
+      storageBucket: "vongtore.firebasestorage.app",
+      messagingSenderId: "1092190859594",
+      appId: "1:1092190859594:web:be882c0086c4c152a311b3",
+      measurementId: "G-21Y0RSX48E"
+    };
+
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycby1k09ZcT6Y4TxFIkQzOlC8VNHaE7DbNmRR3SvVclt10SlKE3c6cGgalxALCgt-e8oaSQ/exec";
+    const DOWNLOADED_STORAGE_KEY = "vonggame_downloaded_games_v1";
+    const DEVICE_NAME_STORAGE_KEY = "vonggame_device_name_v1";
+
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let allGames = [];
+    let selectedCategory = 'ທັງໝົດ';
+    let searchQuery = '';
+    let initialGameOpened = false;
+    let activeDetailGameId = null;
+    let activeReviewsUnsub = null;
+    let currentGameReviews = [];
+    let selectedStarRating = 0;
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let revealObserver = null;
+    let pendingBatch = [];
+    let batchTimer = null;
+
+    function flushRevealBatch() {
+      if (pendingBatch.length === 0) return;
+      const items = [...pendingBatch];
+      pendingBatch = [];
+      batchTimer = null;
+
+      items.forEach((el, idx) => {
+        const delay = Math.min(idx, 6) * 70;
+        el.style.setProperty('--reveal-delay', `${delay}ms`);
+        requestAnimationFrame(() => {
+          el.classList.add('is-visible');
+        });
+        if (revealObserver) {
+          revealObserver.unobserve(el);
+        }
+      });
+    }
+
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && !entry.target.classList.contains('is-visible')) {
+            if (!pendingBatch.includes(entry.target)) {
+              pendingBatch.push(entry.target);
+            }
+          }
+        });
+
+        if (pendingBatch.length > 0 && !batchTimer) {
+          batchTimer = requestAnimationFrame(flushRevealBatch);
+        }
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -20px 0px'
+      });
+    }
+
+    function observeScrollReveals() {
+      const items = document.querySelectorAll('#gamesGrid .scroll-reveal');
+      if (prefersReducedMotion || !revealObserver) {
+        items.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+
+      revealObserver.disconnect();
+      pendingBatch = [];
+
+      const initialVisible = [];
+      items.forEach((el) => {
+        if (!el.classList.contains('is-visible')) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) {
+            initialVisible.push(el);
+          } else {
+            revealObserver.observe(el);
+          }
+        }
+      });
+
+      initialVisible.forEach((el, idx) => {
+        const delay = Math.min(idx, 6) * 70;
+        el.style.setProperty('--reveal-delay', `${delay}ms`);
+        requestAnimationFrame(() => {
+          el.classList.add('is-visible');
+        });
+      });
+    }
+
+    function getDownloadedSet() {
+      try {
+        const raw = localStorage.getItem(DOWNLOADED_STORAGE_KEY);
+        const arr = JSON.parse(raw || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function markGameDownloaded(gameId) {
+      const set = getDownloadedSet();
+      set.add(gameId);
+      try {
+        localStorage.setItem(DOWNLOADED_STORAGE_KEY, JSON.stringify([...set]));
+      } catch (_) {}
+      if (activeDetailGameId === gameId) {
+        updateReviewAccessUI(gameId);
+      }
+    }
+
+    function hasDownloadedGame(gameId) {
+      return getDownloadedSet().has(gameId);
+    }
+
+    function detectPhoneHint() {
+      try {
+        const saved = localStorage.getItem(DEVICE_NAME_STORAGE_KEY);
+        if (saved) return saved;
+        const ua = navigator.userAgent || '';
+        if (/iphone/i.test(ua)) return 'iPhone';
+        if (/android/i.test(ua)) return 'Android Phone';
+      } catch (_) {}
+      return '';
+    }
+
+    window.setDevicePreset = (preset) => {
+      const input = document.getElementById('reviewerDevice');
+      if (input) {
+        input.value = preset;
+        input.focus();
+      }
+    };
+
+    function setStarSelection(stars) {
+      selectedStarRating = stars;
+      const buttons = document.querySelectorAll('#starSelector .star-btn');
+      buttons.forEach((btn) => {
+        const val = Number(btn.dataset.star || 0);
+        if (val <= stars) {
+          btn.classList.remove('text-slate-600');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-slate-600');
+        }
+      });
+      const label = document.getElementById('selectedStarText');
+      if (label) {
+        label.textContent = stars > 0 ? `${stars}/5 ດາວ` : '0/5 ດາວ';
+      }
+    }
+
+    document.querySelectorAll('#starSelector .star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setStarSelection(Number(btn.dataset.star || 0));
+      });
+    });
+
+    function updateReviewAccessUI(gameId) {
+      const downloaded = hasDownloadedGame(gameId);
+      const statusTag = document.getElementById('downloadedStatusTag');
+      const lockedBox = document.getElementById('reviewLockedBox');
+      const reviewForm = document.getElementById('reviewForm');
+      const unlockBtn = document.getElementById('unlockByDownloadBtn');
+
+      if (downloaded) {
+        statusTag.textContent = '✅ ດາວໂຫລດແລ້ວໃນເຄື່ອງນີ້ (ໃຫ້ດາວ ແລະ ຄອມເມັນໄດ້)';
+        statusTag.className = 'text-xs font-semibold text-emerald-300';
+        lockedBox.classList.add('hidden');
+        reviewForm.classList.remove('hidden');
+
+        const devInput = document.getElementById('reviewerDevice');
+        if (devInput && !devInput.value.trim()) {
+          devInput.value = detectPhoneHint();
+        }
+      } else {
+        statusTag.textContent = '📱 ຍັງບໍ່ໄດ້ດາວໂຫລດໃນເຄື່ອງນີ້';
+        statusTag.className = 'text-xs text-slate-400';
+        lockedBox.classList.remove('hidden');
+        reviewForm.classList.add('hidden');
+        if (unlockBtn) {
+          unlockBtn.onclick = () => window.downloadGame(gameId);
+        }
+      }
+    }
+
+    function renderStarIcons(rating = 0) {
+      const r = Math.max(0, Math.min(5, Number(rating) || 0));
+      return '★'.repeat(r) + '☆'.repeat(5 - r);
+    }
+
+    function renderCommentsList() {
+      const listEl = document.getElementById('commentsList');
+      const countLabel = document.getElementById('reviewCountLabel');
+      const ratingBadge = document.getElementById('detailRatingBadge');
+      const isAdmin = Boolean(currentUser);
+
+      const totalCount = currentGameReviews.length;
+      const avgRating = totalCount > 0
+        ? (currentGameReviews.reduce((sum, item) => sum + (Number(item.rating) || 0), 0) / totalCount)
+        : 0;
+
+      if (countLabel) {
+        countLabel.textContent = `${totalCount} ຄອມເມັນ`;
+      }
+      if (ratingBadge) {
+        ratingBadge.textContent = totalCount > 0
+          ? `⭐ ${avgRating.toFixed(1)} (${totalCount} ຣີວິວ)`
+          : '⭐ ຍັງບໍ່ມີຄະແນນ';
+      }
+
+      if (!listEl) return;
+
+      if (totalCount === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 bg-slate-950/40 rounded-xl border border-slate-800/70">ຍັງບໍ່ມີຄອມເມັນສຳລັບເກມນີ້ — ເປັນຄົນທຳອິດທີ່ໃຫ້ດາວ ແລະ ຄອມເມັນ!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentGameReviews.map((rev) => {
+        const revDate = formatDate(rev.createdAt);
+        const starsText = renderStarIcons(rev.rating);
+        return `
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-white">📱 ${escapeHTML(rev.deviceName || 'ໂທລະສັບມືຖື')}</span>
+                <span class="text-xs text-amber-400 tracking-wider">${starsText}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">${escapeHTML(revDate)}</span>
+                ${
+                  isAdmin
+                    ? `<button type="button" onclick="deleteGameReview('${rev.id}')" title="ລົບຄອມເມັນ"
+                        class="text-[11px] px-2 py-0.5 rounded bg-rose-600/20 hover:bg-rose-600/45 text-rose-300 cursor-pointer">
+                        ລົບ
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHTML(rev.comment || '')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function subscribeGameReviews(gameId) {
+      if (activeReviewsUnsub) {
+        activeReviewsUnsub();
+        activeReviewsUnsub = null;
+      }
+      currentGameReviews = [];
+      renderCommentsList();
+
+      const reviewsRef = collection(db, 'games', gameId, 'reviews');
+      activeReviewsUnsub = onSnapshot(reviewsRef, async (snap) => {
+        currentGameReviews = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => toTimestamp(b.createdAt) - toTimestamp(a.createdAt));
+
+        renderCommentsList();
+
+        // Sync aggregate rating fields on parent game document when available
+        const count = currentGameReviews.length;
+        const avg = count > 0
+          ? Number((currentGameReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / count).toFixed(1))
+          : 0;
+
+        const gameObj = allGames.find((g) => g.id === gameId);
+        if (gameObj) {
+          gameObj.ratingAvg = avg;
+          gameObj.ratingCount = count;
+          const cardRatingEl = document.getElementById(`cardRating-${gameId}`);
+          if (cardRatingEl) {
+            cardRatingEl.textContent = count > 0 ? `⭐ ${avg.toFixed(1)} (${count})` : '⭐ 0.0';
+          }
+        }
+      }, (err) => {
+        console.error('Reviews listener error:', err);
+        const listEl = document.getElementById('commentsList');
+        if (listEl) {
+          listEl.innerHTML = `<div class="text-xs text-rose-300 text-center py-3">ບໍ່ສາມາດໂຫລດຄອມເມັນໄດ້</div>`;
+        }
+      });
+    }
+
+    window.deleteGameReview = async (reviewId) => {
+      if (!currentUser || !activeDetailGameId) return;
+      if (!confirm('ຕ້ອງການລົບຄອມເມັນນີ້ແທ້ບໍ່?')) return;
+
+      try {
+        await deleteDoc(doc(db, 'games', activeDetailGameId, 'reviews', reviewId));
+        const remaining = currentGameReviews.filter((r) => r.id !== reviewId);
+        const nextCount = remaining.length;
+        const nextAvg = nextCount > 0
+          ? Number((remaining.reduce((s, r) => s + (Number(r.rating) || 0), 0) / nextCount).toFixed(1))
+          : 0;
+        try {
+          await updateDoc(doc(db, 'games', activeDetailGameId), {
+            ratingAvg: nextAvg,
+            ratingCount: nextCount
+          });
+        } catch (_) {}
+        showToast('ລົບຄອມເມັນແລ້ວ');
+      } catch (err) {
+        console.error('Delete review failed:', err);
+        showToast('ລົບຄອມເມັນບໍ່ສຳເລັດ', true);
+      }
+    };
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!activeDetailGameId) return;
+
+      if (!hasDownloadedGame(activeDetailGameId)) {
+        showToast('ກະລຸນາດາວໂຫລດເກມໃນເຄື່ອງນີ້ກ່ອນຈຶ່ງໃຫ້ດາວ ແລະ ຄອມເມັນໄດ້', true);
+        updateReviewAccessUI(activeDetailGameId);
+        return;
+      }
+
+      if (selectedStarRating < 1 || selectedStarRating > 5) {
+        showToast('ກະລຸນາເລືອກດາວ 1 ຫາ 5 ດາວກ່ອນ', true);
+        return;
+      }
+
+      const deviceInput = document.getElementById('reviewerDevice');
+      const commentInput = document.getElementById('reviewComment');
+      const submitBtn = document.getElementById('reviewSubmitBtn');
+
+      const deviceName = deviceInput.value.trim();
+      const comment = commentInput.value.trim();
+
+      if (!deviceName) {
+        showToast('ກະລຸນາປ້ອນຊື່ ຫຼື ຮຸ່ນໂທລະສັບ', true);
+        deviceInput.focus();
+        return;
+      }
+      if (!comment) {
+        showToast('ກະລຸນາພິມຄອມເມັນກ່ອນສົ່ງ', true);
+        commentInput.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        try {
+          localStorage.setItem(DEVICE_NAME_STORAGE_KEY, deviceName);
+        } catch (_) {}
+
+        const now = Date.now();
+        await addDoc(collection(db, 'games', activeDetailGameId, 'reviews'), {
+          rating: selectedStarRating,
+          deviceName,
+          comment,
+          createdAt: now
+        });
+
+        const nextCount = currentGameReviews.length + 1;
+        const totalStars = currentGameReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) + selectedStarRating;
+        const nextAvg = Number((totalStars / nextCount).toFixed(1));
+
+        try {
+          await updateDoc(doc(db, 'games', activeDetailGameId), {
+            ratingAvg: nextAvg,
+            ratingCount: nextCount
+          });
+        } catch (_) {}
+
+        commentInput.value = '';
+        setStarSelection(0);
+        showToast('ສົ່ງດາວ ແລະ ຄອມເມັນສຳເລັດແລ້ວ!');
+      } catch (err) {
+        console.error('Submit review failed:', err);
+        showToast('ບໍ່ສາມາດສົ່ງຄອມເມັນໄດ້', true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl text-white text-sm font-semibold shadow-xl ${isError ? 'bg-rose-600' : 'bg-emerald-600'}`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '0 MB';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    function toTimestamp(value) {
+      if (!value) return 0;
+      if (typeof value === 'number') return value;
+      if (typeof value === 'object' && typeof value.toMillis === 'function') return value.toMillis();
+      if (typeof value === 'object' && typeof value.seconds === 'number') return value.seconds * 1000;
+      const parsed = Date.parse(value);
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function formatDate(value) {
+      const ts = toTimestamp(value);
+      if (!ts) return 'ບໍ່ລະບຸ ວ.ດ.ປີ';
+      const d = new Date(ts);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    function isNewGame(value) {
+      const ts = toTimestamp(value);
+      if (!ts) return false;
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+      return (Date.now() - ts) <= threeDaysMs;
+    }
+
+    function escapeHTML(str = '') {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function getGameShareUrl(game) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('game', game.id);
+      return url.toString();
+    }
+
+    function getGameShareText(game) {
+      const ver = game.version ? ` v${game.version}` : '';
+      return `ດາວໂຫລດເກມ ${game.name || 'APK'}${ver} ໄດ້ທີ່ ວົງເກມ:`;
+    }
+
+    window.copyGameLink = async (id) => {
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+      const shareUrl = getGameShareUrl(game);
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+        } else {
+          const tempInput = document.createElement('input');
+          tempInput.value = shareUrl;
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          tempInput.remove();
+        }
+        showToast(`ກັອບປີ້ລິ້ງເກມ "${game.name}" ແລ້ວ!`);
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('ບໍ່ສາມາດກັອບປີ້ລິ້ງໄດ້', true);
+      }
+    };
+
+    window.nativeShareGame = async (id) => {
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+      const shareUrl = getGameShareUrl(game);
+      const shareText = getGameShareText(game);
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${game.name} - ວົງເກມ`,
+            text: shareText,
+            url: shareUrl
+          });
+          showToast('ແຊເກມສຳເລັດແລ້ວ!');
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            await window.copyGameLink(id);
+          }
+        }
+      } else {
+        await window.copyGameLink(id);
+      }
+    };
+
+    window.shareToSocial = (platform, id) => {
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+      const shareUrl = encodeURIComponent(getGameShareUrl(game));
+      const shareText = encodeURIComponent(`${getGameShareText(game)} ${getGameShareUrl(game)}`);
+
+      let targetUrl = '';
+      if (platform === 'facebook') {
+        targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      } else if (platform === 'whatsapp') {
+        targetUrl = `https://api.whatsapp.com/send?text=${shareText}`;
+      } else if (platform === 'telegram') {
+        targetUrl = `https://t.me/share/url?url=${shareUrl}&text=${encodeURIComponent(getGameShareText(game))}`;
+      }
+
+      if (targetUrl) {
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+      }
+    };
+
+    window.openDetailModal = (id) => {
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+
+      activeDetailGameId = id;
+      setStarSelection(0);
+
+      const coverImg = document.getElementById('detailCoverImg');
+      const coverFallback = document.getElementById('detailCoverFallback');
+      if (game.coverUrl) {
+        coverImg.src = game.coverUrl;
+        coverImg.alt = game.name || '';
+        coverImg.classList.remove('hidden');
+        coverFallback.classList.add('hidden');
+      } else {
+        coverImg.src = '';
+        coverImg.alt = '';
+        coverImg.classList.add('hidden');
+        coverFallback.classList.remove('hidden');
+      }
+
+      const uploadedDateStr = formatDate(game.createdAt);
+      const dateBadge = document.getElementById('detailDateBadge');
+      dateBadge.textContent = isNewGame(game.createdAt)
+        ? `🆕 ອັບໃໝ່ • ${uploadedDateStr}`
+        : `📅 ອັບວັນທີ ${uploadedDateStr}`;
+
+      document.getElementById('detailCategory').textContent = game.category || 'ອື່ນໆ';
+      document.getElementById('detailVersion').textContent = `v${game.version || '1.0.0'}`;
+      document.getElementById('detailName').textContent = game.name || 'ບໍ່ມີຊື່ເກມ';
+      document.getElementById('detailDate').textContent = uploadedDateStr;
+      document.getElementById('detailSize').textContent = formatSize(game.fileSize);
+      document.getElementById('detailDownloads').textContent = `${game.downloads || 0} ຄັ້ງ`;
+      document.getElementById('detailFileName').textContent = game.fileName || `${game.name || 'game'}.apk`;
+      document.getElementById('detailDesc').textContent = game.desc || 'ບໍ່ມີລາຍລະອຽດເພີ່ມເຕີມ.';
+
+      const shareUrl = encodeURIComponent(getGameShareUrl(game));
+      const shareText = encodeURIComponent(`${getGameShareText(game)} ${getGameShareUrl(game)}`);
+
+      document.getElementById('detailCopyBtn').onclick = () => window.copyGameLink(game.id);
+      document.getElementById('detailNativeShareBtn').onclick = () => window.nativeShareGame(game.id);
+      document.getElementById('detailShareFb').href = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+      document.getElementById('detailShareWa').href = `https://api.whatsapp.com/send?text=${shareText}`;
+      document.getElementById('detailShareTg').href = `https://t.me/share/url?url=${shareUrl}&text=${encodeURIComponent(getGameShareText(game))}`;
+
+      const dlBtn = document.getElementById('detailDownloadBtn');
+      dlBtn.onclick = () => downloadGame(game.id);
+
+      updateReviewAccessUI(game.id);
+      subscribeGameReviews(game.id);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDetailModal = () => {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeDetailGameId = null;
+      if (activeReviewsUnsub) {
+        activeReviewsUnsub();
+        activeReviewsUnsub = null;
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeLoginModal();
+        closeUploadModal();
+      }
+    });
+
+    function updateAdminUI() {
+      const isAdmin = Boolean(currentUser);
+      const badge = document.getElementById('adminStatusBadge');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const loginBtn = document.getElementById('loginBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const emptyUploadBtn = document.getElementById('emptyUploadBtn');
+      const emptyHint = document.getElementById('emptyHint');
+
+      if (isAdmin) {
+        badge.textContent = `🛡️ Admin (${currentUser.email})`;
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        uploadBtn.classList.remove('hidden');
+        loginBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        emptyUploadBtn.classList.remove('hidden');
+        emptyHint.textContent = 'ກົດປຸ່ມ "ອັບໂຫລດ APK" ເພື່ອເພີ່ມໄຟລ໌ເກມຂຶ້ນ Google Drive';
+      } else {
+        badge.textContent = 'ຜູ້ເຂົ້າຊົມ';
+        badge.className = 'px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+        uploadBtn.classList.add('hidden');
+        loginBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        emptyUploadBtn.classList.add('hidden');
+        emptyHint.textContent = 'ລໍຖ້າ Admin ອັບໂຫລດໄຟລ໌ເກມ APK';
+      }
+
+      if (activeDetailGameId) {
+        renderCommentsList();
+      }
+    }
+
+    window.openLoginModal = () => {
+      const modal = document.getElementById('loginModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('adminPass').value = '';
+    };
+
+    window.closeLoginModal = () => {
+      const modal = document.getElementById('loginModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.logoutAdmin = async () => {
+      await signOut(auth);
+      closeUploadModal();
+      showToast('ອອກຈາກລະບົບແລ້ວ');
+    };
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const pass = document.getElementById('adminPass').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        closeLoginModal();
+        showToast('ເຂົ້າສູ່ລະບົບ Admin ສຳເລັດ!');
+      } catch (err) {
+        console.error(err);
+        showToast('ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.openUploadModal = () => {
+      if (!currentUser) {
+        showToast('ກະລຸນາ Login ເປັນ Admin ກ່ອນ', true);
+        openLoginModal();
+        return;
+      }
+      const modal = document.getElementById('uploadModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeUploadModal = () => {
+      const modal = document.getElementById('uploadModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('uploadForm').reset();
+      document.getElementById('apkFileLabel').textContent = 'ຄລິກເພື່ອເລືອກໄຟລ໌ .apk';
+      document.getElementById('uploadProgressBox').classList.add('hidden');
+      document.getElementById('uploadBar').style.width = '0%';
+      document.getElementById('uploadPercent').textContent = '0%';
+    };
+
+    document.getElementById('apkFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.apk')) {
+        showToast('ກະລຸນາເລືອກໄຟລ໌ນາມສະກຸນ .apk ເທົ່ານັ້ນ', true);
+        e.target.value = '';
+        return;
+      }
+      document.getElementById('apkFileLabel').textContent = `${file.name} (${formatSize(file.size)})`;
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result || '').split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('ກະລຸນາ Login ເປັນ Admin ກ່ອນ', true);
+        return;
+      }
+
+      const apkFile = document.getElementById('apkFileInput').files[0];
+      const coverFile = document.getElementById('coverInput').files[0];
+      const name = document.getElementById('gameName').value.trim();
+      const version = document.getElementById('gameVersion').value.trim() || '1.0.0';
+      const category = document.getElementById('gameCategory').value;
+      const desc = document.getElementById('gameDesc').value.trim() || 'ເກມມືຖື Android ພ້ອມຕິດຕັ້ງ.';
+
+      if (!name) {
+        showToast('ກະລຸນາປ້ອນຊື່ເກມ', true);
+        return;
+      }
+      if (!apkFile) {
+        showToast('ກະລຸນາເລືອກໄຟລ໌ເກມ (.apk) ກ່ອນ', true);
+        return;
+      }
+      if (apkFile.size > 35 * 1024 * 1024) {
+        showToast('ໄຟລ໌ APK ຄວນມີຂະໜາດບໍ່ເກີນ 35 MB', true);
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      document.getElementById('uploadProgressBox').classList.remove('hidden');
+      document.getElementById('uploadStatusText').textContent = 'ກຳລັງກຽມໄຟລ໌ APK...';
+      document.getElementById('uploadPercent').textContent = '20%';
+      document.getElementById('uploadBar').style.width = '20%';
+
+      try {
+        const stamp = Date.now();
+        const apkBase64 = await fileToBase64(apkFile);
+        const coverBase64 = coverFile ? await fileToBase64(coverFile) : '';
+
+        document.getElementById('uploadStatusText').textContent = 'ກຳລັງອັບໂຫລດຂຶ້ນ Google Drive...';
+        document.getElementById('uploadPercent').textContent = '60%';
+        document.getElementById('uploadBar').style.width = '60%';
+
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            apkBase64,
+            apkFileName: `${stamp}_${apkFile.name}`,
+            apkMimeType: apkFile.type || 'application/vnd.android.package-archive',
+            coverBase64,
+            coverFileName: coverFile ? `${stamp}_cover_${coverFile.name}` : '',
+            coverMimeType: coverFile ? coverFile.type : ''
+          })
+        });
+
+        const result = await res.json();
+        if (!result.success) {
+          throw new Error(result.error || 'Google Drive upload failed');
+        }
+
+        document.getElementById('uploadStatusText').textContent = 'ກຳລັງບັນທຶກຂໍ້ມູນເກມ...';
+        document.getElementById('uploadPercent').textContent = '90%';
+        document.getElementById('uploadBar').style.width = '90%';
+
+        await addDoc(collection(db, 'games'), {
+          name,
+          version,
+          category,
+          desc,
+          fileName: apkFile.name.toLowerCase().endsWith('.apk') ? apkFile.name : `${name}.apk`,
+          fileSize: apkFile.size,
+          apkUrl: result.apkUrl,
+          apkPath: result.apkId || '',
+          coverUrl: result.coverUrl || '',
+          coverPath: result.coverId || '',
+          downloads: 0,
+          ratingAvg: 0,
+          ratingCount: 0,
+          createdAt: stamp
+        });
+
+        document.getElementById('uploadPercent').textContent = '100%';
+        document.getElementById('uploadBar').style.width = '100%';
+
+        closeUploadModal();
+        showToast(`ອັບໂຫລດ "${name}" ຂຶ້ນ Google Drive ສຳເລັດແລ້ວ!`);
+      } catch (err) {
+        console.error('Upload error:', err);
+        showToast(`ອັບໂຫລດບໍ່ສຳເລັດ: ${err.message}`, true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    window.downloadGame = async (id) => {
+      const game = allGames.find((g) => g.id === id);
+      if (!game || !game.apkUrl) {
+        showToast('ບໍ່ພົບລິ້ງດາວໂຫລດ APK', true);
+        return;
+      }
+
+      markGameDownloaded(id);
+
+      const a = document.createElement('a');
+      a.href = game.apkUrl;
+      a.download = game.fileName || `${game.name}.apk`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      try {
+        await updateDoc(doc(db, 'games', id), { downloads: increment(1) });
+      } catch (err) {
+        console.warn('Update download count failed:', err);
+      }
+      showToast(`ກຳລັງດາວໂຫລດ ${game.fileName} — ສາມາດໃຫ້ດາວ ແລະ ຄອມເມັນໄດ້ແລ້ວ!`);
+    };
+
+    window.deleteGame = async (id, encodedName) => {
+      if (!currentUser) {
+        showToast('ສະເພາະ Admin ເທົ່ານັ້ນທີ່ລົບເກມໄດ້', true);
+        return;
+      }
+      const name = decodeURIComponent(encodedName || '');
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+      if (!confirm(`ຕ້ອງການລົບເກມ "${name}" ອອກຈາກລາຍຊື່ເວັບແທ້ບໍ່?`)) return;
+
+      try {
+        await deleteDoc(doc(db, 'games', id));
+        showToast(`ລົບ "${name}" ອອກແລ້ວ`);
+      } catch (err) {
+        console.error(err);
+        showToast('ເກີດຂໍ້ຜິດພາດໃນການລົບເກມ', true);
+      }
+    };
+
+    function renderGames() {
+      const isAdmin = Boolean(currentUser);
+      document.getElementById('gameCountBadge').textContent = `${allGames.length} ເກມ`;
+
+      const filtered = allGames.filter((g) => {
+        const matchCat = selectedCategory === 'ທັງໝົດ' || g.category === selectedCategory;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q ||
+          (g.name || '').toLowerCase().includes(q) ||
+          (g.version || '').toLowerCase().includes(q) ||
+          (g.category || '').toLowerCase().includes(q) ||
+          (g.desc || '').toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      const grid = document.getElementById('gamesGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map((game, index) => {
+        const uploadedDate = formatDate(game.createdAt);
+        const freshBadge = isNewGame(game.createdAt)
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-400/20 text-amber-300 border border-amber-400/35">ໃໝ່</span>`
+          : '';
+        const staggerDelay = Math.min(index % 6, 5) * 70;
+        const rCount = Number(game.ratingCount) || 0;
+        const rAvg = Number(game.ratingAvg) || 0;
+        const ratingDisplay = rCount > 0 ? `⭐ ${rAvg.toFixed(1)} (${rCount})` : '⭐ 0.0';
+
+        return `
+        <article style="--reveal-delay: ${staggerDelay}ms;" class="scroll-reveal glass rounded-3xl overflow-hidden flex flex-col justify-between border border-slate-800 hover:border-indigo-500/50 shadow-lg">
+          <div>
+            <div class="h-40 bg-gradient-to-br from-indigo-900/60 via-slate-900 to-purple-900/60 flex items-center justify-center relative overflow-hidden">
+              ${
+                game.coverUrl
+                  ? `<img src="${escapeHTML(game.coverUrl)}" alt="${escapeHTML(game.name)}" class="w-full h-full object-cover" />`
+                  : `<span class="text-5xl">🕹️</span>`
+              }
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/65 text-indigo-300 border border-white/10">
+                  ${escapeHTML(game.category)}
+                </span>
+                ${freshBadge}
+              </div>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-black/65 text-emerald-300 border border-white/10">
+                v${escapeHTML(game.version)}
+              </span>
+            </div>
+
+            <div class="p-5">
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 mb-1.5">
+                <span>📅 ອັບ: ${escapeHTML(uploadedDate)}</span>
+                <span id="cardRating-${game.id}" class="text-amber-300 font-semibold">${ratingDisplay}</span>
+              </div>
+              <h3 class="text-lg font-bold text-white truncate mb-1">${escapeHTML(game.name)}</h3>
+              <p class="text-xs text-slate-400 line-clamp-2 mb-4">${escapeHTML(game.desc)}</p>
+
+              <div class="flex items-center justify-between text-xs text-slate-400 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-800">
+                <span>📦 ${formatSize(game.fileSize)}</span>
+                <span>⬇️ ${game.downloads || 0} ຄັ້ງ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-5 pb-5 flex flex-col gap-2">
+            <button type="button" onclick="openDetailModal('${game.id}')"
+              class="w-full py-2 px-4 rounded-xl bg-slate-800/90 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs sm:text-sm font-semibold text-indigo-200 transition cursor-pointer">
+              📖 ອ່ານລາຍລະອຽດ &amp; ຄອມເມັນ
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button onclick="downloadGame('${game.id}')"
+                class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                ⬇️ ດາວໂຫລດ APK
+              </button>
+              <button type="button" onclick="copyGameLink('${game.id}')" title="ກັອບປີ້ລິ້ງ"
+                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                📋
+              </button>
+              <button type="button" onclick="nativeShareGame('${game.id}')" title="ແຊເກມ"
+                class="py-2.5 px-3 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/45 border border-indigo-400/35 text-indigo-200 text-xs font-semibold transition cursor-pointer">
+                📤
+              </button>
+              ${
+                isAdmin
+                  ? `<button onclick="deleteGame('${game.id}', '${encodeURIComponent(game.name || '')}')" title="ລົບເກມ"
+                      class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white text-xs transition cursor-pointer">
+                      🗑️
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button type="button" onclick="shareToSocial('facebook', '${game.id}')"
+                class="py-1.5 px-2 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-400/25 text-[11px] font-semibold text-blue-200 transition cursor-pointer">
+                Facebook
+              </button>
+              <button type="button" onclick="shareToSocial('whatsapp', '${game.id}')"
+                class="py-1.5 px-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/25 text-[11px] font-semibold text-emerald-200 transition cursor-pointer">
+                WhatsApp
+              </button>
+              <button type="button" onclick="shareToSocial('telegram', '${game.id}')"
+                class="py-1.5 px-2 rounded-lg bg-sky-600/20 hover:bg-sky-600/35 border border-sky-400/25 text-[11px] font-semibold text-sky-200 transition cursor-pointer">
+                Telegram
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+      }).join('');
+
+      observeScrollReveals();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      renderGames();
+    });
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          b.classList.remove('bg-indigo-600', 'text-white');
+          b.classList.add('bg-slate-800', 'text-slate-300');
+        });
+        btn.classList.remove('bg-slate-800', 'text-slate-300');
+        btn.classList.add('bg-indigo-600', 'text-white');
+        selectedCategory = btn.dataset.cat;
+        renderGames();
+      });
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateAdminUI();
+      renderGames();
+    });
+
+    onSnapshot(collection(db, 'games'), (snapshot) => {
+      allGames = snapshot.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => toTimestamp(b.createdAt) - toTimestamp(a.createdAt));
+      renderGames();
+
+      if (!initialGameOpened) {
+        const params = new URLSearchParams(window.location.search);
+        const targetId = params.get('game');
+        if (targetId && allGames.some((g) => g.id === targetId)) {
+          initialGameOpened = true;
+          openDetailModal(targetId);
+        }
+      }
+    }, (err) => {
+      console.error('Firestore listener error:', err);
+    });
+  </script>
+</body>
+</html>
