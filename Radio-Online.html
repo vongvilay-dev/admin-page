@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Online Radio)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(30, 41, 59, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .status-badge.live {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .now-playing {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .station-meta .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .station-meta .title {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .station-meta .sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #082f49;
+      min-width: 120px;
+    }
+
+    .btn-play:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-add {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-add:hover {
+      background: #0369a1;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-del:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .volume-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 150px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+
+    .station-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .station-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid transparent;
+      padding: 12px 14px;
+      border-radius: 12px;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .station-item:hover {
+      background: var(--card-hover);
+    }
+
+    .station-item.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .station-info {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .station-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .station-genre {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .add-form input {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .add-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .add-form .full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 540px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📻 ວິທະຍຸອອນລາຍ</h1>
+      <div id="statusBadge" class="status-badge">ພ້ອມໃຊ້ງານ</div>
+    </header>
+
+    <section class="now-playing">
+      <div class="station-meta">
+        <div class="label">ກຳລັງເລືອກສະຖານີ</div>
+        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີ</div>
+        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່</div>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
+
+        <div class="volume-box">
+          <span>🔊</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
+          <span id="volumeText">80%</span>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">ລາຍການສະຖານີ</h2>
+    <div id="stationList" class="station-list"></div>
+
+    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
+    <form id="addStationForm" class="add-form">
+      <input type="text" id="stationName" placeholder="ຊື່ສະຖານີ (ເຊັ່ນ: Lofi Chill)" required />
+      <input type="text" id="stationGenre" placeholder="ປະເພດ / ໝວດ (ເຊັ່ນ: Music)" />
+      <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .mp3 / .aac)" required />
+      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການ</button>
+    </form>
+
+    <audio id="audioPlayer" preload="none"></audio>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "online_radio_stations_v1";
+
+    // ລາຍການສະຖານີຕົວຢ່າງ (ສາມາດປ່ຽນ ຫຼື ລຶບໄດ້)
+    const defaultStations = [
+      {
+        id: "st-1",
+        name: "SomaFM - Groove Salad",
+        genre: "Ambient / Downtempo",
+        url: "https://ice1.somafm.com/groovesalad-128-mp3"
+      },
+      {
+        id: "st-2",
+        name: "SomaFM - Drone Zone",
+        genre: "Deep / Atmospheric",
+        url: "https://ice1.somafm.com/dronezone-128-mp3"
+      },
+      {
+        id: "st-3",
+        name: "SomaFM - Lush",
+        genre: "Chill / Vocal",
+        url: "https://ice1.somafm.com/lush-128-mp3"
+      }
+    ];
+
+    let stations = loadStations();
+    let currentStation = null;
+    let isPlaying = false;
+
+    const audio = document.getElementById("audioPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const volumeText = document.getElementById("volumeText");
+    const stationListEl = document.getElementById("stationList");
+    const currentTitleEl = document.getElementById("currentTitle");
+    const currentUrlEl = document.getElementById("currentUrl");
+    const statusBadgeEl = document.getElementById("statusBadge");
+    const addForm = document.getElementById("addStationForm");
+
+    audio.volume = parseFloat(volumeSlider.value);
+
+    function loadStations() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn("ບໍ່ສາມາດໂຫຼດຂໍ້ມູນຈາກ localStorage:", e);
+      }
+      return [...defaultStations];
+    }
+
+    function saveStations() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stations));
+    }
+
+    function setStatus(text, isLive = false) {
+      statusBadgeEl.textContent = text;
+      statusBadgeEl.classList.toggle("live", isLive);
+    }
+
+    function renderStations() {
+      stationListEl.innerHTML = "";
+
+      stations.forEach((station) => {
+        const item = document.createElement("div");
+        item.className = "station-item" + (currentStation?.id === station.id ? " active" : "");
+
+        const info = document.createElement("div");
+        info.className = "station-info";
+        info.innerHTML = `
+          <div class="station-name">${escapeHtml(station.name)}</div>
+          <div class="station-genre">${escapeHtml(station.genre || "General")}</div>
+        `;
+        info.addEventListener("click", () => selectAndPlay(station));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn-del";
+        delBtn.textContent = "ລຶບ";
+        delBtn.title = "ລຶບສະຖານີ";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteStation(station.id);
+        });
+
+        item.appendChild(info);
+        item.appendChild(delBtn);
+        stationListEl.appendChild(item);
+      });
+    }
+
+    function selectAndPlay(station) {
+      currentStation = station;
+      currentTitleEl.textContent = station.name;
+      currentUrlEl.textContent = station.url;
+      playBtn.disabled = false;
+      renderStations();
+
+      audio.pause();
+      audio.src = station.url;
+      audio.load();
+      startPlayback();
+    }
+
+    async function startPlayback() {
+      if (!currentStation) return;
+      try {
+        setStatus("ກຳລັງເຊື່ອມຕໍ່...", false);
+        await audio.play();
+        isPlaying = true;
+        playBtn.textContent = "⏸ ຢຸດ";
+        setStatus("● ກຳລັງຫຼິ້ນສົດ", true);
+      } catch (err) {
+        console.error(err);
+        isPlaying = false;
+        playBtn.textContent = "▶ ຫຼິ້ນ";
+        setStatus("ຫຼິ້ນບໍ່ໄດ້ (ກວດສອບ URL / CORS)", false);
+      }
+    }
+
+    function pausePlayback() {
+      audio.pause();
+      isPlaying = false;
+      playBtn.textContent = "▶ ຫຼິ້ນ";
+      setStatus("ຢຸດຊົ່ວຄາວ", false);
+    }
+
+    function deleteStation(id) {
+      stations = stations.filter((s) => s.id !== id);
+      saveStations();
+
+      if (currentStation?.id === id) {
+        audio.pause();
+        audio.src = "";
+        currentStation = null;
+        isPlaying = false;
+        playBtn.disabled = true;
+        playBtn.textContent = "▶ ຫຼິ້ນ";
+        currentTitleEl.textContent = "ຍັງບໍ່ໄດ້ເລືອກສະຖານີ";
+        currentUrlEl.textContent = "ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່";
+        setStatus("ພ້ອມໃຊ້ງານ", false);
+      }
+      renderStations();
+    }
+
+    playBtn.addEventListener("click", () => {
+      if (!currentStation) return;
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        if (!audio.src) audio.src = currentStation.url;
+        startPlayback();
+      }
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      const vol = parseFloat(volumeSlider.value);
+      audio.volume = vol;
+      volumeText.textContent = `${Math.round(vol * 100)}%`;
+    });
+
+    audio.addEventListener("error", () => {
+      isPlaying = false;
+      playBtn.textContent = "▶ ຫຼິ້ນ";
+      setStatus("ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດ Stream", false);
+    });
+
+    addForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("stationName");
+      const genreInput = document.getElementById("stationGenre");
+      const urlInput = document.getElementById("stationUrl");
+
+      const newStation = {
+        id: "st-" + Date.now(),
+        name: nameInput.value.trim(),
+        genre: genreInput.value.trim() || "Custom Stream",
+        url: urlInput.value.trim()
+      };
+
+      stations.push(newStation);
+      saveStations();
+      renderStations();
+
+      nameInput.value = "";
+      genreInput.value = "";
+      urlInput.value = "";
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    renderStations();
+  </script>
+</body>
+</html>
