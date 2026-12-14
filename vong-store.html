@@ -235,6 +235,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
           <span id="downloadedStatusTag" class="text-xs text-slate-400">📱 ຍັງບໍ່ໄດ້ດາວໂຫລດໃນເຄື່ອງນີ້</span>
           <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="detailEditBtn" class="hidden px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-sm font-semibold text-amber-200 transition cursor-pointer">
+              ✏️ ແກ້ໄຂເກມ
+            </button>
             <button type="button" onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold cursor-pointer">
               ປິດໜ້າຕ່າງ
             </button>
@@ -414,6 +417,87 @@
           </button>
           <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-sm font-semibold cursor-pointer">
             ອັບໂຫລດຂຶ້ນ Cloud
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Game Modal (Admin Only) -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4" onclick="if (event.target === this) closeEditModal()">
+    <div class="glass w-full max-w-lg rounded-3xl p-6 border border-slate-700 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold flex items-center gap-2">✏️ ແກ້ໄຂຂໍ້ມູນເກມ</h2>
+        <button onclick="closeEditModal()" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="editForm" class="space-y-4">
+        <input id="editGameId" type="hidden" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ຊື່ເກມ *</label>
+          <input id="editGameName" type="text" required placeholder="ຊື່ເກມ..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">ເວີຊັນ</label>
+            <input id="editGameVersion" type="text" placeholder="1.0.0"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">ໝວດໝູ່</label>
+            <select id="editGameCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm">
+              <option value="ແອັກຊັນ">ແອັກຊັນ</option>
+              <option value="ແຂ່ງລົດ">ແຂ່ງລົດ</option>
+              <option value="ວາງແຜນ">ວາງແຜນ</option>
+              <option value="ອື່ນໆ">ອື່ນໆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+            ປ່ຽນໄຟລ໌ເກມ (.apk ໃໝ່ — ຖ້າບໍ່ເລືອກຈະໃຊ້ໄຟລ໌ເດີມ)
+          </label>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-amber-500 rounded-2xl p-4 cursor-pointer bg-slate-900/60 transition">
+            <span class="text-xl mb-1">🔄</span>
+            <span id="editApkFileLabel" class="text-xs text-slate-300 text-center">ຄລິກເພື່ອເລືອກໄຟລ໌ .apk ໃໝ່ (ທາງເລືອກ)</span>
+            <input id="editApkFileInput" type="file" accept=".apk,application/vnd.android.package-archive" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">
+            ປ່ຽນຮູບໜ້າປົກໃໝ່ (ຖ້າບໍ່ເລືອກຈະໃຊ້ຮູບເດີມ)
+          </label>
+          <input id="editCoverInput" type="file" accept="image/*"
+            class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">ລາຍລະອຽດເກມ</label>
+          <textarea id="editGameDesc" rows="3" placeholder="ບອກລາຍລະອຽດສັ້ນໆ ກ່ຽວກັບເກມ..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-500 focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div id="editProgressBox" class="hidden">
+          <div class="flex justify-between text-xs text-amber-300 mb-1">
+            <span id="editStatusText">ກຳລັງອັບເດດຂໍ້ມູນ...</span>
+            <span id="editPercent">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="editBar" class="h-full bg-gradient-to-r from-amber-500 to-orange-500 w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold cursor-pointer">
+            ຍົກເລີກ
+          </button>
+          <button type="submit" id="editSubmitBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-sm font-semibold text-white cursor-pointer">
+            💾 ບັນທຶກການແກ້ໄຂ
           </button>
         </div>
       </form>
@@ -1202,6 +1286,19 @@
       const dlBtn = document.getElementById('detailDownloadBtn');
       dlBtn.onclick = () => downloadGame(game.id);
 
+      const editBtn = document.getElementById('detailEditBtn');
+      if (editBtn) {
+        if (currentUser) {
+          editBtn.classList.remove('hidden');
+          editBtn.onclick = () => {
+            closeDetailModal();
+            openEditModal(game.id);
+          };
+        } else {
+          editBtn.classList.add('hidden');
+        }
+      }
+
       updateReviewAccessUI(game.id);
       subscribeGameReviews(game.id);
 
@@ -1226,10 +1323,11 @@
         closeDetailModal();
         closeLoginModal();
         closeUploadModal();
+        closeEditModal();
       }
     });
 
-    /* ---------------- Admin Auth & Upload ---------------- */
+    /* ---------------- Admin Auth, Upload & Edit ---------------- */
     function updateAdminUI() {
       const isAdmin = Boolean(currentUser);
       const badge = document.getElementById('adminStatusBadge');
@@ -1238,6 +1336,7 @@
       const logoutBtn = document.getElementById('logoutBtn');
       const emptyUploadBtn = document.getElementById('emptyUploadBtn');
       const emptyHint = document.getElementById('emptyHint');
+      const detailEditBtn = document.getElementById('detailEditBtn');
 
       if (isAdmin) {
         badge.textContent = `🛡️ Admin (${currentUser.email})`;
@@ -1255,6 +1354,10 @@
         logoutBtn.classList.add('hidden');
         emptyUploadBtn.classList.add('hidden');
         emptyHint.textContent = 'ລໍຖ້າ Admin ອັບໂຫລດໄຟລ໌ເກມ APK';
+      }
+
+      if (detailEditBtn) {
+        detailEditBtn.classList.toggle('hidden', !isAdmin);
       }
 
       renderWorkerItems();
@@ -1279,6 +1382,7 @@
     window.logoutAdmin = async () => {
       await signOut(auth);
       closeUploadModal();
+      closeEditModal();
       showToast('ອອກຈາກລະບົບແລ້ວ');
     };
 
@@ -1441,6 +1545,155 @@
       }
     });
 
+    /* ---------------- Edit Game Modal & Logic ---------------- */
+    window.openEditModal = (id) => {
+      if (!currentUser) {
+        showToast('ສະເພາະ Admin ເທົ່ານັ້ນທີ່ແກ້ໄຂເກມໄດ້', true);
+        openLoginModal();
+        return;
+      }
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+
+      document.getElementById('editGameId').value = game.id;
+      document.getElementById('editGameName').value = game.name || '';
+      document.getElementById('editGameVersion').value = game.version || '1.0.0';
+      document.getElementById('editGameCategory').value = game.category || 'ອື່ນໆ';
+      document.getElementById('editGameDesc').value = game.desc || '';
+      document.getElementById('editApkFileInput').value = '';
+      document.getElementById('editCoverInput').value = '';
+      document.getElementById('editApkFileLabel').textContent = `ໄຟລ໌ປະຈຸບັນ: ${game.fileName || 'game.apk'} (ຄລິກເພື່ອປ່ຽນໃໝ່)`;
+      document.getElementById('editProgressBox').classList.add('hidden');
+      document.getElementById('editBar').style.width = '0%';
+      document.getElementById('editPercent').textContent = '0%';
+
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeEditModal = () => {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('editForm').reset();
+      document.getElementById('editProgressBox').classList.add('hidden');
+      document.getElementById('editBar').style.width = '0%';
+      document.getElementById('editPercent').textContent = '0%';
+    };
+
+    document.getElementById('editApkFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.apk')) {
+        showToast('ກະລຸນາເລືອກໄຟລ໌ນາມສະກຸນ .apk ເທົ່ານັ້ນ', true);
+        e.target.value = '';
+        return;
+      }
+      document.getElementById('editApkFileLabel').textContent = `ໄຟລ໌ໃໝ່: ${file.name} (${formatSize(file.size)})`;
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        showToast('ກະລຸນາ Login ເປັນ Admin ກ່ອນ', true);
+        return;
+      }
+
+      const id = document.getElementById('editGameId').value;
+      const game = allGames.find((g) => g.id === id);
+      if (!game) return;
+
+      const name = document.getElementById('editGameName').value.trim();
+      const version = document.getElementById('editGameVersion').value.trim() || '1.0.0';
+      const category = document.getElementById('editGameCategory').value;
+      const desc = document.getElementById('editGameDesc').value.trim() || 'ເກມມືຖື Android ພ້ອມຕິດຕັ້ງ.';
+      const newApkFile = document.getElementById('editApkFileInput').files[0];
+      const newCoverFile = document.getElementById('editCoverInput').files[0];
+
+      if (!name) {
+        showToast('ກະລຸນາປ້ອນຊື່ເກມ', true);
+        return;
+      }
+      if (newApkFile && newApkFile.size > 35 * 1024 * 1024) {
+        showToast('ໄຟລ໌ APK ຄວນມີຂະໜາດບໍ່ເກີນ 35 MB', true);
+        return;
+      }
+
+      const submitBtn = document.getElementById('editSubmitBtn');
+      submitBtn.disabled = true;
+      document.getElementById('editProgressBox').classList.remove('hidden');
+      document.getElementById('editStatusText').textContent = 'ກຳລັງກຽມບັນທຶກ...';
+      document.getElementById('editPercent').textContent = '25%';
+      document.getElementById('editBar').style.width = '25%';
+
+      try {
+        const updatePayload = {
+          name,
+          version,
+          category,
+          desc,
+          updatedAt: Date.now()
+        };
+
+        if (newApkFile || newCoverFile) {
+          const stamp = Date.now();
+          const apkBase64 = newApkFile ? await fileToBase64(newApkFile) : '';
+          const coverBase64 = newCoverFile ? await fileToBase64(newCoverFile) : '';
+
+          document.getElementById('editStatusText').textContent = 'ກຳລັງອັບໂຫລດໄຟລ໌ໃໝ່ຂຶ້ນ Google Drive...';
+          document.getElementById('editPercent').textContent = '60%';
+          document.getElementById('editBar').style.width = '60%';
+
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              apkBase64,
+              apkFileName: newApkFile ? `${stamp}_${newApkFile.name}` : '',
+              apkMimeType: newApkFile ? (newApkFile.type || 'application/vnd.android.package-archive') : '',
+              coverBase64,
+              coverFileName: newCoverFile ? `${stamp}_cover_${newCoverFile.name}` : '',
+              coverMimeType: newCoverFile ? newCoverFile.type : ''
+            })
+          });
+
+          const result = await res.json();
+          if (!result.success) {
+            throw new Error(result.error || 'Google Drive upload failed');
+          }
+
+          if (newApkFile && result.apkUrl) {
+            updatePayload.apkUrl = result.apkUrl;
+            updatePayload.apkPath = result.apkId || '';
+            updatePayload.fileName = newApkFile.name.toLowerCase().endsWith('.apk') ? newApkFile.name : `${name}.apk`;
+            updatePayload.fileSize = newApkFile.size;
+          }
+          if (newCoverFile && result.coverUrl) {
+            updatePayload.coverUrl = result.coverUrl;
+            updatePayload.coverPath = result.coverId || '';
+          }
+        }
+
+        document.getElementById('editStatusText').textContent = 'ກຳລັງອັບເດດຖານຂໍ້ມູນ...';
+        document.getElementById('editPercent').textContent = '90%';
+        document.getElementById('editBar').style.width = '90%';
+
+        await updateDoc(doc(db, 'games', id), updatePayload);
+
+        document.getElementById('editPercent').textContent = '100%';
+        document.getElementById('editBar').style.width = '100%';
+
+        closeEditModal();
+        showToast(`ແກ້ໄຂຂໍ້ມູນ "${name}" ສຳເລັດແລ້ວ!`);
+      } catch (err) {
+        console.error('Edit error:', err);
+        showToast(`ແກ້ໄຂບໍ່ສຳເລັດ: ${err.message}`, true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
     window.downloadGame = async (id) => {
       const game = allGames.find((g) => g.id === id);
       const safeApk = safeExternalUrl(game?.apkUrl || '');
@@ -1521,7 +1774,7 @@
         const staggerDelay = Math.min(index % 6, 5) * 70;
         const rCount = Number(game.ratingCount) || 0;
         const rAvg = Number(game.ratingAvg) || 0;
-        const ratingDisplay = rCount > 0 ? `⭐ ${rAvg.toFixed(1)} (${rCount})` : '⭐ 0.0';
+        const ratingDisplay = rCount > 0 ? `⭐ ${rAvg.toFixed(1)} (${countOrZero(rCount)})` : '⭐ 0.0';
         const safeCover = safeExternalUrl(game.coverUrl);
 
         return `
@@ -1565,23 +1818,27 @@
               📖 ອ່ານລາຍລະອຽດ &amp; ຄອມເມັນ
             </button>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <button onclick="downloadGame('${game.id}')"
-                class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                ⬇️ ດາວໂຫລດ APK
+                class="flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-xs sm:text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition cursor-pointer">
+                ⬇️ ດາວໂຫລດ
               </button>
               <button type="button" onclick="copyGameLink('${game.id}')" title="ກັອບປີ້ລິ້ງ"
-                class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
+                class="py-2.5 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
                 📋
               </button>
               <button type="button" onclick="nativeShareGame('${game.id}')" title="ແຊເກມ"
-                class="py-2.5 px-3 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/45 border border-indigo-400/35 text-indigo-200 text-xs font-semibold transition cursor-pointer">
+                class="py-2.5 px-2.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/45 border border-indigo-400/35 text-indigo-200 text-xs font-semibold transition cursor-pointer">
                 📤
               </button>
               ${
                 isAdmin
-                  ? `<button onclick="deleteGame('${game.id}', '${encodeURIComponent(game.name || '')}')" title="ລົບເກມ"
-                      class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white text-xs transition cursor-pointer">
+                  ? `<button type="button" onclick="openEditModal('${game.id}')" title="ແກ້ໄຂເກມ"
+                      class="py-2.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/35 text-amber-200 text-xs transition cursor-pointer">
+                      ✏️
+                    </button>
+                    <button type="button" onclick="deleteGame('${game.id}', '${encodeURIComponent(game.name || '')}')" title="ລົບເກມ"
+                      class="py-2.5 px-2.5 rounded-xl bg-slate-800 hover:bg-rose-600/80 text-slate-300 hover:text-white text-xs transition cursor-pointer">
                       🗑️
                     </button>`
                   : ''
@@ -1608,6 +1865,10 @@
       }).join('');
 
       observeScrollReveals();
+    }
+
+    function countOrZero(n) {
+      return Number(n) || 0;
     }
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
@@ -1654,16 +1915,16 @@
     }, (err) => {
       console.error('Firestore listener error:', err);
     });
+
     const SHOW_WORKER_BOX = false; // ປ່ຽນເປັນ true ຖ້າຕ້ອງການສະແດງກ່ອງຄືນ
 
-function toggleWorkerPanel(show) {
-  const panel = document.getElementById('workerPanel');
-  if (!panel) return;
-  panel.style.display = show ? '' : 'none';
-}
+    function toggleWorkerPanel(show) {
+      const panel = document.getElementById('workerApiSection');
+      if (!panel) return;
+      panel.style.display = show ? '' : 'none';
+    }
 
-// ເອີ້ນໃຊ້ຕອນເລີ່ມຕົ້ນໜ້າເວັບ
-toggleWorkerPanel(SHOW_WORKER_BOX);
+    toggleWorkerPanel(SHOW_WORKER_BOX);
   </script>
 </body>
 </html>
