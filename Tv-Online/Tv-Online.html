@@ -7,6 +7,25 @@
   <title>ເບິ່ງໂທລະພາບອອນລາຍ — Live TV Player</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .filters select {
+      min-width: 96px;
+      max-width: 100%;
+    }
+  </style>
 </head>
 <body>
 
@@ -260,7 +279,7 @@
     const META_COLLECTION = 'tv_meta';
     const SEED_DOC_ID = 'channels_seed_v1';
     const MESSAGES_COLLECTION = 'tv_contact_messages';
-    const ENABLE_ANON_AUTH_FOR_WRITE = false; // Bật true nếu Rules dùng request.auth != null + Anonymous Auth
+    const ENABLE_ANON_AUTH_FOR_WRITE = false;
 
     async function ensureWriteAuth() {
       if (!ENABLE_ANON_AUTH_FOR_WRITE) return;
@@ -316,6 +335,15 @@
     const ADMIN_PASSCODE = ['999', '222', '46'].join('');
     const HLS_PROXY_URL = '';
 
+    function safeJsonParse(raw, fallback) {
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
     function resolveStreamUrl(rawUrl) {
       const clean = String(rawUrl || '').trim();
       if (!/^https?:\/\//i.test(clean)) return clean;
@@ -333,8 +361,11 @@
       return `${code}${t('statusFirebaseError')}: ${err?.message || String(err)}`;
     }
 
-    let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || [...defaultChannels];
-    let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
+    const cachedChannels = safeJsonParse(localStorage.getItem(STORAGE_CHANNELS_KEY), null);
+    let channels = Array.isArray(cachedChannels) && cachedChannels.length > 0
+      ? cachedChannels
+      : [...defaultChannels];
+    let favorites = safeJsonParse(localStorage.getItem(STORAGE_FAVS_KEY), []);
     let isAdmin = false;
     try { isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (_) {}
     let editingChannelId = null;
@@ -405,6 +436,19 @@
     const openM3uUrlModalBtn = document.getElementById('openM3uUrlModal');
     const closeM3uUrlModalBtn = document.getElementById('closeM3uUrlModal');
     const fetchM3uUrlBtn = document.getElementById('fetchM3uUrlBtn');
+
+    function setStatus(msg, isError = false) {
+      streamStatusEl.textContent = msg;
+      streamStatusEl.style.color = isError ? '#f87171' : 'var(--accent)';
+    }
+
+    window.addEventListener('error', (e) => {
+      setStatus(`Error: ${e.message || 'Script error'}`, true);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      const reason = e.reason?.message || e.reason || 'Promise error';
+      setStatus(`Error: ${reason}`, true);
+    });
 
     function rebuildSortOptions() {
       if (!sortSelectEl) return;
@@ -534,11 +578,6 @@
       localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
     }
 
-    function setStatus(msg, isError = false) {
-      streamStatusEl.textContent = msg;
-      streamStatusEl.style.color = isError ? '#f87171' : 'var(--accent)';
-    }
-
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -572,7 +611,7 @@
     function applyFirestoreChannels(fetchedList, { autoPlayFirst = false } = {}) {
       const sorted = [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
       if (sorted.length > 0) channels = sorted;
-      else if (hasReceivedFirestoreSnapshot) channels = [...defaultChannels];
+      else if (hasReceivedFirestoreSnapshot && defaultChannels.length > 0) channels = [...defaultChannels];
 
       favorites = favorites.filter(id => channels.some(ch => ch.id === id));
       saveLocalCache();
@@ -621,9 +660,11 @@
           setStatus(t('statusFirebaseSynced'));
         },
         (error) => {
-          setStatus(formatFirestoreError(error), true);
+          if (!Array.isArray(channels) || channels.length === 0) channels = [...defaultChannels];
+          rebuildCategoryOptions();
+          renderChannels();
           if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) playChannel(channels[0]);
-          else renderChannels();
+          setStatus(formatFirestoreError(error), true);
         }
       );
     }
@@ -642,6 +683,9 @@
         setStatus(t('statusFirebaseSynced'));
         return true;
       } catch (error) {
+        if (!Array.isArray(channels) || channels.length === 0) channels = [...defaultChannels];
+        rebuildCategoryOptions();
+        renderChannels();
         setStatus(formatFirestoreError(error), true);
         return false;
       }
@@ -750,6 +794,9 @@
 
     reloadApiBtn.addEventListener('click', async () => {
       reloadApiBtn.disabled = true;
+      if (countryFilterEl) countryFilterEl.value = '';
+      categoryFilterEl.value = 'ALL';
+      searchInputEl.value = '';
       await fetchChannelsOnce({ autoPlayFirst: !currentChannel });
       reloadApiBtn.disabled = false;
     });
@@ -991,6 +1038,10 @@
     adminCodeInput.onkeydown = (e) => { if (e.key === 'Enter') verifyAdminPasscode(); };
 
     resetDefaultBtn.onclick = async () => {
+      localStorage.removeItem(STORAGE_CHANNELS_KEY);
+      if (countryFilterEl) countryFilterEl.value = '';
+      categoryFilterEl.value = 'ALL';
+      searchInputEl.value = '';
       channels = [...defaultChannels];
       saveLocalCache();
       rebuildCategoryOptions();
@@ -1122,7 +1173,7 @@
 
     reloadStreamBtn.onclick = () => { if (currentChannel) playChannel(currentChannel); };
     searchInputEl.oninput = renderChannels;
-    if (countryFilterEl) countryFilterEl.onchange = renderChannels;
+    if (countryFilterEl) { countryFilterEl.value = ''; countryFilterEl.onchange = renderChannels; }
     categoryFilterEl.onchange = renderChannels;
     if (sortSelectEl) {
       sortSelectEl.addEventListener('change', (e) => {
