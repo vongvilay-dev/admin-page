@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest">script>
   <style>
     :root {
       --bg: #0f172a;
@@ -261,10 +261,23 @@
       accent-color: var(--accent);
     }
 
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
     .section-title {
       font-size: 1rem;
-      margin-bottom: 12px;
+      margin-bottom: 0;
       color: #e2e8f0;
+    }
+
+    .form-title {
+      margin-bottom: 12px;
     }
 
     .station-list {
@@ -401,22 +414,22 @@
         grid-template-columns: 1fr;
       }
     }
-  </style>
-</head>
+  style>
+head>
 <body>
   <div class="app">
     <header>
-      <h1>📻 ວິທະຍຸອອນລາຍ</h1>
+      <h1>📻 ວິທະຍຸອອນລາຍh1>
       <div class="header-actions">
-        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່</button>
-        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...</div>
-      </div>
-    </header>
+        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່button>
+        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...div>
+      div>
+    header>
 
     <div id="alertBanner" class="alert-banner" role="alert">
-      <span id="alertText"></span>
-      <button id="alertCloseBtn" type="button" class="alert-close" aria-label="ປິດ">✕</button>
-    </div>
+      <span id="alertText">span>
+      <button id="alertCloseBtn" type="button" class="alert-close" aria-label="ປິດ">✕button>
+    div>
 
     <div class="token-box">
       <input
@@ -425,54 +438,57 @@
         placeholder="ADMIN_TOKEN (ຈຳເປັນສະເພາະຕອນເພີ່ມ / ລຶບສະຖານີ)"
         autocomplete="off"
       />
-      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Token</button>
-    </div>
+      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Tokenbutton>
+    div>
 
     <section class="now-playing">
       <div class="station-meta">
-        <div class="label">ກຳລັງເລືອກສະຖານີ</div>
-        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີ</div>
-        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່</div>
-      </div>
+        <div class="label">ກຳລັງເລືອກສະຖານີdiv>
+        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີdiv>
+        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່div>
+      div>
 
       <div class="controls">
-        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
+        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນbutton>
 
         <div class="volume-box">
-          <span>🔊</span>
+          <span>🔊span>
           <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
-          <span id="volumeText">80%</span>
-        </div>
-      </div>
-    </section>
+          <span id="volumeText">80%span>
+        div>
+      div>
+    section>
 
-    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API • ລຽງຕາມຊື່)</h2>
-    <div id="stationList" class="station-list"></div>
+    <div class="section-header">
+      <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API • ລຽງຕາມຊື່)h2>
+      <button id="exportM3u8Btn" type="button" class="btn-secondary">⬇ ສົ່ງອອກ .m3u8button>
+    div>
+    <div id="stationList" class="station-list">div>
 
-    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
+    <h2 class="section-title form-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່h2>
     <form id="addStationForm" class="add-form">
       <input type="text" id="stationName" placeholder="ຊື່ສະຖານີ (ເຊັ່ນ: Lofi Chill)" required />
       <input type="text" id="stationGenre" placeholder="ປະເພດ / ໝວດ (ເຊັ່ນ: Music)" />
       <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .m3u8 / .mp3 / .aac)" required />
-      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການ</button>
-    </form>
+      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການbutton>
+    form>
 
-    <h2 class="section-title">ນຳເຂົ້າຈາກໄຟລ໌ .m3u8 / .m3u</h2>
+    <h2 class="section-title form-title">ນຳເຂົ້າຈາກໄຟລ໌ .m3u8 / .m3uh2>
     <div class="import-box">
       <div class="import-row">
         <label for="m3u8FileInput" id="m3u8FileLabel" class="file-label">
           📁 ເລືອກໄຟລ໌ .m3u8 ຫຼື .m3u ຈາກເຄື່ອງ...
-        </label>
+        label>
         <input type="file" id="m3u8FileInput" accept=".m3u8,.m3u,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain" />
-        <button id="importM3u8Btn" type="button" class="btn-secondary">ນຳເຂົ້າ &amp; ບັນທຶກ API</button>
-      </div>
+        <button id="importM3u8Btn" type="button" class="btn-secondary">ອັບໂຫຼດ &amp; ບັນທຶກ APIbutton>
+      div>
       <div class="import-note">
-        * ລະບົບຈະອ່ານລິ້ງ Stream (<code>http://</code>, <code>https://</code>) ພາຍໃນໄຟລ໌ <code>.m3u8</code> / <code>.m3u</code> (ຮອງຮັບ <code>#EXTINF</code>), ຂ້າມຊ່ອງທີ່ຊ້ຳ, ແລ້ວບັນທຶກເຂົ້າ API (ຕ້ອງໃສ່ <code>ADMIN_TOKEN</code>). ໝາຍເຫດ: ໄຟລ໌ <code>.m3u8</code> ທີ່ເປັນ local segments ໃນເຄື່ອງຈະຫຼິ້ນໂດຍກົງໃນ Browser ບໍ່ໄດ້ ຖ້າບໍ່ໄດ້ອັບຂຶ້ນ Server.
-      </div>
-    </div>
+        * ເມື່ອກົດອັບໂຫຼດ: ລະບົບຈະກວດລິ້ງ Stream ທີ່ຄືກັນ (ບໍ່ເອົາເຂົ້າຖ້າຊ້ຳ), ຖ້າມີລາຍການຊ້ຳຢູ່ໃນ API ແລ້ວຈະລົບອອກກ່ອນ/ຕາມເງື່ອນໄຂ, ແລ້ວໂຫຼດໜ້າໃໝ່ທັນທີ.
+      div>
+    div>
 
-    <audio id="audioPlayer" preload="none"></audio>
-  </div>
+    <audio id="audioPlayer" preload="none">audio>
+  div>
 
   <script>
     const API_BASE_URL = "https://multi-app-api.saisathomevongvilay.workers.dev";
@@ -488,6 +504,7 @@
     const audio = document.getElementById("audioPlayer");
     const playBtn = document.getElementById("playBtn");
     const reloadBtn = document.getElementById("reloadBtn");
+    const exportM3u8Btn = document.getElementById("exportM3u8Btn");
     const tokenInput = document.getElementById("tokenInput");
     const clearTokenBtn = document.getElementById("clearTokenBtn");
     const volumeSlider = document.getElementById("volumeSlider");
@@ -592,9 +609,46 @@
       );
     }
 
+    function sanitizeM3uField(value) {
+      return String(value ?? "").replace(/[\r\n]+/g, " ").trim();
+    }
+
+    function buildM3u8Playlist(list) {
+      const lines = ["#EXTM3U"];
+      for (const station of sortStationsByName(list)) {
+        const title = sanitizeM3uField(station.name) || "Radio Station";
+        const genre = sanitizeM3uField(station.genre || "General").replace(/"/g, "'");
+        lines.push(`#EXTINF:-1 group-title="${genre}",${title}`);
+        lines.push(station.url.trim());
+      }
+      return lines.join("\n") + "\n";
+    }
+
+    function exportStationsToM3u8() {
+      hideAlert();
+      if (stations.length === 0) {
+        showAlert("ບໍ່ມີສະຖານີໃຫ້ສົ່ງອອກເປັນໄຟລ໌ .m3u8", "warn");
+        return;
+      }
+
+      const content = buildM3u8Playlist(stations);
+      const blob = new Blob([content], { type: "application/vnd.apple.mpegurl;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "radio-stations.m3u8";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+
+      showAlert(`ສົ່ງອອກ ${stations.length} ສະຖານີເປັນ radio-stations.m3u8 ແລ້ວ`, "success");
+    }
+
     function parseM3u8Content(content, fallbackBaseName = "M3U8 Channel") {
       const lines = content.split(/\r?\n/);
       const results = [];
+      const seenUrlsInFile = new Set();
       let pendingMeta = null;
 
       for (const rawLine of lines) {
@@ -615,6 +669,13 @@
         if (line.startsWith("#")) continue;
 
         if (isSafeStreamUrl(line)) {
+          const normUrl = normalizeStreamUrlForCompare(line);
+          if (seenUrlsInFile.has(normUrl)) {
+            pendingMeta = null;
+            continue;
+          }
+          seenUrlsInFile.add(normUrl);
+
           const index = results.length + 1;
           const defaultName =
             results.length === 0 ? fallbackBaseName : `${fallbackBaseName} #${index}`;
@@ -649,7 +710,7 @@
           showAlert("ບໍ່ພົບລິ້ງ Stream (http/https) ໃນໄຟລ໌ .m3u8 ນີ້", "warn");
         } else {
           showAlert(
-            `ພົບ ${parsedFileStations.length} ຊ່ອງໃນໄຟລ໌ "${file.name}" — ກົດ "ນຳເຂົ້າ & ບັນທຶກ API" ເພື່ອເພີ່ມ`,
+            `ພົບ ${parsedFileStations.length} ຊ່ອງໃນໄຟລ໌ "${file.name}" — ກົດ "ອັບໂຫຼດ & ບັນທຶກ API"`,
             "success"
           );
         }
@@ -668,65 +729,76 @@
       }
 
       if (!getToken()) {
-        showAlert("ກະລຸນາໃສ່ ADMIN_TOKEN ກ່ອນນຳເຂົ້າໄປ API", "error");
+        showAlert("ກະລຸນາໃສ່ ADMIN_TOKEN ກ່ອນອັບໂຫຼດໄປ API", "error");
         return;
       }
 
-      if (parsedFileStations.length === 0) {
-        const text = await file.text();
-        const baseName = file.name.replace(/\.(m3u8|m3u)$/i, "").trim() || "M3U8 Channel";
-        parsedFileStations = parseM3u8Content(text, baseName);
-      }
+      const text = await file.text();
+      const baseName = file.name.replace(/\.(m3u8|m3u)$/i, "").trim() || "M3U8 Channel";
+      const fileItems = parseM3u8Content(text, baseName);
 
-      if (parsedFileStations.length === 0) {
+      if (fileItems.length === 0) {
         showAlert("ບໍ່ມີລິ້ງ Stream ທີ່ໃຊ້ໄດ້ໃນໄຟລ໌ນີ້", "warn");
         return;
       }
 
       await loadStationsFromApi();
 
+      // 1) ກວດລາຍການທີ່ມີຢູ່ໃນ API: ຖ້າ URL ຄືກັນຫຼາຍກວ່າ 1 ອັນ ໃຫ້ລົບໂຕຊ້ຳອອກກ່ອນ
+      const urlGroups = new Map();
+      for (const s of stations) {
+        const key = normalizeStreamUrlForCompare(s.url);
+        if (!urlGroups.has(key)) urlGroups.set(key, []);
+        urlGroups.get(key).push(s);
+      }
+
+      let removedDuplicates = 0;
+      setStatus("ກຳລັງລົບຊ່ອງຊ້ຳ...", false, false);
+      for (const [, group] of urlGroups.entries()) {
+        if (group.length > 1) {
+          for (let i = 1; i < group.length; i++) {
+            await apiRequest(
+              "DELETE",
+              `/api/items/${encodeURIComponent(group[i].id)}?app=${encodeURIComponent(APP_NAME)}`
+            );
+            removedDuplicates += 1;
+          }
+        }
+      }
+
+      if (removedDuplicates > 0) {
+        await loadStationsFromApi();
+      }
+
+      // 2) ກວດລິ້ງ Stream ຈາກໄຟລ໌: ຖ້າຄືກັນກັບທີ່ມີຢູ່ແລ້ວ ແມ່ນບໍ່ເອົາເຂົ້າ
+      const existingUrlSet = new Set(stations.map((s) => normalizeStreamUrlForCompare(s.url)));
       let addedCount = 0;
       let skippedCount = 0;
-      let errorMsg = "";
 
-      setStatus("ກຳລັງນຳເຂົ້າ...", false, false);
-      for (const item of parsedFileStations) {
-        const dup = findDuplicateStation(item.name, item.url);
-        if (dup) {
+      setStatus("ກຳລັງອັບໂຫຼດ...", false, false);
+      for (const item of fileItems) {
+        const key = normalizeStreamUrlForCompare(item.url);
+        if (existingUrlSet.has(key)) {
           skippedCount += 1;
           continue;
         }
 
-        try {
-          await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
-            title: item.name,
-            detail: item.url,
-            genre: item.genre,
-            url: item.url,
-          });
-          stations.push({
-            id: `temp-${Date.now()}-${addedCount}`,
-            name: item.name,
-            genre: item.genre,
-            url: item.url,
-          });
-          addedCount += 1;
-        } catch (err) {
-          errorMsg = err.message || "ບັນທຶກບາງຊ່ອງບໍ່ສຳເລັດ";
-          break;
-        }
+        await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
+          title: item.name,
+          detail: item.url,
+          genre: item.genre,
+          url: item.url,
+        });
+        existingUrlSet.add(key);
+        addedCount += 1;
       }
 
-      await loadStationsFromApi();
-
-      if (errorMsg) {
-        showAlert(`ນຳເຂົ້າໄດ້ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ — ${errorMsg}`, "error");
-      } else {
-        showAlert(
-          `ນຳເຂົ້າສຳເລັດ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ`,
-          addedCount > 0 ? "success" : "warn"
-        );
-      }
+      // 3) ເມື່ອສຳເລັດແລ້ວ ໂຫຼດໜ້າໃໝ່ທັນທີ
+      sessionStorage.setItem(
+        "m3u8_import_flash",
+        `ອັບໂຫຼດສຳເລັດ: ເພີ່ມ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ, ລົບຊ້ຳເກົ່າ ${removedDuplicates} ຊ່ອງ`
+      );
+      window.location.reload();
     });
 
     function normalizeStation(raw) {
@@ -968,6 +1040,8 @@
       }
     });
 
+    exportM3u8Btn.addEventListener("click", exportStationsToM3u8);
+
     reloadBtn.addEventListener("click", () => {
       hideAlert();
       loadStationsFromApi();
@@ -1041,7 +1115,13 @@
       }
     });
 
+    const flashMsg = sessionStorage.getItem("m3u8_import_flash");
+    if (flashMsg) {
+      sessionStorage.removeItem("m3u8_import_flash");
+      showAlert(flashMsg, "success");
+    }
+
     loadStationsFromApi();
-  </script>
-</body>
-</html>
+  script>
+body>
+html>
