@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="lo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest">script>
   <style>
     :root {
       --bg: #0f172a;
@@ -16,6 +16,7 @@
       --muted: #94a3b8;
       --danger: #ef4444;
       --success: #22c55e;
+      --warning: #f59e0b;
     }
 
     * {
@@ -79,6 +80,54 @@
     .status-badge.live {
       background: rgba(34, 197, 94, 0.15);
       color: var(--success);
+    }
+
+    .status-badge.warn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+    }
+
+    .alert-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .alert-banner.show {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-banner.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .alert-banner.error {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .alert-banner.success {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+
+    .alert-close {
+      background: transparent;
+      color: inherit;
+      padding: 2px 8px;
+      font-size: 1rem;
+      border-radius: 8px;
     }
 
     .token-box {
@@ -280,6 +329,7 @@
       padding: 16px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 18px;
     }
 
     .add-form input {
@@ -300,22 +350,73 @@
       grid-column: 1 / -1;
     }
 
+    .import-box {
+      background: rgba(15, 23, 42, 0.55);
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .import-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .file-label {
+      flex: 1;
+      min-width: 220px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-label:hover {
+      background: var(--card-hover);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .import-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
     @media (max-width: 540px) {
       .add-form {
         grid-template-columns: 1fr;
       }
     }
-  </style>
-</head>
+  style>
+head>
 <body>
   <div class="app">
     <header>
-      <h1>📻 ວິທະຍຸອອນລາຍ</h1>
+      <h1>📻 ວິທະຍຸອອນລາຍh1>
       <div class="header-actions">
-        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່</button>
-        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...</div>
-      </div>
-    </header>
+        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່button>
+        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...div>
+      div>
+    header>
+
+    <div id="alertBanner" class="alert-banner" role="alert">
+      <span id="alertText">span>
+      <button id="alertCloseBtn" type="button" class="alert-close" aria-label="ປິດ">✕button>
+    div>
 
     <div class="token-box">
       <input
@@ -324,40 +425,54 @@
         placeholder="ADMIN_TOKEN (ຈຳເປັນສະເພາະຕອນເພີ່ມ / ລຶບສະຖານີ)"
         autocomplete="off"
       />
-      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Token</button>
-    </div>
+      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Tokenbutton>
+    div>
 
     <section class="now-playing">
       <div class="station-meta">
-        <div class="label">ກຳລັງເລືອກສະຖານີ</div>
-        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີ</div>
-        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່</div>
-      </div>
+        <div class="label">ກຳລັງເລືອກສະຖານີdiv>
+        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີdiv>
+        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່div>
+      div>
 
       <div class="controls">
-        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
+        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນbutton>
 
         <div class="volume-box">
-          <span>🔊</span>
+          <span>🔊span>
           <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
-          <span id="volumeText">80%</span>
-        </div>
-      </div>
-    </section>
+          <span id="volumeText">80%span>
+        div>
+      div>
+    section>
 
-    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)</h2>
-    <div id="stationList" class="station-list"></div>
+    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)h2>
+    <div id="stationList" class="station-list">div>
 
-    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
+    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່h2>
     <form id="addStationForm" class="add-form">
       <input type="text" id="stationName" placeholder="ຊື່ສະຖານີ (ເຊັ່ນ: Lofi Chill)" required />
       <input type="text" id="stationGenre" placeholder="ປະເພດ / ໝວດ (ເຊັ່ນ: Music)" />
       <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .m3u8 / .mp3 / .aac)" required />
-      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການ</button>
-    </form>
+      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການbutton>
+    form>
 
-    <audio id="audioPlayer" preload="none"></audio>
-  </div>
+    <h2 class="section-title">ນຳເຂົ້າຈາກໄຟລ໌ .m3u8 / .m3uh2>
+    <div class="import-box">
+      <div class="import-row">
+        <label for="m3u8FileInput" id="m3u8FileLabel" class="file-label">
+          📁 ເລືອກໄຟລ໌ .m3u8 ຫຼື .m3u ຈາກເຄື່ອງ...
+        label>
+        <input type="file" id="m3u8FileInput" accept=".m3u8,.m3u,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain" />
+        <button id="importM3u8Btn" type="button" class="btn-secondary">ນຳເຂົ້າ &amp; ບັນທຶກ APIbutton>
+      div>
+      <div class="import-note">
+        * ລະບົບຈະອ່ານລິ້ງ Stream (<code>http://code>, <code>https://code>) ພາຍໃນໄຟລ໌ <code>.m3u8code> / <code>.m3ucode> (ຮອງຮັບ <code>#EXTINFcode>), ຂ້າມຊ່ອງທີ່ຊ້ຳ, ແລ້ວບັນທຶກເຂົ້າ API (ຕ້ອງໃສ່ <code>ADMIN_TOKENcode>). ໝາຍເຫດ: ໄຟລ໌ <code>.m3u8code> ທີ່ເປັນ local segments ໃນເຄື່ອງຈະຫຼິ້ນໂດຍກົງໃນ Browser ບໍ່ໄດ້ ຖ້າບໍ່ໄດ້ອັບຂຶ້ນ Server.
+      div>
+    div>
+
+    <audio id="audioPlayer" preload="none">audio>
+  div>
 
   <script>
     const API_BASE_URL = "https://multi-app-api.saisathomevongvilay.workers.dev";
@@ -368,6 +483,7 @@
     let currentStation = null;
     let isPlaying = false;
     let hlsInstance = null;
+    let parsedFileStations = [];
 
     const audio = document.getElementById("audioPlayer");
     const playBtn = document.getElementById("playBtn");
@@ -380,7 +496,13 @@
     const currentTitleEl = document.getElementById("currentTitle");
     const currentUrlEl = document.getElementById("currentUrl");
     const statusBadgeEl = document.getElementById("statusBadge");
+    const alertBannerEl = document.getElementById("alertBanner");
+    const alertTextEl = document.getElementById("alertText");
+    const alertCloseBtn = document.getElementById("alertCloseBtn");
     const addForm = document.getElementById("addStationForm");
+    const m3u8FileInput = document.getElementById("m3u8FileInput");
+    const m3u8FileLabel = document.getElementById("m3u8FileLabel");
+    const importM3u8Btn = document.getElementById("importM3u8Btn");
 
     audio.volume = parseFloat(volumeSlider.value);
 
@@ -394,6 +516,18 @@
       tokenInput.value = "";
       setStatus("ລ້າງ Token ແລ້ວ", false);
     });
+
+    alertCloseBtn.addEventListener("click", hideAlert);
+
+    function showAlert(message, type = "warn") {
+      alertTextEl.textContent = message;
+      alertBannerEl.className = `alert-banner show ${type}`;
+    }
+
+    function hideAlert() {
+      alertBannerEl.className = "alert-banner";
+      alertTextEl.textContent = "";
+    }
 
     function getToken() {
       return tokenInput.value.trim();
@@ -452,6 +586,143 @@
       );
     }
 
+    function parseM3u8Content(content, fallbackBaseName = "M3U8 Channel") {
+      const lines = content.split(/\r?\n/);
+      const results = [];
+      let pendingMeta = null;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+
+        if (line.startsWith("#EXTINF:")) {
+          const commaIdx = line.indexOf(",");
+          const titlePart = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : "";
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          pendingMeta = {
+            name: titlePart || "",
+            genre: (groupMatch && groupMatch[1].trim()) || "M3U8 Import",
+          };
+          continue;
+        }
+
+        if (line.startsWith("#")) continue;
+
+        if (isSafeStreamUrl(line)) {
+          const index = results.length + 1;
+          const defaultName =
+            results.length === 0 ? fallbackBaseName : `${fallbackBaseName} #${index}`;
+          results.push({
+            name: (pendingMeta && pendingMeta.name) || defaultName,
+            genre: (pendingMeta && pendingMeta.genre) || "M3U8 Import",
+            url: line,
+          });
+          pendingMeta = null;
+        }
+      }
+
+      return results;
+    }
+
+    m3u8FileInput.addEventListener("change", async () => {
+      hideAlert();
+      parsedFileStations = [];
+      const file = m3u8FileInput.files && m3u8FileInput.files[0];
+      if (!file) {
+        m3u8FileLabel.textContent = "📁 ເລືອກໄຟລ໌ .m3u8 ຫຼື .m3u ຈາກເຄື່ອງ...";
+        return;
+      }
+
+      m3u8FileLabel.textContent = `📄 ${file.name}`;
+      try {
+        const text = await file.text();
+        const baseName = file.name.replace(/\.(m3u8|m3u)$/i, "").trim() || "M3U8 Channel";
+        parsedFileStations = parseM3u8Content(text, baseName);
+
+        if (parsedFileStations.length === 0) {
+          showAlert("ບໍ່ພົບລິ້ງ Stream (http/https) ໃນໄຟລ໌ .m3u8 ນີ້", "warn");
+        } else {
+          showAlert(
+            `ພົບ ${parsedFileStations.length} ຊ່ອງໃນໄຟລ໌ "${file.name}" — ກົດ "ນຳເຂົ້າ & ບັນທຶກ API" ເພື່ອເພີ່ມ`,
+            "success"
+          );
+        }
+      } catch (err) {
+        console.error(err);
+        showAlert("ອ່ານໄຟລ໌ .m3u8 ບໍ່ສຳເລັດ", "error");
+      }
+    });
+
+    importM3u8Btn.addEventListener("click", async () => {
+      hideAlert();
+      const file = m3u8FileInput.files && m3u8FileInput.files[0];
+      if (!file) {
+        showAlert("ກະລຸນາເລືອກໄຟລ໌ .m3u8 ຫຼື .m3u ກ່ອນ", "warn");
+        return;
+      }
+
+      if (!getToken()) {
+        showAlert("ກະລຸນາໃສ່ ADMIN_TOKEN ກ່ອນນຳເຂົ້າໄປ API", "error");
+        return;
+      }
+
+      if (parsedFileStations.length === 0) {
+        const text = await file.text();
+        const baseName = file.name.replace(/\.(m3u8|m3u)$/i, "").trim() || "M3U8 Channel";
+        parsedFileStations = parseM3u8Content(text, baseName);
+      }
+
+      if (parsedFileStations.length === 0) {
+        showAlert("ບໍ່ມີລິ້ງ Stream ທີ່ໃຊ້ໄດ້ໃນໄຟລ໌ນີ້", "warn");
+        return;
+      }
+
+      await loadStationsFromApi();
+
+      let addedCount = 0;
+      let skippedCount = 0;
+      let errorMsg = "";
+
+      setStatus("ກຳລັງນຳເຂົ້າ...", false, false);
+      for (const item of parsedFileStations) {
+        const dup = findDuplicateStation(item.name, item.url);
+        if (dup) {
+          skippedCount += 1;
+          continue;
+        }
+
+        try {
+          await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
+            title: item.name,
+            detail: item.url,
+            genre: item.genre,
+            url: item.url,
+          });
+          stations.push({
+            id: `temp-${Date.now()}-${addedCount}`,
+            name: item.name,
+            genre: item.genre,
+            url: item.url,
+          });
+          addedCount += 1;
+        } catch (err) {
+          errorMsg = err.message || "ບັນທຶກບາງຊ່ອງບໍ່ສຳເລັດ";
+          break;
+        }
+      }
+
+      await loadStationsFromApi();
+
+      if (errorMsg) {
+        showAlert(`ນຳເຂົ້າໄດ້ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ — ${errorMsg}`, "error");
+      } else {
+        showAlert(
+          `ນຳເຂົ້າສຳເລັດ ${addedCount} ຊ່ອງ, ຂ້າມຊ່ອງຊ້ຳ ${skippedCount} ຊ່ອງ`,
+          addedCount > 0 ? "success" : "warn"
+        );
+      }
+    });
+
     function normalizeStation(raw) {
       return {
         id: String(raw.id ?? ""),
@@ -461,9 +732,10 @@
       };
     }
 
-    function setStatus(text, isLive = false) {
+    function setStatus(text, isLive = false, isWarn = false) {
       statusBadgeEl.textContent = text;
-      statusBadgeEl.classList.toggle("live", isLive);
+      statusBadgeEl.classList.toggle("live", isLive && !isWarn);
+      statusBadgeEl.classList.toggle("warn", isWarn);
     }
 
     async function apiRequest(method, path, body = null) {
@@ -492,7 +764,7 @@
     }
 
     async function loadStationsFromApi() {
-      setStatus("ກຳລັງໂຫຼດ...", false);
+      setStatus("ກຳລັງໂຫຼດ...", false, false);
       try {
         const data = await apiRequest("GET", `/api/items?app=${encodeURIComponent(APP_NAME)}`);
         const list = Array.isArray(data.items) ? data.items : [];
@@ -505,11 +777,12 @@
         }
 
         renderStations();
-        setStatus(isPlaying ? "● ກຳລັງຫຼິ້ນສົດ" : `ໂຫຼດແລ້ວ (${stations.length})`, isPlaying);
+        setStatus(isPlaying ? "● ກຳລັງຫຼິ້ນສົດ" : `ໂຫຼດແລ້ວ (${stations.length})`, isPlaying, false);
       } catch (err) {
         stations = [];
         renderStations("ໂຫຼດຂໍ້ມູນຈາກ API ບໍ່ສຳເລັດ");
-        setStatus(err.message || "ເກີດຂໍ້ຜິດພາດ", false);
+        setStatus(err.message || "ເກີດຂໍ້ຜິດພາດ", false, true);
+        showAlert(err.message || "ໂຫຼດຂໍ້ມູນຈາກ API ບໍ່ສຳເລັດ", "error");
       }
     }
 
@@ -551,7 +824,8 @@
 
         const genreEl = document.createElement("div");
         genreEl.className = "station-genre";
-        genreEl.textContent = station.genre;
+        const typeLabel = isHlsStream(station.url) ? "HLS (.m3u8)" : "Audio Stream";
+        genreEl.textContent = `${station.genre} • ${typeLabel}`;
 
         info.append(nameEl, genreEl);
         info.addEventListener("click", () => selectAndPlay(station));
@@ -575,9 +849,11 @@
 
     function selectAndPlay(station) {
       if (!isSafeStreamUrl(station.url)) {
-        setStatus("URL Stream ບໍ່ຖືກຕ້ອງ", false);
+        setStatus("URL Stream ບໍ່ຖືກຕ້ອງ", false, true);
+        showAlert("URL Stream ບໍ່ຖືກຕ້ອງ", "error");
         return;
       }
+      hideAlert();
       currentStation = station;
       currentTitleEl.textContent = station.name;
       currentUrlEl.textContent = station.url;
@@ -608,11 +884,13 @@
               console.error("HLS Fatal Error:", data);
               isPlaying = false;
               playBtn.textContent = "▶ ຫຼິ້ນ";
-              setStatus("HLS ຫຼິ້ນບໍ່ໄດ້ (ກວດ CORS / URL)", false);
+              setStatus("HLS ຫຼິ້ນບໍ່ໄດ້", false, true);
+              showAlert("ຫຼິ້ນ HLS (.m3u8) ບໍ່ໄດ້ — ກວດສອບ URL, HTTPS ແລະ CORS", "error");
             }
           });
         } else {
-          setStatus("Browser ນີ້ບໍ່ຮອງຮັບ M3U8", false);
+          setStatus("Browser ບໍ່ຮອງຮັບ M3U8", false, true);
+          showAlert("Browser ນີ້ບໍ່ຮອງຮັບການຫຼິ້ນ M3U8", "error");
         }
       } else {
         audio.src = station.url;
@@ -624,16 +902,17 @@
     async function startPlayback() {
       if (!currentStation) return;
       try {
-        setStatus("ກຳລັງເຊື່ອມຕໍ່...", false);
+        setStatus("ກຳລັງເຊື່ອມຕໍ່...", false, false);
         await audio.play();
         isPlaying = true;
         playBtn.textContent = "⏸ ຢຸດ";
-        setStatus("● ກຳລັງຫຼິ້ນສົດ", true);
+        setStatus("● ກຳລັງຫຼິ້ນສົດ", true, false);
       } catch (err) {
         console.error(err);
         isPlaying = false;
         playBtn.textContent = "▶ ຫຼິ້ນ";
-        setStatus("ຫຼິ້ນບໍ່ໄດ້ (ກວດສອບ URL / CORS)", false);
+        setStatus("ຫຼິ້ນບໍ່ໄດ້", false, true);
+        showAlert("ຫຼິ້ນບໍ່ໄດ້ — ກວດສອບ URL, HTTPS ຫຼື CORS", "error");
       }
     }
 
@@ -641,14 +920,14 @@
       audio.pause();
       isPlaying = false;
       playBtn.textContent = "▶ ຫຼິ້ນ";
-      setStatus("ຢຸດຊົ່ວຄາວ", false);
+      setStatus("ຢຸດຊົ່ວຄາວ", false, false);
     }
 
     async function deleteStation(id) {
       if (!id) return;
       if (!confirm("ຢືນຢັນການລຶບສະຖານີນີ້ອອກຈາກ API?")) return;
 
-      setStatus("ກຳລັງລຶບ...", false);
+      setStatus("ກຳລັງລຶບ...", false, false);
       try {
         await apiRequest(
           "DELETE",
@@ -658,9 +937,11 @@
           stopCurrentAudio();
         }
         await loadStationsFromApi();
-        setStatus("ລຶບສະຖານີແລ້ວ", isPlaying);
+        setStatus("ລຶບສະຖານີແລ້ວ", isPlaying, false);
+        showAlert("ລຶບສະຖານີອອກຈາກ API ແລ້ວ", "success");
       } catch (err) {
-        setStatus(err.message || "ລຶບບໍ່ສຳເລັດ", isPlaying);
+        setStatus(err.message || "ລຶບບໍ່ສຳເລັດ", isPlaying, true);
+        showAlert(err.message || "ລຶບບໍ່ສຳເລັດ", "error");
       }
     }
 
@@ -678,7 +959,10 @@
       }
     });
 
-    reloadBtn.addEventListener("click", loadStationsFromApi);
+    reloadBtn.addEventListener("click", () => {
+      hideAlert();
+      loadStationsFromApi();
+    });
 
     volumeSlider.addEventListener("input", () => {
       const vol = parseFloat(volumeSlider.value);
@@ -690,11 +974,14 @@
       if (hlsInstance) return;
       isPlaying = false;
       playBtn.textContent = "▶ ຫຼິ້ນ";
-      setStatus("ໂຫຼດ Stream ບໍ່ສຳເລັດ", false);
+      setStatus("ໂຫຼດ Stream ບໍ່ສຳເລັດ", false, true);
+      showAlert("ໂຫຼດ Stream ບໍ່ສຳເລັດ — ກວດສອບ URL ຫຼື CORS", "error");
     });
 
     addForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      hideAlert();
+
       const nameInput = document.getElementById("stationName");
       const genreInput = document.getElementById("stationGenre");
       const urlInput = document.getElementById("stationUrl");
@@ -704,7 +991,8 @@
       const cleanUrl = urlInput.value.trim();
 
       if (!isSafeStreamUrl(cleanUrl)) {
-        setStatus("URL ຕ້ອງເລີ່ມດ້ວຍ http:// ຫຼື https://", isPlaying);
+        setStatus("URL ບໍ່ຖືກຕ້ອງ", isPlaying, true);
+        showAlert("URL ຕ້ອງເລີ່ມດ້ວຍ http:// ຫຼື https://", "error");
         return;
       }
 
@@ -712,15 +1000,18 @@
 
       const duplicate = findDuplicateStation(name, cleanUrl);
       if (duplicate) {
-        const reason =
-          normalizeStreamUrlForCompare(duplicate.url) === normalizeStreamUrlForCompare(cleanUrl)
-            ? "URL ຊ້ຳ"
-            : "ຊື່ຊ້ຳ";
-        setStatus(`ບໍ່ເພີ່ມ: ມີສະຖານີ "${duplicate.name}" (${reason}) ແລ້ວ`, isPlaying);
+        const sameUrl =
+          normalizeStreamUrlForCompare(duplicate.url) === normalizeStreamUrlForCompare(cleanUrl);
+        const sameName =
+          normalizeNameForCompare(duplicate.name) === normalizeNameForCompare(name);
+        const reason = sameUrl && sameName ? "ຊື່ ແລະ URL ຊ້ຳ" : sameUrl ? "URL ຊ້ຳ" : "ຊື່ຊ້ຳ";
+        const msg = `ບໍ່ເພີ່ມເຂົ້າ: ມີສະຖານີ "${duplicate.name}" (${reason}) ຢູ່ແລ້ວ`;
+        setStatus("ຊ່ອງຊ້ຳ — ບໍ່ເພີ່ມ", isPlaying, true);
+        showAlert(msg, "warn");
         return;
       }
 
-      setStatus("ກຳລັງບັນທຶກ...", false);
+      setStatus("ກຳລັງບັນທຶກ...", false, false);
       try {
         await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
           title: name,
@@ -733,13 +1024,15 @@
         genreInput.value = "";
         urlInput.value = "";
         await loadStationsFromApi();
-        setStatus("ເພີ່ມສະຖານີໃໝ່ແລ້ວ", isPlaying);
+        setStatus("ເພີ່ມສະຖານີໃໝ່ແລ້ວ", isPlaying, false);
+        showAlert(`ເພີ່ມສະຖານີ "${name}" ເຂົ້າລາຍການແລ້ວ`, "success");
       } catch (err) {
-        setStatus(err.message || "ເພີ່ມບໍ່ສຳເລັດ", isPlaying);
+        setStatus(err.message || "ເພີ່ມບໍ່ສຳເລັດ", isPlaying, true);
+        showAlert(err.message || "ເພີ່ມບໍ່ສຳເລັດ", "error");
       }
     });
 
     loadStationsFromApi();
-  </script>
-</body>
-</html>
+  script>
+body>
+html>
