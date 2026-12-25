@@ -61,7 +61,7 @@
       <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ຄົ້ນຫາຊ່ອງ..." />
 
       <label class="btn-primary file-btn is-hidden" id="openM3uFileBtn">
-        <span data-i18n="openM3uFile">ເປີດໄຟລ໌ Playlist</span>
+        <span id="openM3uFileText" data-i18n="openM3uFile">ເປີດໄຟລ໌ Playlist</span>
         <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,text/plain" hidden />
       </label>
 
@@ -371,6 +371,7 @@
     let editingChannelId = null;
     let currentChannel = null;
     let hlsInstance = null;
+    let activePlayToken = 0;
     let unsubscribeChannels = null;
     let hasReceivedFirestoreSnapshot = false;
 
@@ -392,6 +393,7 @@
     const forceSyncChannelsBtn = document.getElementById('forceSyncChannelsBtn');
     const m3uFileInput = document.getElementById('m3uFileInput');
     const openM3uFileBtn = document.getElementById('openM3uFileBtn');
+    const openM3uFileTextEl = document.getElementById('openM3uFileText');
 
     const openAboutBtn = document.getElementById('openAboutBtn');
     const openContactBtn = document.getElementById('openContactBtn');
@@ -442,11 +444,26 @@
       streamStatusEl.style.color = isError ? '#f87171' : 'var(--accent)';
     }
 
+    function isAbortError(err) {
+      const name = String(err?.name || '');
+      const msg = String(err?.message || err || '');
+      return name === 'AbortError' || /interrupted by a call to pause|new load request|aborted/i.test(msg);
+    }
+
     window.addEventListener('error', (e) => {
+      if (isAbortError(e?.error || e?.message)) return;
+      const src = String(e?.filename || '');
+      const isAppScript = !src || src.includes(window.location.hostname) || src.includes('Tv-Online') || src.includes('index.html');
+      if (!isAppScript) return;
       setStatus(`Error: ${e.message || 'Script error'}`, true);
     });
     window.addEventListener('unhandledrejection', (e) => {
-      const reason = e.reason?.message || e.reason || 'Promise error';
+      if (isAbortError(e?.reason)) {
+        e.preventDefault();
+        return;
+      }
+      const reason = e.reason?.message || String(e.reason || '');
+      if (!reason || /extension|contentIsolated|dictionary\.cambridge/i.test(reason)) return;
       setStatus(`Error: ${reason}`, true);
     });
 
@@ -620,10 +637,12 @@
       if (currentChannel) {
         const updatedCurrent = channels.find(ch => ch.id === currentChannel.id);
         if (!updatedCurrent) {
+          activePlayToken += 1;
           currentChannel = null;
           currentTitleEl.textContent = t('selectChannel');
           currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
           if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+          videoEl.pause();
           videoEl.removeAttribute('src');
           videoEl.load();
         } else {
@@ -851,6 +870,7 @@
 
     function playChannel(channel) {
       if (!channel) return;
+      const token = ++activePlayToken;
       currentChannel = channel;
       currentTitleEl.textContent = channel.name;
       currentCategoryEl.textContent = `${t('categoryPrefix')}${channel.category || 'General'}`;
@@ -866,6 +886,8 @@
       }
 
       if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      videoEl.pause();
+
       const url = channel.url.trim();
       const playableUrl = resolveStreamUrl(url);
       const isHls = url.toLowerCase().includes('.m3u8');
@@ -875,24 +897,35 @@
       }
 
       if (isHls && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new Hls({ enableWorker: true });
-        hlsInstance.loadSource(playableUrl);
-        hlsInstance.attachMedia(videoEl);
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-          resetQualityOptions(data.levels || hlsInstance.levels || []);
+        const hls = new Hls({ enableWorker: true });
+        hlsInstance = hls;
+        hls.loadSource(playableUrl);
+        hls.attachMedia(videoEl);
+        hls.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
+          if (token !== activePlayToken) return;
+          resetQualityOptions(data.levels || hls.levels || []);
           setStatus(t('statusLive'));
-          videoEl.play().catch(() => setStatus(t('statusClickPlay')));
+          videoEl.play().catch((err) => {
+            if (token !== activePlayToken || isAbortError(err)) return;
+            setStatus(t('statusClickPlay'));
+          });
         });
-        hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-          if (!data.fatal) return;
-          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance.recoverMediaError();
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (token !== activePlayToken || !data.fatal) return;
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
           else setStatus(t('statusStreamError'), true);
         });
       } else {
         videoEl.src = playableUrl;
         videoEl.play()
-          .then(() => setStatus(t('statusPlaying')))
-          .catch(() => setStatus(t('statusStreamError'), true));
+          .then(() => {
+            if (token !== activePlayToken) return;
+            setStatus(t('statusPlaying'));
+          })
+          .catch((err) => {
+            if (token !== activePlayToken || isAbortError(err)) return;
+            setStatus(t('statusStreamError'), true);
+          });
       }
       renderChannels();
     }
@@ -1201,7 +1234,7 @@
 
       reloadApiBtn.textContent = t('reloadApiBtn');
       reloadApiBtn.title = t('reloadApiTitle');
-      openM3uFileBtn.childNodes[0].textContent = t('openM3uFile') + ' ';
+      if (openM3uFileTextEl) openM3uFileTextEl.textContent = t('openM3uFile');
       openM3uUrlModalBtn.textContent = t('openM3uUrl');
       openAddModalBtn.textContent = t('addChannelBtn');
       resetDefaultBtn.textContent = t('resetBtn');
