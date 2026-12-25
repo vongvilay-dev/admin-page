@@ -280,6 +280,28 @@
       margin-bottom: 12px;
     }
 
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .search-box input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
     .station-list {
       display: grid;
       gap: 10px;
@@ -463,6 +485,15 @@
       <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API • ລຽງຕາມຊື່)</h2>
       <button id="exportM3u8Btn" type="button" class="btn-secondary">⬇ ສົ່ງອອກ .m3u8</button>
     </div>
+    <div class="search-box">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="🔍 ຄົ້ນຫາຊື່ຊ່ອງ, ໝວດ ຫຼື URL Stream..."
+        autocomplete="off"
+      />
+      <button id="clearSearchBtn" type="button" class="btn-secondary">ລ້າງ</button>
+    </div>
     <div id="stationList" class="station-list"></div>
 
     <h2 class="section-title form-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
@@ -500,6 +531,7 @@
     let isPlaying = false;
     let hlsInstance = null;
     let parsedFileStations = [];
+    let searchQuery = "";
 
     const audio = document.getElementById("audioPlayer");
     const playBtn = document.getElementById("playBtn");
@@ -510,6 +542,8 @@
     const volumeSlider = document.getElementById("volumeSlider");
     const volumeText = document.getElementById("volumeText");
     const stationListEl = document.getElementById("stationList");
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
     const currentTitleEl = document.getElementById("currentTitle");
     const currentUrlEl = document.getElementById("currentUrl");
     const statusBadgeEl = document.getElementById("statusBadge");
@@ -876,6 +910,29 @@
       currentUrlEl.textContent = "ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່";
     }
 
+    function getFilteredStations() {
+      const q = searchQuery.trim().toLowerCase();
+      const sorted = sortStationsByName(stations);
+      if (!q) return sorted;
+      return sorted.filter((s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.genre.toLowerCase().includes(q) ||
+        s.url.toLowerCase().includes(q)
+      );
+    }
+
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value;
+      renderStations();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchQuery = "";
+      searchInput.value = "";
+      renderStations();
+      searchInput.focus();
+    });
+
     function renderStations(customEmptyMessage = "") {
       stationListEl.replaceChildren();
 
@@ -887,9 +944,17 @@
         return;
       }
 
-      const sortedStations = sortStationsByName(stations);
+      const filteredStations = getFilteredStations();
+      if (filteredStations.length === 0) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "empty-msg";
+        emptyEl.textContent = `ບໍ່ພົບຊ່ອງທີ່ກົງກັບ "${searchQuery.trim()}"`;
+        stationListEl.appendChild(emptyEl);
+        return;
+      }
+
       const fragment = document.createDocumentFragment();
-      for (const station of sortedStations) {
+      for (const station of filteredStations) {
         const item = document.createElement("div");
         item.className = "station-item" + (currentStation?.id === station.id ? " active" : "");
 
