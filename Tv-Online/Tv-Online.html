@@ -66,6 +66,7 @@
       </label>
 
       <button id="openM3uUrlModal" class="is-hidden" data-i18n="openM3uUrl">ໂຫຼດ Playlist ຈາກ URL</button>
+      <button type="button" id="exportM3uBtn" class="is-hidden">⬇️ Export .m3u8</button>
       <button type="button" id="seedFirebaseBtn" class="is-hidden">⬆️ ອັບໂຫຼດຊ່ອງເລີ່ມຕົ້ນ</button>
       <button type="button" id="forceSyncChannelsBtn" class="is-hidden">♻️ ຂຽນທັບ DATA ໃໝ່</button>
       <button class="btn-primary is-hidden" id="openAddModal" data-i18n="addChannelBtn">+ ເພີ່ມຊ່ອງ</button>
@@ -389,6 +390,7 @@
     const reloadStreamBtn = document.getElementById('reloadStreamBtn');
     const reloadApiBtn = document.getElementById('reloadApiBtn');
     const resetDefaultBtn = document.getElementById('resetDefaultBtn');
+    const exportM3uBtn = document.getElementById('exportM3uBtn');
     const seedFirebaseBtn = document.getElementById('seedFirebaseBtn');
     const forceSyncChannelsBtn = document.getElementById('forceSyncChannelsBtn');
     const m3uFileInput = document.getElementById('m3uFileInput');
@@ -466,6 +468,73 @@
       if (!reason || /extension|contentIsolated|dictionary\.cambridge/i.test(reason)) return;
       setStatus(`Error: ${reason}`, true);
     });
+
+    function escapeM3uAttr(val = '') {
+      return String(val).replace(/"/g, '').replace(/[\r\n]+/g, ' ').trim();
+    }
+
+    function channelsToM3U(list = []) {
+      const sorted = [...list].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+      const lines = ['#EXTM3U'];
+
+      for (const ch of sorted) {
+        if (!ch?.url) continue;
+        const name = escapeM3uAttr(ch.name || 'Live Channel');
+        const group = escapeM3uAttr(ch.category || 'General');
+        const logo = escapeM3uAttr(ch.logo || '');
+        const country = escapeM3uAttr(ch.country || '');
+
+        const attrs = [
+          `tvg-name="${name}"`,
+          logo ? `tvg-logo="${logo}"` : '',
+          country ? `tvg-country="${country}"` : '',
+          `group-title="${group}"`
+        ].filter(Boolean).join(' ');
+
+        lines.push(`#EXTINF:-1 ${attrs},${name}`);
+        lines.push(String(ch.url).trim());
+      }
+
+      return lines.join('\n') + '\n';
+    }
+
+    async function exportFirestoreToM3U(filename = 'tv-channels.m3u8') {
+      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
+      const list = [];
+      snap.forEach((docSnap, idx) => {
+        const ch = normalizeFirestoreChannel(docSnap, idx);
+        if (ch) list.push(ch);
+      });
+
+      const sourceList = list.length > 0 ? list : channels;
+      const m3uText = channelsToM3U(sourceList);
+      const blob = new Blob(['\uFEFF' + m3uText], { type: 'application/vnd.apple.mpegurl;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    if (exportM3uBtn) {
+      exportM3uBtn.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        exportM3uBtn.disabled = true;
+        setStatus(t('statusLoadingFirebase'));
+        try {
+          await exportFirestoreToM3U('tv-channels.m3u8');
+          setStatus('Export .m3u8 ສຳເລັດ');
+        } catch (err) {
+          setStatus(formatFirestoreError(err), true);
+        } finally {
+          exportM3uBtn.disabled = false;
+        }
+      });
+    }
 
     function rebuildSortOptions() {
       if (!sortSelectEl) return;
@@ -568,6 +637,7 @@
 
     function updateAdminUI() {
       openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
+      if (exportM3uBtn) exportM3uBtn.classList.toggle('is-hidden', !isAdmin);
       seedFirebaseBtn.classList.toggle('is-hidden', !isAdmin);
       forceSyncChannelsBtn.classList.toggle('is-hidden', !isAdmin);
       openM3uFileBtn.classList.toggle('is-hidden', !isAdmin);
@@ -1301,3 +1371,4 @@
   </script>
 </body>
 </html>
+```[cite: 10]
