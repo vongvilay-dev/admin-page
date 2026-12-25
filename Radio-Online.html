@@ -446,7 +446,7 @@
       </div>
     </section>
 
-    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)</h2>
+    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API • ລຽງຕາມຊື່)</h2>
     <div id="stationList" class="station-list"></div>
 
     <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
@@ -571,6 +571,12 @@
 
     function normalizeNameForCompare(name) {
       return name.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function sortStationsByName(list) {
+      return [...list].sort((a, b) =>
+        a.name.localeCompare(b.name, ["lo", "th", "en"], { sensitivity: "base" })
+      );
     }
 
     function findDuplicateStation(name, url) {
@@ -717,7 +723,7 @@
         showAlert(`ນຳເຂົ້າໄດ້ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ — ${errorMsg}`, "error");
       } else {
         showAlert(
-          `ນຳເຂົ້າສຳເລັດ ${addedCount} ຊ່ອງ, ຂ້າມຊ່ອງຊ້ຳ ${skippedCount} ຊ່ອງ`,
+          `ນຳເຂົ້າສຳເລັດ ${addedCount} ຊ່ອງ, ຂ້າມຊ້ຳ ${skippedCount} ຊ່ອງ`,
           addedCount > 0 ? "success" : "warn"
         );
       }
@@ -768,9 +774,11 @@
       try {
         const data = await apiRequest("GET", `/api/items?app=${encodeURIComponent(APP_NAME)}`);
         const list = Array.isArray(data.items) ? data.items : [];
-        stations = list
-          .map(normalizeStation)
-          .filter((s) => s.id && s.name && isSafeStreamUrl(s.url));
+        stations = sortStationsByName(
+          list
+            .map(normalizeStation)
+            .filter((s) => s.id && s.name && isSafeStreamUrl(s.url))
+        );
 
         if (currentStation && !stations.some((s) => s.id === currentStation.id)) {
           stopCurrentAudio();
@@ -810,8 +818,9 @@
         return;
       }
 
+      const sortedStations = sortStationsByName(stations);
       const fragment = document.createDocumentFragment();
-      for (const station of stations) {
+      for (const station of sortedStations) {
         const item = document.createElement("div");
         item.className = "station-item" + (currentStation?.id === station.id ? " active" : "");
 
@@ -1036,4 +1045,3 @@
   </script>
 </body>
 </html>
-
