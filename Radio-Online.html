@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -351,7 +352,7 @@
     <form id="addStationForm" class="add-form">
       <input type="text" id="stationName" placeholder="ຊື່ສະຖານີ (ເຊັ່ນ: Lofi Chill)" required />
       <input type="text" id="stationGenre" placeholder="ປະເພດ / ໝວດ (ເຊັ່ນ: Music)" />
-      <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .mp3 / .aac)" required />
+      <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .m3u8 / .mp3 / .aac)" required />
       <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການ</button>
     </form>
 
@@ -366,6 +367,7 @@
     let stations = [];
     let currentStation = null;
     let isPlaying = false;
+    let hlsInstance = null;
 
     const audio = document.getElementById("audioPlayer");
     const playBtn = document.getElementById("playBtn");
@@ -404,6 +406,50 @@
       } catch {
         return false;
       }
+    }
+
+    function isHlsStream(url) {
+      try {
+        const pathname = new URL(url).pathname.toLowerCase();
+        return pathname.endsWith(".m3u8");
+      } catch {
+        return url.toLowerCase().includes(".m3u8");
+      }
+    }
+
+    function destroyHls() {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+    }
+
+    function normalizeStreamUrlForCompare(rawUrl) {
+      try {
+        const u = new URL(rawUrl.trim());
+        u.hash = "";
+        const cleanPath = u.pathname.replace(/\/+$/, "").toLowerCase();
+        return `${u.protocol.toLowerCase()}//${u.host.toLowerCase()}${cleanPath}${u.search}`;
+      } catch {
+        return rawUrl.trim().replace(/\/+$/, "").toLowerCase();
+      }
+    }
+
+    function normalizeNameForCompare(name) {
+      return name.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function findDuplicateStation(name, url) {
+      const targetUrl = normalizeStreamUrlForCompare(url);
+      const targetName = normalizeNameForCompare(name);
+
+      return (
+        stations.find((s) => {
+          const sameUrl = normalizeStreamUrlForCompare(s.url) === targetUrl;
+          const sameName = normalizeNameForCompare(s.name) === targetName;
+          return sameUrl || sameName;
+        }) || null
+      );
     }
 
     function normalizeStation(raw) {
@@ -468,8 +514,10 @@
     }
 
     function stopCurrentAudio() {
+      destroyHls();
       audio.pause();
-      audio.src = "";
+      audio.removeAttribute("src");
+      audio.load();
       currentStation = null;
       isPlaying = false;
       playBtn.disabled = true;
@@ -536,10 +584,41 @@
       playBtn.disabled = false;
       renderStations();
 
+      destroyHls();
       audio.pause();
-      audio.src = station.url;
-      audio.load();
-      startPlayback();
+      audio.removeAttribute("src");
+
+      if (isHlsStream(station.url)) {
+        if (audio.canPlayType("application/vnd.apple.mpegurl")) {
+          audio.src = station.url;
+          audio.load();
+          startPlayback();
+        } else if (window.Hls && Hls.isSupported()) {
+          hlsInstance = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+          });
+          hlsInstance.loadSource(station.url);
+          hlsInstance.attachMedia(audio);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+            startPlayback();
+          });
+          hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal) {
+              console.error("HLS Fatal Error:", data);
+              isPlaying = false;
+              playBtn.textContent = "▶ ຫຼິ້ນ";
+              setStatus("HLS ຫຼິ້ນບໍ່ໄດ້ (ກວດ CORS / URL)", false);
+            }
+          });
+        } else {
+          setStatus("Browser ນີ້ບໍ່ຮອງຮັບ M3U8", false);
+        }
+      } else {
+        audio.src = station.url;
+        audio.load();
+        startPlayback();
+      }
     }
 
     async function startPlayback() {
@@ -590,8 +669,12 @@
       if (isPlaying) {
         pausePlayback();
       } else {
-        if (!audio.src) audio.src = currentStation.url;
-        startPlayback();
+        if (isHlsStream(currentStation.url)) {
+          selectAndPlay(currentStation);
+        } else {
+          if (!audio.src) audio.src = currentStation.url;
+          startPlayback();
+        }
       }
     });
 
@@ -604,6 +687,7 @@
     });
 
     audio.addEventListener("error", () => {
+      if (hlsInstance) return;
       isPlaying = false;
       playBtn.textContent = "▶ ຫຼິ້ນ";
       setStatus("ໂຫຼດ Stream ບໍ່ສຳເລັດ", false);
@@ -624,9 +708,20 @@
         return;
       }
 
+      await loadStationsFromApi();
+
+      const duplicate = findDuplicateStation(name, cleanUrl);
+      if (duplicate) {
+        const reason =
+          normalizeStreamUrlForCompare(duplicate.url) === normalizeStreamUrlForCompare(cleanUrl)
+            ? "URL ຊ້ຳ"
+            : "ຊື່ຊ້ຳ";
+        setStatus(`ບໍ່ເພີ່ມ: ມີສະຖານີ "${duplicate.name}" (${reason}) ແລ້ວ`, isPlaying);
+        return;
+      }
+
       setStatus("ກຳລັງບັນທຶກ...", false);
       try {
-        // ສົ່ງ title ແລະ detail ເປັນຫຼັກໃຫ້ເຂົ້າກັບໂຄງສ້າງ /api/items ພ້ອມແນບ genre ແລະ url
         await apiRequest("POST", `/api/items?app=${encodeURIComponent(APP_NAME)}`, {
           title: name,
           detail: cleanUrl,
