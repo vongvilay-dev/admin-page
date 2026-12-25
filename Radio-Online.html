@@ -1,10 +1,10 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="lo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest">script>
+  <title>ແອັບຟັງວິທະຍຸອອນລາຍ (Cloudflare Worker API)</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -401,22 +401,22 @@ DOCTYPE html>
         grid-template-columns: 1fr;
       }
     }
-  style>
-head>
+  </style>
+</head>
 <body>
   <div class="app">
     <header>
-      <h1>📻 ວິທະຍຸອອນລາຍh1>
+      <h1>📻 ວິທະຍຸອອນລາຍ</h1>
       <div class="header-actions">
-        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່button>
-        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...div>
-      div>
-    header>
+        <button id="reloadBtn" type="button" class="btn-secondary">ໂຫຼດໃໝ່</button>
+        <div id="statusBadge" class="status-badge">ກຳລັງໂຫຼດ...</div>
+      </div>
+    </header>
 
     <div id="alertBanner" class="alert-banner" role="alert">
-      <span id="alertText">span>
-      <button id="alertCloseBtn" type="button" class="alert-close" aria-label="ປິດ">✕button>
-    div>
+      <span id="alertText"></span>
+      <button id="alertCloseBtn" type="button" class="alert-close" aria-label="ປິດ">✕</button>
+    </div>
 
     <div class="token-box">
       <input
@@ -425,54 +425,54 @@ head>
         placeholder="ADMIN_TOKEN (ຈຳເປັນສະເພາະຕອນເພີ່ມ / ລຶບສະຖານີ)"
         autocomplete="off"
       />
-      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Tokenbutton>
-    div>
+      <button id="clearTokenBtn" type="button" class="btn-secondary">ລ້າງ Token</button>
+    </div>
 
     <section class="now-playing">
       <div class="station-meta">
-        <div class="label">ກຳລັງເລືອກສະຖານີdiv>
-        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີdiv>
-        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່div>
-      div>
+        <div class="label">ກຳລັງເລືອກສະຖານີ</div>
+        <div id="currentTitle" class="title">ຍັງບໍ່ໄດ້ເລືອກສະຖານີ</div>
+        <div id="currentUrl" class="sub">ເລືອກສະຖານີດ້ານລຸ່ມ ຫຼື ເພີ່ມ URL Stream ໃໝ່</div>
+      </div>
 
       <div class="controls">
-        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນbutton>
+        <button id="playBtn" type="button" class="btn-play" disabled>▶ ຫຼິ້ນ</button>
 
         <div class="volume-box">
-          <span>🔊span>
+          <span>🔊</span>
           <input id="volumeSlider" type="range" min="0" max="1" step="0.01" value="0.8" />
-          <span id="volumeText">80%span>
-        div>
-      div>
-    section>
+          <span id="volumeText">80%</span>
+        </div>
+      </div>
+    </section>
 
-    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)h2>
-    <div id="stationList" class="station-list">div>
+    <h2 class="section-title">ລາຍການສະຖານີ (ຈາກ API)</h2>
+    <div id="stationList" class="station-list"></div>
 
-    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່h2>
+    <h2 class="section-title">ເພີ່ມສະຖານີວິທະຍຸໃໝ່</h2>
     <form id="addStationForm" class="add-form">
       <input type="text" id="stationName" placeholder="ຊື່ສະຖານີ (ເຊັ່ນ: Lofi Chill)" required />
       <input type="text" id="stationGenre" placeholder="ປະເພດ / ໝວດ (ເຊັ່ນ: Music)" />
       <input type="url" id="stationUrl" class="full" placeholder="ລິ້ງ Stream (https://... .m3u8 / .mp3 / .aac)" required />
-      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການbutton>
-    form>
+      <button type="submit" class="btn-add full">+ ເພີ່ມເຂົ້າລາຍການ</button>
+    </form>
 
-    <h2 class="section-title">ນຳເຂົ້າຈາກໄຟລ໌ .m3u8 / .m3uh2>
+    <h2 class="section-title">ນຳເຂົ້າຈາກໄຟລ໌ .m3u8 / .m3u</h2>
     <div class="import-box">
       <div class="import-row">
         <label for="m3u8FileInput" id="m3u8FileLabel" class="file-label">
           📁 ເລືອກໄຟລ໌ .m3u8 ຫຼື .m3u ຈາກເຄື່ອງ...
-        label>
+        </label>
         <input type="file" id="m3u8FileInput" accept=".m3u8,.m3u,application/vnd.apple.mpegurl,application/x-mpegurl,text/plain" />
-        <button id="importM3u8Btn" type="button" class="btn-secondary">ນຳເຂົ້າ &amp; ບັນທຶກ APIbutton>
-      div>
+        <button id="importM3u8Btn" type="button" class="btn-secondary">ນຳເຂົ້າ &amp; ບັນທຶກ API</button>
+      </div>
       <div class="import-note">
-        * ລະບົບຈະອ່ານລິ້ງ Stream (<code>http://code>, <code>https://code>) ພາຍໃນໄຟລ໌ <code>.m3u8code> / <code>.m3ucode> (ຮອງຮັບ <code>#EXTINFcode>), ຂ້າມຊ່ອງທີ່ຊ້ຳ, ແລ້ວບັນທຶກເຂົ້າ API (ຕ້ອງໃສ່ <code>ADMIN_TOKENcode>). ໝາຍເຫດ: ໄຟລ໌ <code>.m3u8code> ທີ່ເປັນ local segments ໃນເຄື່ອງຈະຫຼິ້ນໂດຍກົງໃນ Browser ບໍ່ໄດ້ ຖ້າບໍ່ໄດ້ອັບຂຶ້ນ Server.
-      div>
-    div>
+        * ລະບົບຈະອ່ານລິ້ງ Stream (<code>http://</code>, <code>https://</code>) ພາຍໃນໄຟລ໌ <code>.m3u8</code> / <code>.m3u</code> (ຮອງຮັບ <code>#EXTINF</code>), ຂ້າມຊ່ອງທີ່ຊ້ຳ, ແລ້ວບັນທຶກເຂົ້າ API (ຕ້ອງໃສ່ <code>ADMIN_TOKEN</code>). ໝາຍເຫດ: ໄຟລ໌ <code>.m3u8</code> ທີ່ເປັນ local segments ໃນເຄື່ອງຈະຫຼິ້ນໂດຍກົງໃນ Browser ບໍ່ໄດ້ ຖ້າບໍ່ໄດ້ອັບຂຶ້ນ Server.
+      </div>
+    </div>
 
-    <audio id="audioPlayer" preload="none">audio>
-  div>
+    <audio id="audioPlayer" preload="none"></audio>
+  </div>
 
   <script>
     const API_BASE_URL = "https://multi-app-api.saisathomevongvilay.workers.dev";
@@ -1033,6 +1033,7 @@ head>
     });
 
     loadStationsFromApi();
-  script>
-body>
-html>
+  </script>
+</body>
+</html>
+
