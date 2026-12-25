@@ -48,6 +48,7 @@
 
       <button id="openM3uUrlModal" class="is-hidden" data-i18n="openM3uUrl">ໂຫຼດ Playlist ຈາກ URL</button>
       <button type="button" id="seedFirebaseBtn" class="is-hidden">⬆️ ອັບໂຫຼດຊ່ອງເລີ່ມຕົ້ນ</button>
+      <button type="button" id="forceSyncChannelsBtn" class="is-hidden">♻️ ຂຽນທັບ DATA ໃໝ່</button>
       <button class="btn-primary is-hidden" id="openAddModal" data-i18n="addChannelBtn">+ ເພີ່ມຊ່ອງ</button>
       <button class="btn-admin" id="adminToggleBtn" data-i18n="adminBtn">ແອັດມິນ</button>
       <button id="resetDefaultBtn" data-i18n="resetBtn" data-i18n-title="resetTitle" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
@@ -80,6 +81,13 @@
 
     <aside class="sidebar">
       <div class="filters">
+        <select id="countryFilter" aria-label="Filter by country">
+          <option value="">ທຸກປະເທດ</option>
+          <option value="LA">🇱🇦 LA</option>
+          <option value="TH">🇹🇭 TH</option>
+          <option value="VN">🇻🇳 VN</option>
+          <option value="OTHER">🌐 OTHER</option>
+        </select>
         <select id="categoryFilter">
           <option value="ALL">ທຸກໝວດໝູ່</option>
           <option value="FAV">⭐ ຊ່ອງທີ່ມັກ</option>
@@ -116,7 +124,7 @@
     </div>
   </footer>
 
-  <!-- About Us Modal -->
+  <!-- Modals -->
   <div class="modal-backdrop" id="aboutModal">
     <div class="modal modal-wide">
       <h3 id="aboutModalTitle">ກ່ຽວກັບເຮົາ (About Us)</h3>
@@ -127,7 +135,6 @@
     </div>
   </div>
 
-  <!-- Contact Us Modal -->
   <div class="modal-backdrop" id="contactModal">
     <div class="modal modal-wide">
       <h3 id="contactModalTitle">ຕິດຕໍ່ເຮົາ (Contact Us)</h3>
@@ -152,7 +159,6 @@
     </div>
   </div>
 
-  <!-- Privacy Policy Modal -->
   <div class="modal-backdrop" id="privacyModal">
     <div class="modal modal-wide">
       <h3 id="privacyModalTitle">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ (Privacy Policy)</h3>
@@ -207,7 +213,7 @@
       <h3 id="m3uUrlModalTitle">ນຳເຂົ້າ Playlist ຈາກ URL</h3>
       <input type="url" id="m3uUrlInput" placeholder="https://example.com/playlist" />
       <p class="modal-note" id="m3uUrlModalNote">
-        ໝາຍເຫດ: ເຊີເວີປາຍທາງຕ້ອງອະນຸຍາດ CORS (Access-Control-Allow-Origin) ຈຶ່ງຈະດຶງໄຟລ໌ຜ່ານ Browser ໄດ້ໂດຍກົງ. ຖ້າຕິດ CORS ໃຫ້ດາວໂຫຼດໄຟລ໌ Playlist ແລ້ວກົດ <strong>ເປີດໄຟລ໌ Playlist</strong> ແທນ.
+        ໝາຍເຫດ: ເຊີເວີປາຍທາງຕ້ອງອະນຸຍາດ CORS (Access-Control-Allow-Origin) ຈຶ່ງຈະດຶງໄຟລ໌ຜ່ານ Browser ໄດ້ໂດຍກົງ.
       </p>
       <div class="modal-actions">
         <button id="closeM3uUrlModal">ຍົກເລີກ</button>
@@ -219,13 +225,13 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
     import {
       getFirestore,
       collection,
       doc,
       getDocs,
       setDoc,
-      deleteDoc,
       onSnapshot,
       writeBatch,
       addDoc,
@@ -246,13 +252,22 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
     let analytics = null;
-    try {
-      analytics = getAnalytics(app);
-    } catch (_) {}
+    try { analytics = getAnalytics(app); } catch (_) {}
 
     const CHANNELS_COLLECTION = 'tv_channels';
+    const META_COLLECTION = 'tv_meta';
+    const SEED_DOC_ID = 'channels_seed_v1';
     const MESSAGES_COLLECTION = 'tv_contact_messages';
+    const ENABLE_ANON_AUTH_FOR_WRITE = false; // Bật true nếu Rules dùng request.auth != null + Anonymous Auth
+
+    async function ensureWriteAuth() {
+      if (!ENABLE_ANON_AUTH_FOR_WRITE) return;
+      if (!auth.currentUser) {
+        await signInAnonymously(auth);
+      }
+    }
 
     const STORAGE_THEME_KEY = 'tv_theme_v1';
     const STORAGE_SORT_KEY = 'tv_sort_v1';
@@ -313,12 +328,15 @@
       return String(url).replace(/\.m3u8(\?.*)?$/i, '');
     }
 
+    function formatFirestoreError(err) {
+      const code = err?.code ? `[${err.code}] ` : '';
+      return `${code}${t('statusFirebaseError')}: ${err?.message || String(err)}`;
+    }
+
     let channels = JSON.parse(localStorage.getItem(STORAGE_CHANNELS_KEY)) || [...defaultChannels];
     let favorites = JSON.parse(localStorage.getItem(STORAGE_FAVS_KEY)) || [];
     let isAdmin = false;
-    try {
-      isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
-    } catch (_) {}
+    try { isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (_) {}
     let editingChannelId = null;
     let currentChannel = null;
     let hlsInstance = null;
@@ -332,6 +350,7 @@
     const channelListEl = document.getElementById('channelList');
     const channelCountEl = document.getElementById('channelCount');
     const searchInputEl = document.getElementById('searchInput');
+    const countryFilterEl = document.getElementById('countryFilter');
     const categoryFilterEl = document.getElementById('categoryFilter');
     const sortSelectEl = document.getElementById('sortSelect');
     const qualitySelectEl = document.getElementById('qualitySelect');
@@ -339,6 +358,7 @@
     const reloadApiBtn = document.getElementById('reloadApiBtn');
     const resetDefaultBtn = document.getElementById('resetDefaultBtn');
     const seedFirebaseBtn = document.getElementById('seedFirebaseBtn');
+    const forceSyncChannelsBtn = document.getElementById('forceSyncChannelsBtn');
     const m3uFileInput = document.getElementById('m3uFileInput');
     const openM3uFileBtn = document.getElementById('openM3uFileBtn');
 
@@ -351,7 +371,6 @@
 
     const aboutModal = document.getElementById('aboutModal');
     const closeAboutModalBtn = document.getElementById('closeAboutModal');
-
     const contactModal = document.getElementById('contactModal');
     const closeContactModalBtn = document.getElementById('closeContactModal');
     const contactNameInput = document.getElementById('contactNameInput');
@@ -359,7 +378,6 @@
     const contactMsgInput = document.getElementById('contactMsgInput');
     const contactFeedbackEl = document.getElementById('contactFeedback');
     const submitContactBtn = document.getElementById('submitContactBtn');
-
     const privacyModal = document.getElementById('privacyModal');
     const closePrivacyModalBtn = document.getElementById('closePrivacyModal');
 
@@ -401,20 +419,14 @@
     function compareChannelNames(a, b, direction = 'asc') {
       const nameA = String(a?.name || '').trim();
       const nameB = String(b?.name || '').trim();
-      const result = nameA.localeCompare(nameB, ['lo', 'th', 'en', 'vi'], {
-        sensitivity: 'base',
-        numeric: true
-      });
-      return direction === 'desc' ? -result : result;
+      return direction === 'desc'
+        ? -nameA.localeCompare(nameB, ['lo', 'th', 'en', 'vi'], { sensitivity: 'base', numeric: true })
+        : nameA.localeCompare(nameB, ['lo', 'th', 'en', 'vi'], { sensitivity: 'base', numeric: true });
     }
 
     function sortChannelsList(list) {
-      if (currentSort === 'name_asc') {
-        return [...list].sort((a, b) => compareChannelNames(a, b, 'asc'));
-      }
-      if (currentSort === 'name_desc') {
-        return [...list].sort((a, b) => compareChannelNames(a, b, 'desc'));
-      }
+      if (currentSort === 'name_asc') return [...list].sort((a, b) => compareChannelNames(a, b, 'asc'));
+      if (currentSort === 'name_desc') return [...list].sort((a, b) => compareChannelNames(a, b, 'desc'));
       return list;
     }
 
@@ -422,9 +434,7 @@
       if (!modalEl) return;
       modalEl.classList.add('open');
       if (analytics) {
-        try {
-          logEvent(analytics, 'open_info_page', { page: modalEl.id });
-        } catch (_) {}
+        try { logEvent(analytics, 'open_info_page', { page: modalEl.id }); } catch (_) {}
       }
     }
 
@@ -452,32 +462,24 @@
       const name = contactNameInput.value.trim();
       const contact = contactEmailInput.value.trim();
       const message = contactMsgInput.value.trim();
-
       if (!name || !message) {
         contactFeedbackEl.textContent = t('contactRequiredErr');
         contactFeedbackEl.classList.add('error');
         return;
       }
-
       submitContactBtn.disabled = true;
       contactFeedbackEl.textContent = '';
       contactFeedbackEl.classList.remove('error');
-
       try {
         await addDoc(collection(db, MESSAGES_COLLECTION), {
-          name,
-          contact,
-          message,
-          lang: translator.getLang(),
-          createdAt: serverTimestamp()
+          name, contact, message, lang: translator.getLang(), createdAt: serverTimestamp()
         });
         contactNameInput.value = '';
         contactEmailInput.value = '';
         contactMsgInput.value = '';
         contactFeedbackEl.textContent = t('contactSentOk');
       } catch (err) {
-        console.error('Contact submit error:', err);
-        contactFeedbackEl.textContent = `${t('statusFirebaseError')}: ${err.message}`;
+        contactFeedbackEl.textContent = formatFirestoreError(err);
         contactFeedbackEl.classList.add('error');
       } finally {
         submitContactBtn.disabled = false;
@@ -506,6 +508,7 @@
     function updateAdminUI() {
       openAddModalBtn.classList.toggle('is-hidden', !isAdmin);
       seedFirebaseBtn.classList.toggle('is-hidden', !isAdmin);
+      forceSyncChannelsBtn.classList.toggle('is-hidden', !isAdmin);
       openM3uFileBtn.classList.toggle('is-hidden', !isAdmin);
       openM3uUrlModalBtn.classList.toggle('is-hidden', !isAdmin);
       adminBadge.classList.toggle('is-hidden', !isAdmin);
@@ -538,10 +541,7 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function isSafeHttpUrl(raw) {
@@ -557,11 +557,11 @@
       const data = docSnap.data() || {};
       const url = String(data.url || '').trim();
       if (!isSafeHttpUrl(url)) return null;
-
       return {
         id: String(data.id || docSnap.id).trim() || docSnap.id,
         name: String(data.name || '').trim() || `Live Stream ${idx + 1}`,
         category: String(data.category || '').trim() || 'General',
+        country: String(data.country || '').trim().toUpperCase() || 'OTHER',
         logo: isSafeHttpUrl(data.logo) ? String(data.logo).trim() : '',
         url,
         updatedAt: Number(data.updatedAt) || 0,
@@ -571,12 +571,8 @@
 
     function applyFirestoreChannels(fetchedList, { autoPlayFirst = false } = {}) {
       const sorted = [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
-
-      if (sorted.length > 0) {
-        channels = sorted;
-      } else if (hasReceivedFirestoreSnapshot) {
-        channels = [...defaultChannels];
-      }
+      if (sorted.length > 0) channels = sorted;
+      else if (hasReceivedFirestoreSnapshot) channels = [...defaultChannels];
 
       favorites = favorites.filter(id => channels.some(ch => ch.id === id));
       saveLocalCache();
@@ -588,10 +584,7 @@
           currentChannel = null;
           currentTitleEl.textContent = t('selectChannel');
           currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
-          if (hlsInstance) {
-            hlsInstance.destroy();
-            hlsInstance = null;
-          }
+          if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
           videoEl.removeAttribute('src');
           videoEl.load();
         } else {
@@ -599,25 +592,17 @@
           currentChannel = updatedCurrent;
           currentTitleEl.textContent = updatedCurrent.name;
           currentCategoryEl.textContent = `${t('categoryPrefix')}${updatedCurrent.category || 'General'}`;
-          if (urlChanged) {
-            playChannel(updatedCurrent);
-            return;
-          }
+          if (urlChanged) { playChannel(updatedCurrent); return; }
         }
       } else if (autoPlayFirst && channels.length > 0) {
         playChannel(channels[0]);
         return;
       }
-
       renderChannels();
     }
 
     function subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad = true } = {}) {
-      if (unsubscribeChannels) {
-        unsubscribeChannels();
-        unsubscribeChannels = null;
-      }
-
+      if (unsubscribeChannels) { unsubscribeChannels(); unsubscribeChannels = null; }
       setStatus(t('statusLoadingFirebase'));
       let isFirstSnapshot = true;
 
@@ -630,21 +615,15 @@
             const ch = normalizeFirestoreChannel(docSnap, idx);
             if (ch) list.push(ch);
           });
-
           const shouldAutoPlay = isFirstSnapshot && autoPlayFirstOnFirstLoad && !currentChannel;
           isFirstSnapshot = false;
-
           applyFirestoreChannels(list, { autoPlayFirst: shouldAutoPlay });
           setStatus(t('statusFirebaseSynced'));
         },
         (error) => {
-          console.error('Firestore onSnapshot error:', error);
-          setStatus(`${t('statusFirebaseError')}: ${error.message}`, true);
-          if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) {
-            playChannel(channels[0]);
-          } else {
-            renderChannels();
-          }
+          setStatus(formatFirestoreError(error), true);
+          if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) playChannel(channels[0]);
+          else renderChannels();
         }
       );
     }
@@ -663,13 +642,13 @@
         setStatus(t('statusFirebaseSynced'));
         return true;
       } catch (error) {
-        console.error('Firestore getDocs error:', error);
-        setStatus(`${t('statusFirebaseError')}: ${error.message}`, true);
+        setStatus(formatFirestoreError(error), true);
         return false;
       }
     }
 
     async function upsertChannelToFirestore(channelObj, isUpdate = false) {
+      await ensureWriteAuth();
       const updatedAt = Number(channelObj.updatedAt) || Date.now();
       const docRef = doc(db, CHANNELS_COLLECTION, channelObj.id);
       const payload = {
@@ -678,56 +657,41 @@
         url: channelObj.url,
         logo: channelObj.logo || '',
         category: channelObj.category || 'General',
+        country: channelObj.country || 'OTHER',
         updatedAt,
         order: typeof channelObj.order === 'number' ? channelObj.order : 0,
         serverUpdatedAt: serverTimestamp()
       };
-
-      if (!isUpdate) {
-        payload.createdAt = serverTimestamp();
-      }
-
+      if (!isUpdate) payload.createdAt = serverTimestamp();
       await setDoc(docRef, payload, { merge: true });
     }
 
     async function deleteChannelFromFirestore(channelOrId) {
+      await ensureWriteAuth();
       const chId = typeof channelOrId === 'string' ? channelOrId : channelOrId?.id;
       const chUrl = typeof channelOrId === 'object' ? String(channelOrId?.url || '').trim() : '';
-
       const batch = writeBatch(db);
       let hasDelete = false;
-
-      if (chId) {
-        batch.delete(doc(db, CHANNELS_COLLECTION, chId));
-        hasDelete = true;
-      }
+      if (chId) { batch.delete(doc(db, CHANNELS_COLLECTION, chId)); hasDelete = true; }
 
       const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
       snap.forEach((docSnap) => {
         const data = docSnap.data() || {};
         const docUrl = String(data.url || '').trim();
-        if (
-          (chId && (docSnap.id === chId || data.id === chId)) ||
-          (chUrl && docUrl === chUrl)
-        ) {
+        if ((chId && (docSnap.id === chId || data.id === chId)) || (chUrl && docUrl === chUrl)) {
           batch.delete(docSnap.ref);
           hasDelete = true;
         }
       });
-
-      if (hasDelete) {
-        await batch.commit();
-      }
+      if (hasDelete) await batch.commit();
     }
 
     async function handleDeleteChannel(e, channel) {
       e.stopPropagation();
       if (!isAdmin || !channel) return;
-
       try {
         setStatus(t('statusLoadingFirebase'));
         await deleteChannelFromFirestore(channel);
-
         channels = channels.filter(c => c.id !== channel.id && c.url !== channel.url);
         favorites = favorites.filter(id => id !== channel.id);
         saveLocalCache();
@@ -735,44 +699,53 @@
         renderChannels();
         setStatus(t('statusChannelDeleted'));
       } catch (err) {
-        console.error('Delete channel error:', err);
-        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+        setStatus(formatFirestoreError(err), true);
       }
     }
 
     async function batchSaveChannelsToFirestore(list, replaceAll = false) {
-      if (replaceAll) {
-        const existingSnap = await getDocs(collection(db, CHANNELS_COLLECTION));
-        const deleteBatch = writeBatch(db);
-        let delCount = 0;
-        existingSnap.forEach((d) => {
-          deleteBatch.delete(d.ref);
-          delCount++;
-        });
-        if (delCount > 0) await deleteBatch.commit();
-      }
-
+      await ensureWriteAuth();
       const chunkSize = 400;
       const nowBase = Date.now();
+      const nextIds = new Set();
+
       for (let i = 0; i < list.length; i += chunkSize) {
         const chunk = list.slice(i, i + chunkSize);
         const batch = writeBatch(db);
         chunk.forEach((ch, idx) => {
           const chId = ch.id || makeChannelId(ch.url, i + idx);
-          const ref = doc(db, CHANNELS_COLLECTION, chId);
-          batch.set(ref, {
+          nextIds.add(chId);
+          batch.set(doc(db, CHANNELS_COLLECTION, chId), {
             id: chId,
             name: ch.name,
             url: ch.url,
             logo: ch.logo || '',
             category: ch.category || 'General',
+            country: ch.country || 'OTHER',
             updatedAt: Number(ch.updatedAt) || (nowBase + i + idx),
             order: typeof ch.order === 'number' ? ch.order : i + idx,
             serverUpdatedAt: serverTimestamp()
-          }, { merge: true });
+          });
         });
         await batch.commit();
       }
+
+      if (replaceAll) {
+        const existingSnap = await getDocs(collection(db, CHANNELS_COLLECTION));
+        const toDelete = [];
+        existingSnap.forEach(d => { if (!nextIds.has(d.id)) toDelete.push(d.ref); });
+        for (let i = 0; i < toDelete.length; i += chunkSize) {
+          const delBatch = writeBatch(db);
+          toDelete.slice(i, i + chunkSize).forEach(ref => delBatch.delete(ref));
+          await delBatch.commit();
+        }
+      }
+
+      await setDoc(doc(db, META_COLLECTION, SEED_DOC_ID), {
+        seededAt: serverTimestamp(),
+        count: list.length,
+        source: replaceAll ? 'channels.js_force_replace' : 'channels.js_merge'
+      }, { merge: true });
     }
 
     reloadApiBtn.addEventListener('click', async () => {
@@ -789,28 +762,44 @@
         await batchSaveChannelsToFirestore(defaultChannels, false);
         setStatus(t('statusSeeded'));
       } catch (err) {
-        console.error('Seed error:', err);
-        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+        setStatus(formatFirestoreError(err), true);
       } finally {
         seedFirebaseBtn.disabled = false;
+      }
+    });
+
+    forceSyncChannelsBtn.addEventListener('click', async () => {
+      if (!isAdmin) return;
+      forceSyncChannelsBtn.disabled = true;
+      setStatus(t('statusLoadingFirebase'));
+      try {
+        const freshDefaults = [...defaultChannels];
+        await batchSaveChannelsToFirestore(freshDefaults, true);
+        channels = freshDefaults;
+        favorites = favorites.filter(id => channels.some(ch => ch.id === id));
+        currentChannel = null;
+        saveLocalCache();
+        rebuildCategoryOptions();
+        renderChannels();
+        if (channels.length > 0) playChannel(channels[0]);
+        setStatus(t('statusSeeded'));
+      } catch (err) {
+        setStatus(formatFirestoreError(err), true);
+      } finally {
+        forceSyncChannelsBtn.disabled = false;
       }
     });
 
     function rebuildCategoryOptions() {
       const currentSelected = categoryFilterEl.value;
       const categories = [...new Set(channels.map(c => c.category || 'General'))];
-
       categoryFilterEl.innerHTML = `
         <option value="ALL">${escapeHtml(t('allCategories'))}</option>
         <option value="FAV">${escapeHtml(t('favoritesCategory'))}</option>
         ${categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('')}
       `;
-
-      if ([...categoryFilterEl.options].some(opt => opt.value === currentSelected)) {
-        categoryFilterEl.value = currentSelected;
-      } else {
-        categoryFilterEl.value = 'ALL';
-      }
+      categoryFilterEl.value = [...categoryFilterEl.options].some(opt => opt.value === currentSelected)
+        ? currentSelected : 'ALL';
     }
 
     function playChannel(channel) {
@@ -824,18 +813,12 @@
       if (analytics) {
         try {
           logEvent(analytics, 'select_channel', {
-            channel_id: channel.id,
-            channel_name: channel.name,
-            category: channel.category || 'General'
+            channel_id: channel.id, channel_name: channel.name, category: channel.category || 'General'
           });
         } catch (_) {}
       }
 
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
       const url = channel.url.trim();
       const playableUrl = resolveStreamUrl(url);
       const isHls = url.toLowerCase().includes('.m3u8');
@@ -848,22 +831,15 @@
         hlsInstance = new Hls({ enableWorker: true });
         hlsInstance.loadSource(playableUrl);
         hlsInstance.attachMedia(videoEl);
-
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
           resetQualityOptions(data.levels || hlsInstance.levels || []);
           setStatus(t('statusLive'));
-          videoEl.play().catch(() => {
-            setStatus(t('statusClickPlay'));
-          });
+          videoEl.play().catch(() => setStatus(t('statusClickPlay')));
         });
-
         hlsInstance.on(Hls.Events.ERROR, (_, data) => {
           if (!data.fatal) return;
-          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-            hlsInstance.recoverMediaError();
-          } else {
-            setStatus(t('statusStreamError'), true);
-          }
+          if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hlsInstance.recoverMediaError();
+          else setStatus(t('statusStreamError'), true);
         });
       } else {
         videoEl.src = playableUrl;
@@ -871,7 +847,6 @@
           .then(() => setStatus(t('statusPlaying')))
           .catch(() => setStatus(t('statusStreamError'), true));
       }
-
       renderChannels();
     }
 
@@ -886,11 +861,9 @@
 
     function toggleFavorite(e, channelId) {
       e.stopPropagation();
-      if (favorites.includes(channelId)) {
-        favorites = favorites.filter(id => id !== channelId);
-      } else {
-        favorites.push(channelId);
-      }
+      favorites = favorites.includes(channelId)
+        ? favorites.filter(id => id !== channelId)
+        : [...favorites, channelId];
       saveLocalCache();
       renderChannels();
     }
@@ -911,21 +884,19 @@
 
     function renderChannels() {
       const keyword = searchInputEl.value.trim().toLowerCase();
+      const selectedCountry = countryFilterEl ? countryFilterEl.value : '';
       const selectedCat = categoryFilterEl.value;
 
       const filtered = channels.filter(ch => {
-        const matchName =
-          ch.name.toLowerCase().includes(keyword) ||
-          (ch.category || '').toLowerCase().includes(keyword);
-        const matchCat =
-          selectedCat === 'ALL' ||
-          (selectedCat === 'FAV' && favorites.includes(ch.id)) ||
-          ch.category === selectedCat;
-        return matchName && matchCat;
+        const matchCountry = !selectedCountry || (ch.country || 'OTHER').toUpperCase() === selectedCountry;
+        const matchName = ch.name.toLowerCase().includes(keyword) || (ch.category || '').toLowerCase().includes(keyword);
+        const matchCat = selectedCat === 'ALL'
+          || (selectedCat === 'FAV' && favorites.includes(ch.id))
+          || ch.category === selectedCat;
+        return matchCountry && matchName && matchCat;
       });
 
       const sortedChannels = sortChannelsList(filtered);
-
       channelCountEl.textContent = `${sortedChannels.length} ${t('channelUnit')}`;
       channelListEl.innerHTML = '';
 
@@ -941,15 +912,9 @@
 
         const isFav = favorites.includes(ch.id);
         const safeLogo = isSafeHttpUrl(ch.logo) ? ch.logo.trim() : '';
-        const logoHtml = safeLogo
-          ? `<img class="channel-logo" src="${escapeHtml(safeLogo)}" alt="" onerror="this.style.display='none'" />`
-          : '';
-
+        const logoHtml = safeLogo ? `<img class="channel-logo" src="${escapeHtml(safeLogo)}" alt="" onerror="this.style.display='none'" />` : '';
         const adminButtonsHtml = isAdmin
-          ? `
-            <button type="button" class="icon-action-btn edit-btn" title="${escapeHtml(t('editBtnTitle'))}">✏️</button>
-            <button type="button" class="icon-action-btn delete-btn" title="${escapeHtml(t('deleteBtnTitle'))}">🗑️</button>
-          `
+          ? `<button type="button" class="icon-action-btn edit-btn" title="${escapeHtml(t('editBtnTitle'))}">✏️</button><button type="button" class="icon-action-btn delete-btn" title="${escapeHtml(t('deleteBtnTitle'))}">🗑️</button>`
           : '';
 
         item.innerHTML = `
@@ -969,45 +934,35 @@
         if (editBtn) editBtn.onclick = (e) => openEditChannelModal(e, ch);
         const delBtn = item.querySelector('.delete-btn');
         if (delBtn) delBtn.onclick = (e) => handleDeleteChannel(e, ch);
-
         channelListEl.appendChild(item);
       });
     }
 
     async function importChannelsList(newList, replaceExisting = false) {
-      if (!Array.isArray(newList) || newList.length === 0) {
-        alert(t('noChannelFound'));
-        return;
-      }
-
+      if (!Array.isArray(newList) || newList.length === 0) { alert(t('noChannelFound')); return; }
       const nowTs = Date.now();
       const prepared = newList.map((ch, idx) => ({
         ...ch,
         id: ch.id || makeChannelId(ch.url, idx),
+        country: ch.country || 'OTHER',
         updatedAt: Number(ch.updatedAt) || (nowTs + idx),
         order: replaceExisting ? idx : -1 * (newList.length - idx)
       }));
-
       try {
         setStatus(t('statusLoadingFirebase'));
         await batchSaveChannelsToFirestore(prepared, replaceExisting);
         setStatus(t('statusFirebaseSynced'));
       } catch (err) {
-        console.error('Import to Firestore error:', err);
         channels = replaceExisting ? prepared : [...prepared, ...channels];
         saveLocalCache();
         rebuildCategoryOptions();
         renderChannels();
-        setStatus(`${t('statusFirebaseError')}: ${err.message}`, true);
+        setStatus(formatFirestoreError(err), true);
       }
     }
 
     adminToggleBtn.onclick = () => {
-      if (isAdmin) {
-        setAdminLoggedIn(false);
-        setStatus(t('adminLoggedOutMsg'));
-        return;
-      }
+      if (isAdmin) { setAdminLoggedIn(false); setStatus(t('adminLoggedOutMsg')); return; }
       adminErrorMsg.textContent = '';
       adminCodeInput.value = '';
       adminModal.classList.add('open');
@@ -1021,8 +976,7 @@
     };
 
     function verifyAdminPasscode() {
-      const entered = adminCodeInput.value.trim();
-      if (entered === ADMIN_PASSCODE) {
+      if (adminCodeInput.value.trim() === ADMIN_PASSCODE) {
         setAdminLoggedIn(true);
         adminModal.classList.remove('open');
         adminCodeInput.value = '';
@@ -1034,28 +988,31 @@
     }
 
     confirmAdminBtn.onclick = verifyAdminPasscode;
-    adminCodeInput.onkeydown = (e) => {
-      if (e.key === 'Enter') verifyAdminPasscode();
-    };
+    adminCodeInput.onkeydown = (e) => { if (e.key === 'Enter') verifyAdminPasscode(); };
 
     resetDefaultBtn.onclick = async () => {
       channels = [...defaultChannels];
       saveLocalCache();
       rebuildCategoryOptions();
       renderChannels();
+      if (isAdmin) {
+        try {
+          await batchSaveChannelsToFirestore(defaultChannels, true);
+          setStatus(t('statusSeeded'));
+        } catch (err) {
+          setStatus(formatFirestoreError(err), true);
+        }
+      } else {
+        setStatus(t('statusResetDone'));
+      }
       if (channels.length > 0) playChannel(channels[0]);
-      setStatus(t('statusResetDone'));
     };
 
     m3uFileInput.onchange = (e) => {
-      const file = e.target.files && e.target.files[0];
+      const file = e.target.files?.[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = (event) => {
-        const parsed = parseM3U(String(event.target.result || ''));
-        importChannelsList(parsed, true);
-      };
+      reader.onload = (event) => importChannelsList(parseM3U(String(event.target.result || '')), true);
       reader.readAsText(file);
       e.target.value = '';
     };
@@ -1066,17 +1023,15 @@
     fetchM3uUrlBtn.onclick = async () => {
       const url = document.getElementById('m3uUrlInput').value.trim();
       if (!url) return;
-
       try {
         setStatus(t('statusConnecting'));
         const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        const parsed = parseM3U(text);
+        const parsed = parseM3U(await res.text());
         await importChannelsList(parsed, false);
         document.getElementById('m3uUrlInput').value = '';
         m3uUrlModal.classList.remove('open');
-      } catch (err) {
+      } catch (_) {
         setStatus(t('statusStreamError'), true);
       }
     };
@@ -1094,19 +1049,14 @@
       setTimeout(() => newChannelNameEl.focus(), 50);
     };
 
-    closeAddModalBtn.onclick = () => {
-      editingChannelId = null;
-      addModal.classList.remove('open');
-    };
+    closeAddModalBtn.onclick = () => { editingChannelId = null; addModal.classList.remove('open'); };
 
     saveChannelBtn.onclick = async () => {
       if (!isAdmin) return;
       const chName = newChannelNameEl.value.trim();
       const existing = editingChannelId ? channels.find(c => c.id === editingChannelId) : null;
       let chUrl = newChannelUrlEl.value.trim();
-      if (existing && chUrl === maskStreamExtension(existing.url)) {
-        chUrl = existing.url;
-      }
+      if (existing && chUrl === maskStreamExtension(existing.url)) chUrl = existing.url;
       const chCategory = newChannelCategoryEl.value.trim() || 'General';
       const chLogo = newChannelLogoEl.value.trim();
       const nowTs = Date.now();
@@ -1118,7 +1068,6 @@
 
       saveChannelBtn.disabled = true;
       channelModalErrorEl.textContent = '';
-
       try {
         if (editingChannelId) {
           const urlChanged = existing && existing.url !== chUrl;
@@ -1127,18 +1076,19 @@
             name: chName,
             url: chUrl,
             category: chCategory,
+            country: existing?.country || 'OTHER',
             logo: isSafeHttpUrl(chLogo) ? chLogo : '',
             updatedAt: nowTs,
             order: existing && typeof existing.order === 'number' ? existing.order : 0
           };
           await upsertChannelToFirestore(updatedCh, true);
+          channels = channels.map(c => (c.id === editingChannelId ? updatedCh : c));
+          saveLocalCache();
           if (currentChannel && currentChannel.id === editingChannelId) {
             currentChannel = updatedCh;
             currentTitleEl.textContent = updatedCh.name;
             currentCategoryEl.textContent = `${t('categoryPrefix')}${updatedCh.category}`;
-            if (urlChanged) {
-              playChannel(updatedCh);
-            }
+            if (urlChanged) playChannel(updatedCh);
           }
           setStatus(t('statusChannelUpdated'));
         } else {
@@ -1149,32 +1099,31 @@
             name: chName,
             url: chUrl,
             category: chCategory,
+            country: 'OTHER',
             logo: isSafeHttpUrl(chLogo) ? chLogo : '',
             updatedAt: nowTs,
             order: minOrder - 1
           };
           await upsertChannelToFirestore(newCh, false);
+          channels = [newCh, ...channels.filter(c => c.id !== newCh.id)];
+          saveLocalCache();
+          rebuildCategoryOptions();
           playChannel(newCh);
           setStatus(t('statusChannelSaved'));
         }
-
         editingChannelId = null;
         addModal.classList.remove('open');
       } catch (err) {
-        console.error('Save channel error:', err);
-        channelModalErrorEl.textContent = `${t('statusFirebaseError')}: ${err.message}`;
+        channelModalErrorEl.textContent = formatFirestoreError(err);
       } finally {
         saveChannelBtn.disabled = false;
       }
     };
 
-    reloadStreamBtn.onclick = () => {
-      if (currentChannel) playChannel(currentChannel);
-    };
-
+    reloadStreamBtn.onclick = () => { if (currentChannel) playChannel(currentChannel); };
     searchInputEl.oninput = renderChannels;
+    if (countryFilterEl) countryFilterEl.onchange = renderChannels;
     categoryFilterEl.onchange = renderChannels;
-
     if (sortSelectEl) {
       sortSelectEl.addEventListener('change', (e) => {
         currentSort = VALID_SORTS.includes(e.target.value) ? e.target.value : 'default';
@@ -1187,7 +1136,6 @@
       const activeLang = translator.setLang(lang);
       document.documentElement.lang = activeLang;
       document.title = t('pageTitle');
-
       const langSelectEl = document.getElementById('langSelect');
       if (langSelectEl) langSelectEl.value = activeLang;
 
@@ -1216,7 +1164,7 @@
       }
 
       document.querySelector('#qualityLabelWrap span').textContent = t('qualityLabel');
-      resetQualityOptions(hlsInstance && hlsInstance.levels ? hlsInstance.levels : []);
+      resetQualityOptions(hlsInstance?.levels || []);
       reloadStreamBtn.textContent = t('reloadBtn');
 
       document.getElementById('aboutModalTitle').textContent = t('aboutTitle');
@@ -1257,13 +1205,8 @@
       renderChannels();
     }
 
-    document.getElementById('themeSelect').addEventListener('change', (e) => {
-      applyTheme(e.target.value);
-    });
-
-    document.getElementById('langSelect').addEventListener('change', (e) => {
-      applyLanguage(e.target.value);
-    });
+    document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
+    document.getElementById('langSelect').addEventListener('change', (e) => applyLanguage(e.target.value));
 
     resetQualityOptions([]);
     applyLanguage(translator.getLang());
