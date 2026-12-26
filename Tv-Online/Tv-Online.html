@@ -293,8 +293,8 @@
     const MESSAGES_COLLECTION = 'tv_contact_messages';
     const FIRESTORE_CACHE_META_KEY = 'tv_firestore_channels_meta_v5';
     const FIRESTORE_CACHE_TTL_MS = 60 * 60 * 1000; // 1 ຊົ່ວໂມງ
-    const ENABLE_ANON_AUTH_FOR_WRITE = false;
-    const DEFAULT_M3U_URL = './channels.m3u';
+    const ENABLE_ANON_AUTH_FOR_WRITE = true;
+    const DEFAULT_M3U_URL = new URL('./channels.m3u', import.meta.url).href;
 
     async function ensureWriteAuth() {
       if (!ENABLE_ANON_AUTH_FOR_WRITE) return;
@@ -687,6 +687,7 @@
       isAdmin = Boolean(state);
       if (isAdmin) {
         try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (_) {}
+        ensureWriteAuth().catch(() => {});
       } else {
         editingChannelId = null;
         try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
@@ -806,7 +807,7 @@
         });
         markCacheFresh();
         applyFirestoreChannels(list, { autoPlayFirst });
-        setStatus(t('statusFirebaseSynced'));
+        setStatus(list.length > 0 ? t('statusFirebaseSynced') : 'ໃຊ້ລາຍການສຳຮອງ (Local/Default)');
         return true;
       } catch (error) {
         if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
