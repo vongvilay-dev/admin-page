@@ -1,0 +1,223 @@
+#EXTM3U
+#EXTINF:-1 tvg-name="Lang Son TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.YwW4mSSdodVJYdJAPX_52wAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Lang Son TV
+https://stream.langsontv.vn/live/285c78da0c246524c90917842f8de03bd21/playlist.m3u8
+#EXTINF:-1 tvg-name="Da Nang TV 1" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.I2_i6Ld6J35hW9YgpORHnwHaHY?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Da Nang TV 1
+https://live.mediatech.vn/live/285b59a111d76974225a8e3004bfc31a509/chunklist.m3u8
+#EXTINF:-1 tvg-name="Quang Ngai TV" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.BlJ3RhemNiSl1yHmig34ywHaET?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Quang Ngai TV
+https://live.mediatech.vn/live/285aaa79b4b265a457d81bb72bc32e2c114/chunklist.m3u8
+#EXTINF:-1 tvg-name="NBT TV Chiang Mai" tvg-logo="https://i.imgur.com/u0Zv1yb.png" tvg-country="TH" group-title="General",NBT TV Chiang Mai
+https://cdn-edge.iiptvcdn.com/live_event/smil:4f6e-aa34-2034-5492-c82d.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="Workpoint TV" tvg-logo="https://i.imgur.com/zq6Xshf.png" tvg-country="TH" group-title="Entertainment",Workpoint TV
+https://rumble.com/live-hls-dvr/QK6l2_u7Kds/playlist.m3u8
+#EXTINF:-1 tvg-name="An Giang TV 1" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.zwOFv_RHRoYkwU88ug-m8wHaCr?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",An Giang TV 1
+https://luuchieu.truyenhinhso.vn/media/live/EC0F7C1B237EB60327827853/index.m3u8
+#EXTINF:-1 tvg-name="Da Nang TV2" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.wxvLUyLswKf7fr9AV2FHvgAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Da Nang TV2
+https://live.mediatech.vn/live/2859145290d0d7947ef88b6240123b62474/chunklist.m3u8
+#EXTINF:-1 tvg-name="Dak Lak TV" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.1uPTT94PBExRjouEeGqvlwHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Dak Lak TV
+https://cdn.drt.vn/live/285a27750861b964c27af22091662a74f2f/chunklist.m3u8
+#EXTINF:-1 tvg-name="Nghe An TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.4TZ2Xt-46b49WRudtqhZ2wHaGL?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Nghe An TV
+https://live.mediatech.vn/live/2859591eef2e92249b682db021f4247c364/chunklist.m3u8
+#EXTINF:-1 tvg-name="NBT World" tvg-logo="https://i.imgur.com/GUQhLeg.png" tvg-country="TH" group-title="News",NBT World
+https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="Vipa TV" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/Vipa%20TV.jpg" tvg-country="TH" group-title="General",Vipa TV
+https://fastly.live.brightcove.com/1846248737588002042/ap-southeast-1/6075037809001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoibzRoaGc2LmVncmVzcy5zYjBmOGsiLCJhY2NvdW50X2lkIjoiNjA3NTAzNzgwOTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDc1MDM3ODA5MDAxIl0sImp0aSI6IjE4NDYyNDg3Mzc1ODgwMDIwNDIifQ.HbjGHxGv87ivAdsCtAdEDjj2SVCfRnCUMYWn2fCkVPY/playlist-hls.m3u8
+#EXTINF:-1 tvg-name="Cao Bang TV" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.Q3gw3nZTwmRNgh3kewUkTQHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Cao Bang TV
+https://stream.thingnet.vn/live/smil:CRTV.smil/chunklist.m3u8
+#EXTINF:-1 tvg-name="Thaiban 83" tvg-logo="https://i.imgur.com/JGLy1Pm.png" tvg-country="TH" group-title="General",Thaiban 83
+https://lb1-live-mv.v2h-cdn.com/hls/ffcd/thaibaan/thaibaan.m3u8
+#EXTINF:-1 tvg-name="Halal TV" tvg-logo="https://raw.githubusercontent.com/songwenhui239/Songwenhui239/refs/heads/main/halal-tv-th.png" tvg-country="TH" group-title="General",Halal TV
+https://vdo.plathong.net/Halaltv/Halaltv/playlist.m3u8
+#EXTINF:-1 tvg-name="Ca Mau TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.8BmnPhQUl7b2OxOaqmxIPgAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Ca Mau TV
+https://tv.ctvcamau.vn/live/tv/tv.m3u8
+#EXTINF:-1 tvg-name="GMM 25" tvg-logo="https://i.imgur.com/uARba6N.png" tvg-country="TH" group-title="General",GMM 25
+https://live-us1.thaimomo.com/live-as/chgmmchannel-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Thai Parliament Television" tvg-logo="https://i.imgur.com/Okcnmt6.png" tvg-country="TH" group-title="Legislative",Thai Parliament Television
+https://tv-live.tpchannel.org/live/tv.m3u8
+#EXTINF:-1 tvg-name="Thairath TV" tvg-logo="https://i.imgur.com/qIorZoy.png" tvg-country="TH" group-title="News",Thairath TV
+https://live-us1.thaimomo.com/live-as/chthairathhd-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Nation TV" tvg-logo="https://i.imgur.com/h3TY38F.png" tvg-country="TH" group-title="News",Nation TV
+https://live-us1.thaimomo.com/live-as/chNation-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Tea TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.SvxCIa1-BlR-tNXGfVkeGAHaEA?r=0&pid=Api&h=220&P=0" tvg-country="OTHER" group-title="General",Tea TV
+https://livefta.malimarcdn.com/ftaedge00/teatv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="NBT 2 HD" tvg-logo="https://i.imgur.com/IJh6SHb.png" tvg-country="TH" group-title="General",NBT 2 HD
+https://cdn-edge.iiptvcdn.com/live_event/smil:f180-054a-38d7-ce66-f7cf.smil/playlist.m3u8
+#EXTINF:-1 tvg-name="3HD" tvg-logo="https://i.imgur.com/YRiulCU.png" tvg-country="TH" group-title="General",3HD
+https://live-us1.thaimomo.com/live-as/ch3hd-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Channel 5 (Thailand)" tvg-logo="https://i.imgur.com/wOIaqg7.png" tvg-country="TH" group-title="General",Channel 5 (Thailand)
+https://live-us1.thaimomo.com/live-as/ch5hd-2/playlist.m3u8
+#EXTINF:-1 tvg-name="Channel 7 (Thailand)" tvg-logo="https://i.imgur.com/SBCIwek.png" tvg-country="TH" group-title="General",Channel 7 (Thailand)
+https://live-us1.thaimomo.com/live-as/ch7hd-3/playlist.m3u8
+#EXTINF:-1 tvg-name="One 31" tvg-logo="https://i.imgur.com/HXFNbuc.png" tvg-country="TH" group-title="General",One 31
+https://live-us1.thaimomo.com/live-as/chone-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Vinh Long TV 1" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.U5s7AO5LLR9TeN9LlI4LdwHaCS?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Vinh Long TV 1
+https://dethich.pw/thvl1/index.m3u8
+#EXTINF:-1 tvg-name="Vinh Long TV 3" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.7meIN3nCJ__QCgGqSipEdQHaEK?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Vinh Long TV 3
+https://dethich.pw/thvl3/index.m3u8
+#EXTINF:-1 tvg-name="Vinh Long TV 4" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.7meIN3nCJ__QCgGqSipEdQHaEK?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Vinh Long TV 4
+https://dethich.pw/thvl4/index.m3u8
+#EXTINF:-1 tvg-name="VTV10" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.tb8oRVwLc6Jo0SUjjKq2KgHaCM?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV10
+https://dethich.pw/vtv10/index.m3u8
+#EXTINF:-1 tvg-name="Umm TV" tvg-logo="https://i.imgur.com/5AV0JpL.png" tvg-country="TH" group-title="Religious",Umm TV
+https://live-us1.thaimomo.com/live-as/chtvb-2/playlist.m3u8
+#EXTINF:-1 tvg-name="MCOT HD" tvg-logo="https://i.imgur.com/ejPxGmU.png" tvg-country="TH" group-title="General",MCOT HD
+https://live-us1.thaimomo.com/live-as/chmcothd-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Can Tho TV 3" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.Pj_FKTmYHdyU1uJxfIJUrAHaCB?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Can Tho TV 3
+https://live.canthotv.vn/cs3/tv/chunklist.m3u8
+#EXTINF:-1 tvg-name="Thai Chaiyo" tvg-logo="https://i.imgur.com/uOfb3y1.png" tvg-country="TH" group-title="General",Thai Chaiyo
+https://live.thaichaiyo.tv/tcy/live-transmux.m3u8
+#EXTINF:-1 tvg-name="Dien Bien TV" tvg-logo="https://tse3.mm.bing.net/th/id/OIP._uh__A0A3WMAuIpYdbekXAAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Dien Bien TV
+https://stream.langsontv.vn/live/2855dfeccb7f49a41a2b0441b3bfeda413c/playlist.m3u8
+#EXTINF:-1 tvg-name="DLTV 1" tvg-logo="https://i.imgur.com/nLzdGeX.png" tvg-country="TH" group-title="Education",DLTV 1
+https://cdn-live.dltv.ac.th/dltv01.m3u8
+#EXTINF:-1 tvg-name="DLTV 2" tvg-logo="https://i.imgur.com/lDBSTfE.png" tvg-country="TH" group-title="Education",DLTV 2
+https://cdn-live.dltv.ac.th/dltv02.m3u8
+#EXTINF:-1 tvg-name="DLTV 3" tvg-logo="https://i.imgur.com/wmrxerm.png" tvg-country="TH" group-title="Education",DLTV 3
+https://cdn-live.dltv.ac.th/dltv03.m3u8
+#EXTINF:-1 tvg-name="DLTV 4" tvg-logo="https://i.imgur.com/WkpoQhU.png" tvg-country="TH" group-title="Education",DLTV 4
+https://cdn-live.dltv.ac.th/dltv04.m3u8
+#EXTINF:-1 tvg-name="DLTV 5" tvg-logo="https://i.imgur.com/J1E89jX.png" tvg-country="TH" group-title="Education",DLTV 5
+https://cdn-live.dltv.ac.th/dltv05.m3u8
+#EXTINF:-1 tvg-name="DLTV 6" tvg-logo="https://i.imgur.com/qeIHWC0.png" tvg-country="TH" group-title="Education",DLTV 6
+https://cdn-live.dltv.ac.th/dltv06.m3u8
+#EXTINF:-1 tvg-name="DLTV 7" tvg-logo="https://i.imgur.com/OjYwMe3.png" tvg-country="TH" group-title="Education",DLTV 7
+https://cdn-live.dltv.ac.th/dltv07.m3u8
+#EXTINF:-1 tvg-name="DLTV 8" tvg-logo="https://i.imgur.com/xIwn5Ha.png" tvg-country="TH" group-title="Education",DLTV 8
+https://cdn-live.dltv.ac.th/dltv08.m3u8
+#EXTINF:-1 tvg-name="DLTV 9" tvg-logo="https://i.imgur.com/yPeSAry.png" tvg-country="TH" group-title="Education",DLTV 9
+https://cdn-live.dltv.ac.th/dltv09.m3u8
+#EXTINF:-1 tvg-name="DLTV 10" tvg-logo="https://i.imgur.com/TgN81Zr.png" tvg-country="TH" group-title="Education",DLTV 10
+https://cdn-live.dltv.ac.th/dltv10.m3u8
+#EXTINF:-1 tvg-name="DLTV 11" tvg-logo="https://i.imgur.com/hFk2b5s.png" tvg-country="TH" group-title="Education",DLTV 11
+https://cdn-live.dltv.ac.th/dltv11.m3u8
+#EXTINF:-1 tvg-name="DLTV 12" tvg-logo="https://i.imgur.com/ITt6lY7.png" tvg-country="TH" group-title="Education",DLTV 12
+https://cdn-live.dltv.ac.th/dltv12.m3u8
+#EXTINF:-1 tvg-name="DLTV 13" tvg-logo="https://i.imgur.com/asB5w3v.png" tvg-country="TH" group-title="Education",DLTV 13
+https://cdn-live.dltv.ac.th/dltv13.m3u8
+#EXTINF:-1 tvg-name="DLTV 14" tvg-logo="https://i.imgur.com/HOjZRNS.png" tvg-country="TH" group-title="Education",DLTV 14
+https://cdn-live.dltv.ac.th/dltv14.m3u8
+#EXTINF:-1 tvg-name="DLTV 15" tvg-logo="https://i.imgur.com/onJi2b6.png" tvg-country="TH" group-title="Education",DLTV 15
+https://cdn-live.dltv.ac.th/dltv15.m3u8
+#EXTINF:-1 tvg-name="Tien Giang TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.ZNJv6NCtoKBlNWo5U1ZP0wHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Tien Giang TV
+https://618b88f69e53b.streamlock.net/THDT2/thdttv2/chunklist.m3u8
+#EXTINF:-1 tvg-name="Tay Ninh TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.tLIHZiU0znRnCQZa77f6wAHaDh?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Tay Ninh TV
+https://live-hq.evgcdn.net/live/2851dc2c9af68834814a89e61db0faee561/chunklist.m3u8
+#EXTINF:-1 tvg-name="Channel 8 (Thailand)" tvg-logo="https://i.imgur.com/P3c5jAu.png" tvg-country="TH" group-title="General",Channel 8 (Thailand)
+https://live-us1.thaimomo.com/live-as/cheight-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Uniquely Thai" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.vypjBLZlF4jyvYaZP7XSEgHaGq?r=0&pid=Api&h=220&P=0" tvg-country="OTHER" group-title="General",Uniquely Thai
+https://livefta.malimarcdn.com/ftaedge00/uniquely.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="Rama Channel" tvg-logo="https://i.imgur.com/pnbzE2V.png" tvg-country="TH" group-title="General",Rama Channel
+https://ramach.ddns.net/live/ramalive/index.m3u8
+#EXTINF:-1 tvg-name="SCTV2 SD" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.bH9K7Gw3yLHhv3OmD5EC9wHaEK?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV2 SD
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv2/master.m3u8
+#EXTINF:-1 tvg-name="SCTV3" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.b2K7F-tzUl_a1nyzKePINAHaEK?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV3
+https://vtvgolive-sctvdrm.vtvdigital.vn/bsod999cuteptgyoutuber/1234567890/manifest/sctv3/master.m3u8
+#EXTINF:-1 tvg-name="SCTV4" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.kssqJkImJ3edFnX7XCfKNAHaEk?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV4
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv4/master.m3u8
+#EXTINF:-1 tvg-name="SCTV6" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.6rPxt3MO417kayjD-pBwcwHaEm?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV6
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv6/master.m3u8
+#EXTINF:-1 tvg-name="SCTV7" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.AdmgS7GwzDl11wt7UvWUrgAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV7
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv7/master.m3u8
+#EXTINF:-1 tvg-name="SCTV9" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.nDgyIs-8q_fvUt38d18N_wAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV9
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv9/master.m3u8
+#EXTINF:-1 tvg-name="JKN 18" tvg-logo="https://i.imgur.com/m4nPR2L.png" tvg-country="TH" group-title="News",JKN 18
+https://lb1-live-mv.v2h-cdn.com/hls/ffda/jkn18/jkn18.m3u8
+#EXTINF:-1 tvg-name="Look Thoong TV" tvg-logo="https://i.imgur.com/eT7iE34.png" tvg-country="TH" group-title="Music",Look Thoong TV
+https://livefta.malimarcdn.com/ftaedge00/lookthoongtv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="Ning TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.wcjUJoTkbzm_j7oW_PM18wAAAA?r=0&pid=Api&h=220&P=0" tvg-country="OTHER" group-title="General",Ning TV
+https://livefta.malimarcdn.com/ftaedge00/ningtv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="SBB TV" tvg-logo="https://i.imgur.com/B1tyK1Z.png" tvg-country="TH" group-title="Religious",SBB TV
+https://cdn-th-vip2.livestreaming.in.th/watsanghathan/watsanghathan/playlist.m3u8
+#EXTINF:-1 tvg-name="TVB Vietnam" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.pzRpt6uzbxeIBnFZTfvEqgHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",TVB Vietnam
+https://amg01868-amg01868c3-tvbanywhere-us-4491.playouts.now.amagi.tv/playlist/amg01868-tvbusa-tvbvietnam-tvbanywhereus/playlist.m3u8
+#EXTINF:-1 tvg-name="Top News" tvg-logo="https://i.imgur.com/tRFnV9M.png" tvg-country="TH" group-title="News",Top News
+https://live.topnews.co.th/hls/topnews_a_720.m3u8
+#EXTINF:-1 tvg-name="Lao-Thai TV" tvg-logo="https://i.imgur.com/q6cQzbv.png" tvg-country="TH" group-title="Shop",Lao-Thai TV
+https://livefta.malimarcdn.com/ftaedge00/laothaius.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="BTL TV (Netherlands)" tvg-logo="https://yt3.googleusercontent.com/ytc/APkrFKZYgQTsDhkbaqmPRCPZIf0UgZqF1wa6aG2eo8ti=s176-c-k-c0x00ffffff-no-rj-mo" tvg-country="NL" group-title="Religious",BTL TV (Netherlands)
+https://cdn.liveplustv.com/v1/live/btl-tv/master.m3u8
+#EXTINF:-1 tvg-name="Can Tho TV" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.LTqbiyM5_YF5ZDp1uyEzTAHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Can Tho TV
+https://live.canthotv.vn/live/tv/chunklist.m3u8
+#EXTINF:-1 tvg-name="Police TV" tvg-logo="https://i.imgur.com/GhboFGt.png" tvg-country="TH" group-title="General",Police TV
+https://cdn-th-vip.livestreaming.in.th/policetv/policetv/playlist.m3u8
+#EXTINF:-1 tvg-name="ALTV" tvg-logo="https://i.imgur.com/MCbCSWv.png" tvg-country="TH" group-title="Education",ALTV
+https://thaipbs-ujxrch.cdn.byteark.com/live/playlist_1080p/index.m3u8
+#EXTINF:-1 tvg-name="Boom" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/a/af/BoomThailand2025.png" tvg-country="TH" group-title="Kids",Boom
+https://live-us1.thaimomo.com/live-as/chboomerang-2/chunklist_w135479847.m3u8
+#EXTINF:-1 tvg-name="13 Siam Thai" tvg-logo="https://i.imgur.com/FvEp1S2.png" tvg-country="TH" group-title="News",13 Siam Thai
+https://live.x2.co.th/live/13livetv-th.m3u8
+#EXTINF:-1 tvg-name="Drama Channel" tvg-logo="https://i.imgur.com/ill1Ux6.png" tvg-country="TH" group-title="Series",Drama Channel
+https://lb1-live-mv.v2h-cdn.com/hls/fdee/mvmalldd/mvmalldd.m3u8
+#EXTINF:-1 tvg-name="Amarin TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.Nx_TL4JxBdypjmKRHSnk3gAAAA?r=0&pid=Api&h=220&P=0" tvg-country="TH" group-title="Entertainment",Amarin TV
+https://live-us1.thaimomo.com/live-as/chamarin-3/playlist.m3u8
+#EXTINF:-1 tvg-name="Suwannabhumi Channel" tvg-logo="https://i.imgur.com/6AGKP0A.png" tvg-country="TH" group-title="General",Suwannabhumi Channel
+https://live.bangkokstream.com:19360/suwannabhumi/suwannabhumi.m3u8
+#EXTINF:-1 tvg-name="TV Muslim Thailand" tvg-logo="https://i.imgur.com/aCFpuzW.png" tvg-country="TH" group-title="Religious",TV Muslim Thailand
+https://vdo.plathong.net/tvmuslim/tvmuslim/playlist.m3u8
+#EXTINF:-1 tvg-name="NAT TV" tvg-logo="https://i.imgur.com/a7tNaD5.png" tvg-country="TH" group-title="General",NAT TV
+https://livefta.malimarcdn.com/ftaedge00/nat.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="ISTV (Laos)" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.VYJzPHOBXofITgNIbiCnLQHaFj?r=0&pid=Api&h=220&P=0" tvg-country="LA" group-title="General",ISTV (Laos)
+https://livefta.malimarcdn.com/ftaedge00/ichannel.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="Lao Net TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.fCfNneomWEGAQVQshlrZIQAAAA?r=0&pid=Api&h=220&P=0" tvg-country="LA" group-title="General",Lao Net TV
+https://livefta.malimarcdn.com/ftaedge00/laonet.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="News1" tvg-logo="https://i.imgur.com/h3TY38F.png" tvg-country="TH" group-title="News",News1
+https://live-us1.thaimomo.com/live-as/chnews1-2/playlist.m3u8
+#EXTINF:-1 tvg-name="Ha Giang TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.2OyWj43hm60OLOpz5ZmImAHaHa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Ha Giang TV
+https://vtvgolive-ott4.vtvdigital.vn/live/hagiangtv/chunklist_2.m3u8
+#EXTINF:-1 tvg-name="Thai Nguyen TV" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.7Q_hQ99-VsodlG3ZxVFNZAHaFQ?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Thai Nguyen TV
+https://streaming.thainguyentv.vn/hls/livestream.m3u8
+#EXTINF:-1 tvg-name="Lanthung TV" tvg-logo="https://i.imgur.com/JGLy1Pm.png" tvg-country="TH" group-title="General",Lanthung TV
+https://live-us1.thaimomo.com/live-as/chlantung-2/playlist.m3u8
+#EXTINF:-1 tvg-name="Brian TV" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.xNdWdQi19LHk1cVKaPOv6AHaHa?r=0&pid=Api&h=220&P=0" tvg-country="OTHER" group-title="General",Brian TV
+https://livefta.malimarcdn.com/ftaedge00/briantv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="Cool Channel" tvg-logo="https://i.imgur.com/MU4E0A7.png" tvg-country="TH" group-title="General",Cool Channel
+https://live-iptv.cool-channel.com/cool/live-720P.m3u8
+#EXTINF:-1 tvg-name="MONO 29" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/d/d5/Mono_29_Logo.png" tvg-country="TH" group-title="Entertainment",MONO 29
+https://live-us1.thaimomo.com/live-as/chmono29-2/playlist.m3u8
+#EXTINF:-1 tvg-name="STOU Channel" tvg-logo="https://i.imgur.com/L3T2QZz.png" tvg-country="TH" group-title="Education",STOU Channel
+https://stream1.stou.ac.th/live/stou_720p/playlist.m3u8
+#EXTINF:-1 tvg-name="Thai PBS" tvg-logo="https://i.imgur.com/CwalZjr.png" tvg-country="TH" group-title="General",Thai PBS
+https://live-us1.thaimomo.com/live-as/chThaipbshd-2/playlist.m3u8
+#EXTINF:-1 tvg-name="VTV5 Tay Nam Bo HD" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.p_ZuyKNXYuPb50Czar4NcQHaDw?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV5 Tay Nam Bo HD
+https://dethich.pw/vtv5tnb/index.m3u8
+#EXTINF:-1 tvg-name="Hmong Star TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.njEay8hM0uu0SGVZ1W2PLwHaHI?r=0&pid=Api&h=220&P=0" tvg-country="LA" group-title="Entertainment",Hmong Star TV
+https://livefta.malimarcdn.com/ftaedge00/hmongstartv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="True4U" tvg-logo="https://i.imgur.com/O6Xre1O.png" tvg-country="TH" group-title="General",True4U
+https://live-us1.thaimomo.com/live-as/chTrue4u-2/playlist.m3u8
+#EXTINF:-1 tvg-name="Zabb Channel" tvg-logo="https://i.imgur.com/4TMtUjW.png" tvg-country="TH" group-title="General",Zabb Channel
+https://vdo.plathong.net/flash7057/flash7057/playlist.m3u8
+#EXTINF:-1 tvg-name="New TM" tvg-logo="https://i.imgur.com/BYEtAN5.png" tvg-country="TH" group-title="General",New TM
+https://vdo.plathong.net/flash7253/flash7253/playlist.m3u8
+#EXTINF:-1 tvg-name="T Sports 7" tvg-logo="https://i.imgur.com/KyI0s5n.png" tvg-country="TH" group-title="Sports",T Sports 7
+https://live-us1.thaimomo.com/live-as/chtsport-1/playlist.m3u8
+#EXTINF:-1 tvg-name="Oh Muang Lao TV" tvg-logo="https://i.imgur.com/SdB3Vyr.jpg" tvg-country="LA" group-title="Music",Oh Muang Lao TV
+https://livefta.malimarcdn.com/ftaedge00/ohmuanglao.stream/playlist.m3u8
+#EXTINF:-1 tvg-name="Can Tho TV 2" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.FAIPFg-SFt0OjS7tsOVHLQHaDa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",Can Tho TV 2
+https://live.canthotv.vn/cs2/live.stream/playlist.m3u8
+#EXTINF:-1 tvg-name="Vati Lao" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.RlLTcTMY03uCrb3wRWFVTwHaDS?r=0&pid=Api&h=220&P=0" tvg-country="LA" group-title="General",Vati Lao
+https://livefta.malimarcdn.com/ftaedge00/vatilaotv.stream/playlist.m3u8
+#EXTINF:-1 tvg-name="SCTV11" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.zJPg4e3hvALs7lysIJ4pIQHaEK?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV11
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv11/master.m3u8
+#EXTINF:-1 tvg-name="SCTV12" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.t0bNTaqg5eDrIK8dAwobCgHaDk?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV12
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv12/master.m3u8
+#EXTINF:-1 tvg-name="SCTV13" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.1aVhWUdzD6L0CIx5QXh7kQAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV13
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv13/master.m3u8
+#EXTINF:-1 tvg-name="SCTV14" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.5SVfhOPolvTUJjhwEXP3FwAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV14
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv14/master.m3u8
+#EXTINF:-1 tvg-name="SCTV16" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.VruQv7st_Trlp-rvFh5U5wHaD4?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV16
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv16/master.m3u8
+#EXTINF:-1 tvg-name="SCTV18" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.0ASpckCO3gG20FY6FLxomAHaDt?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV18
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv18/master.m3u8
+#EXTINF:-1 tvg-name="SCTV19" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.SIvAW4eZeEwsmjZqbHqLDgAAAA?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV19
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv19/master.m3u8
+#EXTINF:-1 tvg-name="SCTV20" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.DIeOdcjksApdyg9JKpn_gQHaDa?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Entertainment",SCTV20
+https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv20/master.m3u8
+#EXTINF:-1 tvg-name="LS TV" tvg-logo="https://tse3.mm.bing.net/th/id/OIP.A87Xv6Oys2IBJWe_KsNLnQHaHa?r=0&pid=Api&h=220&P=0" tvg-country="LA" group-title="General",LS TV
+https://livefta.malimarcdn.com/ftaedge00/laostv.sdp/playlist.m3u8
+#EXTINF:-1 tvg-name="Zee Nung" tvg-logo="https://i.imgur.com/OqlxU7t.png" tvg-country="TH" group-title="Entertainment",Zee Nung
+https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/amg17931-asiatvusaltdfast-zeenung-samsungth/playlist.m3u8
+#EXTINF:-1 tvg-name="TNN16" tvg-logo="https://i.imgur.com/skpvuKq.png" tvg-country="TH" group-title="News",TNN16
+https://live-us1.thaimomo.com/live-as/chtnn24-2/playlist.m3u8
+#EXTINF:-1 tvg-name="Baan Baan TV 73" tvg-logo="https://i.imgur.com/JGLy1Pm.png" tvg-country="TH" group-title="General",Baan Baan TV 73
+https://vdo.plathong.net/live8794/live8794/playlist.m3u8
+#EXTINF:-1 tvg-name="Boonniyom TV" tvg-logo="https://i.imgur.com/KvdFCD5.png" tvg-country="TH" group-title="Religious",Boonniyom TV
+https://live.x2.co.th/live/bntv.m3u8
