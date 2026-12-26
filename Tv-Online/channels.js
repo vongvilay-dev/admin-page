@@ -1,4 +1,4 @@
-export const rawM3uData = `#EXTM3U
+#EXTM3U
 #PLAYLIST:Thailand + Vietnam + Laos Full Combined Playlist
 
 #EXTINF:-1 tvg-id="3HD.th@SD" tvg-logo="https://i.imgur.com/YRiulCU.png" group-title="General" tvg-country="TH",3HD
@@ -85,7 +85,7 @@ https://cdn-live.dltv.ac.th/dltv13.m3u8
 #EXTINF:-1 tvg-id="DLTV14.th@SD" tvg-logo="https://i.imgur.com/HOjZRNS.png" group-title="Education" tvg-country="TH",DLTV 14
 https://cdn-live.dltv.ac.th/dltv14.m3u8
 
-#EXTINF:-1 tvg-id="DLTV15.th@SD" tvg-logo="https://i.imgur.com/onJi2b6.png" group-title="Education" tvg-country="TH",DLTV 15 (1080p)
+#EXTINF:-1 tvg-id="DLTV15.th@SD" tvg-logo="https://i.imgur.com/onJi2b6.png" group-title="Education" tvg-country="TH",DLTV 15
 https://cdn-live.dltv.ac.th/dltv15.m3u8
 
 #EXTINF:-1 tvg-id="DopaChannel.th@SD" tvg-logo="https://i.imgur.com/Z9vxti4.png" group-title="General" tvg-country="TH",Dopa Channel
@@ -217,289 +217,185 @@ http://3bb.engatetv.com:25461/hstn/line/147
 #EXTINF:-1 tvg-id="ZabbChannel.th@SD" tvg-logo="https://i.imgur.com/4TMtUjW.png" group-title="General" tvg-country="TH",Zabb Channel
 https://vdo.plathong.net/flash7057/flash7057/playlist.m3u8
 
-#EXTINF:-1 tvg-id="ZeeNung.th@SD" tvg-logo="https://i.imgur.com/OqlxU7t.png" group-title="Entertainment" tvg-country="TH",Zee Nung (1080p) [Geo-blocked]
+#EXTINF:-1 tvg-id="ZeeNung.th@SD" tvg-logo="https://i.imgur.com/OqlxU7t.png" group-title="Entertainment" tvg-country="TH",Zee Nung
 https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/amg17931-asiatvusaltdfast-zeenung-samsungth/playlist.m3u8
 
 #EXTINF:-1 tvg-id="NBT World" tvg-logo="https://i.imgur.com/GUQhLeg.png" group-title="News" tvg-country="TH",NBT World
 https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/eT7iE34.png" group-title="Music" tvg-country="TH",Look Thoong TV (720p) [Not 24/7]
+#EXTINF:-1 tvg-logo="https://i.imgur.com/eT7iE34.png" group-title="Music" tvg-country="TH",Look Thoong TV
 https://livefta.malimarcdn.com/ftaedge00/lookthoongtv.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://i.imgur.com/SdB3Vyr.jpg" group-title="Music" tvg-country="LA",Oh Muang Lao TV (720p)
+#EXTINF:-1 tvg-logo="https://i.imgur.com/SdB3Vyr.jpg" group-title="Music" tvg-country="LA",Oh Muang Lao TV
 https://livefta.malimarcdn.com/ftaedge00/ohmuanglao.stream/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",An Giang TV 1 (576p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",An Giang TV 1
 https://luuchieu.truyenhinhso.vn/media/live/EC0F7C1B237EB60327827853/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Ca Mau TV (720p) [Geo-blocked]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Ca Mau TV
 https://tv.ctvcamau.vn/live/tv/tv.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV 2 (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV 2
 https://live.canthotv.vn/cs2/live.stream/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV
 https://live.canthotv.vn/live/tv/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV 3 (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Can Tho TV 3
 https://live.canthotv.vn/cs3/tv/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Cao Bang TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Cao Bang TV
 https://stream.thingnet.vn/live/smil:CRTV.smil/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Da Nang TV 1 (1080p) [Not 24/7]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Da Nang TV 1
 https://live.mediatech.vn/live/285b59a111d76974225a8e3004bfc31a509/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Da Nang TV2 (1080p) [Not 24/7]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Da Nang TV2
 https://live.mediatech.vn/live/2859145290d0d7947ef88b6240123b62474/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Dak Lak TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Dak Lak TV
 https://cdn.drt.vn/live/285a27750861b964c27af22091662a74f2f/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Dien Bien TV (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Dien Bien TV
 https://stream.langsontv.vn/live/2855dfeccb7f49a41a2b0441b3bfeda413c/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Gia Lai TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Gia Lai TV
 http://tldigital-17th06day-tl9648290.duckdns.org/tv.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Ha Giang TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Ha Giang TV
 https://vtvgolive-ott4.vtvdigital.vn/live/hagiangtv/chunklist_2.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Lang Son TV (720p) [Geo-blocked]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Lang Son TV
 https://stream.langsontv.vn/live/285c78da0c246524c90917842f8de03bd21/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Nghe An TV (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Nghe An TV
 https://live.mediatech.vn/live/2859591eef2e92249b682db021f4247c364/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV2 SD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV2 SD
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv2/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Quang Ngai TV (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Quang Ngai TV
 https://live.mediatech.vn/live/285aaa79b4b265a457d81bb72bc32e2c114/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV3 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV3
 https://vtvgolive-sctvdrm.vtvdigital.vn/bsod999cuteptgyoutuber/1234567890/manifest/sctv3/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV4 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV4
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv4/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV7 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV7
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv7/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV6 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV6
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv6/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV9 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV9
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv9/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV12 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV12
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv12/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV11 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV11
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv11/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV13 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV13
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv13/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV16 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV16
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv16/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV14 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV14
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv14/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV18 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV18
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv18/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV19 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV19
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv19/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Tay Ninh TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Tay Ninh TV
 https://live-hq.evgcdn.net/live/2851dc2c9af68834814a89e61db0faee561/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV20 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",SCTV20
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/sctv20/master.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Thai Nguyen TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Thai Nguyen TV
 https://streaming.thainguyentv.vn/hls/livestream.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",TVB Vietnam (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Entertainment" tvg-country="VN",TVB Vietnam
 https://amg01868-amg01868c3-tvbanywhere-us-4491.playouts.now.amagi.tv/playlist/amg01868-tvbusa-tvbvietnam-tvbanywhereus/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Tien Giang TV (540p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Tien Giang TV
 https://618b88f69e53b.streamlock.net/THDT2/thdttv2/chunklist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 3 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 3
 https://dethich.pw/thvl3/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 1 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 1
 https://dethich.pw/thvl1/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 4 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Regional" tvg-country="VN",Vinh Long TV 4
 https://dethich.pw/thvl4/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV1 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV1 HD
 https://dethich.pw/vtv1/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Kids" tvg-country="VN",CBeebies Asia Vietnam (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Kids" tvg-country="VN",CBeebies Asia Vietnam
 http://antm.dynu.net:14285/rtp/232.84.3.200:11122
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Movies" tvg-country="VN",Cinemax Asia Vietnam (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Movies" tvg-country="VN",Cinemax Asia Vietnam
 http://antm.dynu.net:14285/rtp/232.84.1.20:8094
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Movies" tvg-country="INTL",HBO Asia (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="Movies" tvg-country="INTL",HBO Asia
 http://antm.dynu.net:14285/rtp/232.84.1.19:8088
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV10 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV10
 https://dethich.pw/vtv10/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV8 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV8 HD
 https://dethich.pw/vtv8/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV9 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV9 HD
 https://dethich.pw/vtv9/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV7 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV7 HD
 https://dethich.pw/vtv7/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV6 (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV6
 https://dethich.pw/vtv6/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 Tay Nam Bo HD (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 Tay Nam Bo HD
 https://dethich.pw/vtv5tnb/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 Tay Nguyen HD (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 Tay Nguyen HD
 http://dethich.pw/vtv5tn/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 HD (1080p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV5 HD
 https://dethich.pw/vtv5/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV4 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV4 HD
 https://dethich.pw/vtv4/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV3 HD (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Flag_of_Vietnam.svg/120px-Flag_of_Vietnam.svg.png" group-title="General" tvg-country="VN",VTV3 HD
 https://dethich.pw/vtv3/index.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="OTHER",Brian TV (720p) [Not 24/7]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="OTHER",Brian TV
 https://livefta.malimarcdn.com/ftaedge00/briantv.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="Entertainment" tvg-country="LA",Hmong Star TV (720p) [Not 24/7]
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="Entertainment" tvg-country="LA",Hmong Star TV
 https://livefta.malimarcdn.com/ftaedge00/hmongstartv.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",ISTV (Laos) (480p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",ISTV (Laos)
 https://livefta.malimarcdn.com/ftaedge00/ichannel.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",Lao Net TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",Lao Net TV
 https://livefta.malimarcdn.com/ftaedge00/laonet.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",LS TV (480p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",LS TV
 https://livefta.malimarcdn.com/ftaedge00/laostv.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="OTHER",Ning TV (720p)
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="OTHER",Ning TV
 https://livefta.malimarcdn.com/ftaedge00/ningtv.sdp/playlist.m3u8
 
-#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",Vati Lao (720p)
-https://livefta.malimarcdn.com/ftaedge00/vatilaotv.stream/playlist.m3u8`;
-
-export function makeChannelId(url, fallbackIndex, seenIds = new Set()) {
-  const clean = String(url).replace(/[^a-zA-Z0-9]/g, '').slice(-18);
-  const baseId = clean ? `ch-${clean}` : `ch-idx-${fallbackIndex}`;
-
-  if (!seenIds.has(baseId)) {
-    seenIds.add(baseId);
-    return baseId;
-  }
-
-  let suffix = 2;
-  while (seenIds.has(`${baseId}-${suffix}`)) suffix += 1;
-  const uniqueId = `${baseId}-${suffix}`;
-  seenIds.add(uniqueId);
-  return uniqueId;
-}
-
-export function normalizeCategory(rawCategory) {
-  const value = String(rawCategory || '').trim();
-  if (!value || value.toLowerCase() === 'undefined') return 'General';
-  return value;
-}
-
-function detectCountryFromMeta(tvgCountry = '', category = '', name = '', tvgId = '') {
-  const c = String(tvgCountry || '').trim().toUpperCase();
-  if (c) return c;
-  const id = String(tvgId || '').toLowerCase();
-  if (id.includes('.th@')) return 'TH';
-  if (id.includes('.vn@')) return 'VN';
-  if (id.includes('.nl@')) return 'NL';
-  const hay = `${category} ${name}`.toLowerCase();
-  if (hay.includes('lao') || hay.includes('hmong')) return 'LA';
-  if (hay.includes('thai')) return 'TH';
-  if (hay.includes('khmer')) return 'KH';
-  if (/\b(vtv|sctv|thvl|tvb|đà nẵng|da nang|cần thơ|can tho|đồng nai|dong nai)\b/.test(hay)) {
-    return 'VN';
-  }
-  return 'OTHER';
-}
-
-export function parseM3U(
-  content,
-  { allowHttp = true, dedupeByUrl = true, fallbackPrefix = 'Live Stream' } = {}
-) {
-  if (typeof content !== 'string' || !content.trim()) return [];
-
-  const lines = content.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const parsed = [];
-  const seenIds = new Set();
-  const seenUrls = new Set();
-  let pendingMeta = null;
-
-  lines.forEach((line, index) => {
-    if (line.startsWith('#EXTINF')) {
-      const tvgIdMatch = line.match(/tvg-id="([^"]*)"/i);
-      const tvgNameMatch = line.match(/tvg-name="([^"]*)"/i);
-      const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-      const groupMatch = line.match(/group-title="([^"]*)"/i);
-      const countryMatch = line.match(/tvg-country="([^"]*)"/i);
-
-      const commaIdx = line.indexOf(',');
-      const titleFromExtinf = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
-
-      const name =
-        titleFromExtinf ||
-        (tvgNameMatch ? tvgNameMatch[1].trim() : '') ||
-        `${fallbackPrefix} ${parsed.length + 1}`;
-
-      const category = normalizeCategory(groupMatch ? groupMatch[1] : '');
-      const logo = logoMatch ? logoMatch[1].trim() : '';
-      const tvgId = tvgIdMatch ? tvgIdMatch[1].trim() : '';
-      const country = detectCountryFromMeta(countryMatch ? countryMatch[1] : '', category, name, tvgId);
-      const geoBlocked = /\[geo-blocked\]/i.test(name);
-
-      pendingMeta = { name, category, logo, tvgId, country, geoBlocked };
-    } else if (!line.startsWith('#')) {
-      const validProtocol = allowHttp ? /^https?:\/\//i.test(line) : /^https:\/\//i.test(line);
-      const normalizedUrl = line.trim();
-
-      if (validProtocol && (!dedupeByUrl || !seenUrls.has(normalizedUrl))) {
-        seenUrls.add(normalizedUrl);
-        const now = Date.now();
-        parsed.push({
-          id: makeChannelId(normalizedUrl, index, seenIds),
-          tvgId: pendingMeta ? pendingMeta.tvgId : '',
-          country: pendingMeta ? pendingMeta.country : 'OTHER',
-          name: pendingMeta ? pendingMeta.name : `${fallbackPrefix} ${parsed.length + 1}`,
-          category: pendingMeta ? pendingMeta.category : 'General',
-          logo: pendingMeta ? pendingMeta.logo : '',
-          url: normalizedUrl,
-          protocol: normalizedUrl.toLowerCase().startsWith('https://') ? 'https' : 'http',
-          geoBlocked: pendingMeta ? pendingMeta.geoBlocked : false,
-          updatedAt: now,
-          order: parsed.length
-        });
-      }
-      pendingMeta = null;
-    }
-  });
-
-  return parsed;
-}
-
-export const defaultChannels = parseM3U(rawM3uData);
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Flag_of_Laos.svg/120px-Flag_of_Laos.svg.png" group-title="General" tvg-country="LA",Vati Lao
+https://livefta.malimarcdn.com/ftaedge00/vatilaotv.stream/playlist.m3u8
