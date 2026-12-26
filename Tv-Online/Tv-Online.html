@@ -69,6 +69,7 @@
       <button type="button" id="exportM3uBtn" class="is-hidden">⬇️ Export .m3u8</button>
       <button type="button" id="seedFirebaseBtn" class="is-hidden">⬆️ ອັບໂຫຼດຊ່ອງເລີ່ມຕົ້ນ</button>
       <button type="button" id="forceSyncChannelsBtn" class="is-hidden">♻️ ຂຽນທັບ DATA ໃໝ່</button>
+      <button type="button" id="clearAllChannelsBtn" class="is-hidden">🗑️ ລ້າງທັງໝົດ</button>
       <button class="btn-primary is-hidden" id="openAddModal" data-i18n="addChannelBtn">+ ເພີ່ມຊ່ອງ</button>
       <button class="btn-admin" id="adminToggleBtn" data-i18n="adminBtn">ແອັດມິນ</button>
       <button id="resetDefaultBtn" data-i18n="resetBtn" data-i18n-title="resetTitle" title="ໂຫຼດລາຍການຊ່ອງເລີ່ມຕົ້ນຄືນ">ຣີເຊັດລາຍການ</button>
@@ -257,7 +258,16 @@
       addDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-    import { defaultChannels, setDefaultChannels, makeChannelId, parseM3U } from "./channels.js";
+    import {
+      defaultChannels,
+      setDefaultChannels,
+      makeChannelId,
+      parseM3U,
+      dedupeChannels,
+      clearChannels,
+      clearChannelIndexedDB,
+      normalizeUrl
+    } from "./channels.js";
     import { createTranslator } from "./i18n.js";
 
     const firebaseConfig = {
@@ -365,7 +375,7 @@
 
     const cachedChannels = safeJsonParse(localStorage.getItem(STORAGE_CHANNELS_KEY), null);
     let channels = Array.isArray(cachedChannels) && cachedChannels.length > 0
-      ? cachedChannels
+      ? dedupeChannels(cachedChannels, { by: 'url' })
       : [...defaultChannels];
     let favorites = safeJsonParse(localStorage.getItem(STORAGE_FAVS_KEY), []);
     let isAdmin = false;
@@ -394,6 +404,7 @@
     const exportM3uBtn = document.getElementById('exportM3uBtn');
     const seedFirebaseBtn = document.getElementById('seedFirebaseBtn');
     const forceSyncChannelsBtn = document.getElementById('forceSyncChannelsBtn');
+    const clearAllChannelsBtn = document.getElementById('clearAllChannelsBtn');
     const m3uFileInput = document.getElementById('m3uFileInput');
     const openM3uFileBtn = document.getElementById('openM3uFileBtn');
     const openM3uFileTextEl = document.getElementById('openM3uFileText');
@@ -475,7 +486,10 @@
         const res = await fetch(DEFAULT_M3U_URL, { cache: 'no-store' });
         if (!res.ok) return [];
         const text = await res.text();
-        const parsed = parseM3U(text).filter(ch => isSafeHttpUrl(ch.url));
+        const parsed = dedupeChannels(
+          parseM3U(text).filter(ch => isSafeHttpUrl(ch.url)),
+          { by: 'url' }
+        );
         setDefaultChannels(parsed);
         if (channels.length === 0 && parsed.length > 0) {
           channels = [...parsed];
@@ -491,7 +505,8 @@
     }
 
     function channelsToM3U(list = []) {
-      const sorted = [...list].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+      const deduped = dedupeChannels(list, { by: 'url' });
+      const sorted = [...deduped].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
       const lines = ['#EXTM3U'];
 
       for (const ch of sorted) {
@@ -657,6 +672,7 @@
       if (exportM3uBtn) exportM3uBtn.classList.toggle('is-hidden', !isAdmin);
       seedFirebaseBtn.classList.toggle('is-hidden', !isAdmin);
       forceSyncChannelsBtn.classList.toggle('is-hidden', !isAdmin);
+      if (clearAllChannelsBtn) clearAllChannelsBtn.classList.toggle('is-hidden', !isAdmin);
       openM3uFileBtn.classList.toggle('is-hidden', !isAdmin);
       openM3uUrlModalBtn.classList.toggle('is-hidden', !isAdmin);
       adminBadge.classList.toggle('is-hidden', !isAdmin);
@@ -678,7 +694,7 @@
     }
 
     function saveLocalCache() {
-      localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(channels));
+      localStorage.setItem(STORAGE_CHANNELS_KEY, JSON.stringify(dedupeChannels(channels, { by: 'url' })));
       localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
     }
 
@@ -713,16 +729,23 @@
     }
 
     function applyFirestoreChannels(fetchedList, { autoPlayFirst = false } = {}) {
-      const sorted = [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999));
+      const sorted = dedupeChannels(
+        [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999)),
+        { by: 'url' }
+      );
       if (sorted.length > 0) channels = sorted;
-      else if (hasReceivedFirestoreSnapshot && defaultChannels.length > 0) channels = [...defaultChannels];
+      else if (hasReceivedFirestoreSnapshot && defaultChannels.length > 0) {
+        channels = dedupeChannels([...defaultChannels], { by: 'url' });
+      } else if (hasReceivedFirestoreSnapshot) {
+        channels = [];
+      }
 
       favorites = favorites.filter(id => channels.some(ch => ch.id === id));
       saveLocalCache();
       rebuildCategoryOptions();
 
       if (currentChannel) {
-        const updatedCurrent = channels.find(ch => ch.id === currentChannel.id);
+        const updatedCurrent = channels.find(ch => ch.id === currentChannel.id || normalizeUrl(ch.url) === normalizeUrl(currentChannel.url));
         if (!updatedCurrent) {
           activePlayToken += 1;
           currentChannel = null;
@@ -766,7 +789,7 @@
           setStatus(t('statusFirebaseSynced'));
         },
         (error) => {
-          if (!Array.isArray(channels) || channels.length === 0) channels = [...defaultChannels];
+          if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
           rebuildCategoryOptions();
           renderChannels();
           if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) playChannel(channels[0]);
@@ -789,7 +812,7 @@
         setStatus(t('statusFirebaseSynced'));
         return true;
       } catch (error) {
-        if (!Array.isArray(channels) || channels.length === 0) channels = [...defaultChannels];
+        if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
         rebuildCategoryOptions();
         renderChannels();
         setStatus(formatFirestoreError(error), true);
@@ -819,21 +842,24 @@
     async function deleteChannelFromFirestore(channelOrId) {
       await ensureWriteAuth();
       const chId = typeof channelOrId === 'string' ? channelOrId : channelOrId?.id;
-      const chUrl = typeof channelOrId === 'object' ? String(channelOrId?.url || '').trim() : '';
-      const batch = writeBatch(db);
-      let hasDelete = false;
-      if (chId) { batch.delete(doc(db, CHANNELS_COLLECTION, chId)); hasDelete = true; }
-
+      const chUrl = typeof channelOrId === 'object' ? normalizeUrl(channelOrId?.url || '') : '';
       const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
+      const refsToDelete = [];
+
       snap.forEach((docSnap) => {
         const data = docSnap.data() || {};
-        const docUrl = String(data.url || '').trim();
+        const docUrl = normalizeUrl(data.url || '');
         if ((chId && (docSnap.id === chId || data.id === chId)) || (chUrl && docUrl === chUrl)) {
-          batch.delete(docSnap.ref);
-          hasDelete = true;
+          refsToDelete.push(docSnap.ref);
         }
       });
-      if (hasDelete) await batch.commit();
+
+      const chunkSize = 400;
+      for (let i = 0; i < refsToDelete.length; i += chunkSize) {
+        const batch = writeBatch(db);
+        refsToDelete.slice(i, i + chunkSize).forEach(ref => batch.delete(ref));
+        await batch.commit();
+      }
     }
 
     async function handleDeleteChannel(e, channel) {
@@ -842,7 +868,8 @@
       try {
         setStatus(t('statusLoadingFirebase'));
         await deleteChannelFromFirestore(channel);
-        channels = channels.filter(c => c.id !== channel.id && c.url !== channel.url);
+        const targetNormUrl = normalizeUrl(channel.url);
+        channels = channels.filter(c => c.id !== channel.id && normalizeUrl(c.url) !== targetNormUrl);
         favorites = favorites.filter(id => id !== channel.id);
         saveLocalCache();
         rebuildCategoryOptions();
@@ -853,14 +880,46 @@
       }
     }
 
+    async function clearAllFirestoreChannels() {
+      await ensureWriteAuth();
+      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
+      const refs = [];
+      snap.forEach((d) => refs.push(d.ref));
+
+      const chunkSize = 400;
+      for (let i = 0; i < refs.length; i += chunkSize) {
+        const batch = writeBatch(db);
+        refs.slice(i, i + chunkSize).forEach(ref => batch.delete(ref));
+        await batch.commit();
+      }
+
+      channels = [];
+      favorites = [];
+      currentChannel = null;
+      activePlayToken += 1;
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.load();
+      currentTitleEl.textContent = t('selectChannel');
+      currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
+
+      clearChannels(STORAGE_CHANNELS_KEY);
+      localStorage.removeItem(STORAGE_FAVS_KEY);
+      await clearChannelIndexedDB();
+      rebuildCategoryOptions();
+      renderChannels();
+    }
+
     async function batchSaveChannelsToFirestore(list, replaceAll = false) {
       await ensureWriteAuth();
+      const dedupedList = dedupeChannels(list, { by: 'url' });
       const chunkSize = 400;
       const nowBase = Date.now();
       const nextIds = new Set();
 
-      for (let i = 0; i < list.length; i += chunkSize) {
-        const chunk = list.slice(i, i + chunkSize);
+      for (let i = 0; i < dedupedList.length; i += chunkSize) {
+        const chunk = dedupedList.slice(i, i + chunkSize);
         const batch = writeBatch(db);
         chunk.forEach((ch, idx) => {
           const chId = ch.id || makeChannelId(ch.url, i + idx);
@@ -893,7 +952,7 @@
 
       await setDoc(doc(db, META_COLLECTION, SEED_DOC_ID), {
         seededAt: serverTimestamp(),
-        count: list.length,
+        count: dedupedList.length,
         source: replaceAll ? 'channels.m3u_force_replace' : 'channels.m3u_merge'
       }, { merge: true });
     }
@@ -928,7 +987,7 @@
       setStatus(t('statusLoadingFirebase'));
       try {
         const loaded = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
-        const freshDefaults = [...loaded];
+        const freshDefaults = dedupeChannels([...loaded], { by: 'url' });
         await batchSaveChannelsToFirestore(freshDefaults, true);
         channels = freshDefaults;
         favorites = favorites.filter(id => channels.some(ch => ch.id === id));
@@ -944,6 +1003,23 @@
         forceSyncChannelsBtn.disabled = false;
       }
     });
+
+    if (clearAllChannelsBtn) {
+      clearAllChannelsBtn.addEventListener('click', async () => {
+        if (!isAdmin) return;
+        if (!confirm('ຕ້ອງການລ້າງຊ່ອງທັງໝົດໃນ Firestore ແລະ ເຄື່ອງແທ້ບໍ່?')) return;
+        clearAllChannelsBtn.disabled = true;
+        setStatus(t('statusLoadingFirebase'));
+        try {
+          await clearAllFirestoreChannels();
+          setStatus('ລ້າງຊ່ອງທັງໝົດສຳເລັດ');
+        } catch (err) {
+          setStatus(formatFirestoreError(err), true);
+        } finally {
+          clearAllChannelsBtn.disabled = false;
+        }
+      });
+    }
 
     function rebuildCategoryOptions() {
       const currentSelected = categoryFilterEl.value;
@@ -1108,21 +1184,22 @@
     }
 
     async function importChannelsList(newList, replaceExisting = false) {
-      if (!Array.isArray(newList) || newList.length === 0) { alert(t('noChannelFound')); return; }
+      const dedupedNew = dedupeChannels(newList, { by: 'url' });
+      if (!Array.isArray(dedupedNew) || dedupedNew.length === 0) { alert(t('noChannelFound')); return; }
       const nowTs = Date.now();
-      const prepared = newList.map((ch, idx) => ({
+      const prepared = dedupedNew.map((ch, idx) => ({
         ...ch,
         id: ch.id || makeChannelId(ch.url, idx),
         country: ch.country || 'OTHER',
         updatedAt: Number(ch.updatedAt) || (nowTs + idx),
-        order: replaceExisting ? idx : -1 * (newList.length - idx)
+        order: replaceExisting ? idx : -1 * (dedupedNew.length - idx)
       }));
       try {
         setStatus(t('statusLoadingFirebase'));
         await batchSaveChannelsToFirestore(prepared, replaceExisting);
         setStatus(t('statusFirebaseSynced'));
       } catch (err) {
-        channels = replaceExisting ? prepared : [...prepared, ...channels];
+        channels = dedupeChannels(replaceExisting ? prepared : [...prepared, ...channels], { by: 'url' });
         saveLocalCache();
         rebuildCategoryOptions();
         renderChannels();
@@ -1160,12 +1237,14 @@
     adminCodeInput.onkeydown = (e) => { if (e.key === 'Enter') verifyAdminPasscode(); };
 
     resetDefaultBtn.onclick = async () => {
-      localStorage.removeItem(STORAGE_CHANNELS_KEY);
+      clearChannels(STORAGE_CHANNELS_KEY);
+      localStorage.removeItem(STORAGE_FAVS_KEY);
+      favorites = [];
       if (countryFilterEl) countryFilterEl.value = '';
       categoryFilterEl.value = 'ALL';
       searchInputEl.value = '';
       const loaded = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
-      channels = [...loaded];
+      channels = dedupeChannels([...loaded], { by: 'url' });
       saveLocalCache();
       rebuildCategoryOptions();
       renderChannels();
@@ -1256,7 +1335,10 @@
             order: existing && typeof existing.order === 'number' ? existing.order : 0
           };
           await upsertChannelToFirestore(updatedCh, true);
-          channels = channels.map(c => (c.id === editingChannelId ? updatedCh : c));
+          channels = dedupeChannels(
+            channels.map(c => (c.id === editingChannelId ? updatedCh : c)),
+            { by: 'url' }
+          );
           saveLocalCache();
           if (currentChannel && currentChannel.id === editingChannelId) {
             currentChannel = updatedCh;
@@ -1279,7 +1361,10 @@
             order: minOrder - 1
           };
           await upsertChannelToFirestore(newCh, false);
-          channels = [newCh, ...channels.filter(c => c.id !== newCh.id)];
+          channels = dedupeChannels(
+            [newCh, ...channels.filter(c => c.id !== newCh.id)],
+            { by: 'url' }
+          );
           saveLocalCache();
           rebuildCategoryOptions();
           playChannel(newCh);
@@ -1400,3 +1485,4 @@
   </script>
 </body>
 </html>
+```[cite: 3]
