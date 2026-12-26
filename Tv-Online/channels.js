@@ -61,6 +61,49 @@ export function dedupeChannels(channels = [], { by = 'url' } = {}) {
   return result;
 }
 
+export function findDuplicateChannels(channels = [], { by = 'url' } = {}) {
+  const map = new Map();
+
+  channels.forEach((ch, index) => {
+    if (!ch) return;
+    const normUrl = normalizeUrl(ch.url);
+    const normName = normalizeName(ch.name);
+    const id = String(ch.id || '').trim();
+
+    const key =
+      by === 'name'
+        ? normName
+        : by === 'id'
+          ? id
+          : by === 'both'
+            ? `${normUrl}|${normName}`
+            : normUrl;
+
+    if (!key) return;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push({ index, ...ch });
+  });
+
+  const groups = [];
+  let duplicateCount = 0;
+
+  for (const [key, items] of map.entries()) {
+    if (items.length > 1) {
+      groups.push({ key, count: items.length, items });
+      duplicateCount += items.length - 1;
+    }
+  }
+
+  groups.sort((a, b) => b.count - a.count);
+
+  return {
+    total: channels.length,
+    uniqueCount: map.size,
+    duplicateCount,
+    groups
+  };
+}
+
 function detectCountry(attrsText, groupTitle, name) {
   const m = attrsText.match(/tvg-country="([^"]*)"/i);
   if (m && m[1].trim()) return m[1].trim().toUpperCase();
@@ -202,3 +245,4 @@ export async function resetAndReplaceChannels({
   setDefaultChannels(parsed);
   return saveChannels(parsed, storageKey);
 }
+
