@@ -250,6 +250,12 @@
         title: "Vong Store",
         file: "./vong-store.html",
         desc: "ໜ້າຮ້ານຄ້າ / ບໍລິການ "
+      },
+      {
+        tag: "BLOG",
+        title: "Blog Admin",
+        file: "https://vongvilay-blog.onrender.com/admin/index.html",
+        desc: "ໜ້າ Admin ຂອງ Blog "
       }
     ];
 
@@ -262,6 +268,17 @@
 
     function getFullUrl(relativePath) {
       return new URL(relativePath, window.location.href).href;
+    }
+
+    function applyFilter() {
+      const q = searchInputEl.value.trim().toLowerCase();
+      const filtered = pages.filter(
+        (p) =>
+          p.title.toLowerCase().includes(q) ||
+          p.file.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q)
+      );
+      renderPages(filtered);
     }
 
     function renderPages(items) {
@@ -329,21 +346,12 @@
       });
     }
 
-    searchInputEl.addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
-      const filtered = pages.filter(
-        (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.file.toLowerCase().includes(q) ||
-          p.desc.toLowerCase().includes(q)
-      );
-      renderPages(filtered);
-    });
+    searchInputEl.addEventListener("input", applyFilter);
 
     modeBtnEl.addEventListener("click", () => {
       openInNewTab = !openInNewTab;
       modeBtnEl.textContent = openInNewTab ? "ເປີດ: ແທັບໃໝ່" : "ເປີດ: ໜ້າປັດຈຸບັນ";
-      searchInputEl.dispatchEvent(new Event("input"));
+      applyFilter();
     });
 
     renderPages(pages);
