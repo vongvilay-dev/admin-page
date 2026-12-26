@@ -244,20 +244,19 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
       doc,
       getDocs,
       setDoc,
-      onSnapshot,
       writeBatch,
       addDoc,
       serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
     import {
       defaultChannels,
       setDefaultChannels,
@@ -271,25 +270,29 @@
     import { createTranslator } from "./i18n.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyDLzQgBqTcQcTFeSZBNgb1aqRJ_-0zuEFw",
-      authDomain: "tv-online-95322.firebaseapp.com",
-      projectId: "tv-online-95322",
-      storageBucket: "tv-online-95322.firebasestorage.app",
-      messagingSenderId: "269990274615",
-      appId: "1:269990274615:web:e53a17c151a256338ac1b2",
-      measurementId: "G-JQ2KZDMKVJ"
+      apiKey: "AIzaSyBRAk938Gk7k9S-R0O8Kgj8VB4GQouFL_s",
+      authDomain: "tv-online-53d92.firebaseapp.com",
+      projectId: "tv-online-53d92",
+      storageBucket: "tv-online-53d92.firebasestorage.app",
+      messagingSenderId: "269542640514",
+      appId: "1:269542640514:web:e76d30a3dc8fd90def1d9b",
+      measurementId: "G-KEYBQF1ZFC"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const auth = getAuth(app);
     let analytics = null;
-    try { analytics = getAnalytics(app); } catch (_) {}
+    if (location.protocol !== "file:") {
+      try { analytics = getAnalytics(app); } catch (_) {}
+    }
 
     const CHANNELS_COLLECTION = 'tv_channels';
     const META_COLLECTION = 'tv_meta';
     const SEED_DOC_ID = 'channels_seed_v1';
     const MESSAGES_COLLECTION = 'tv_contact_messages';
+    const FIRESTORE_CACHE_META_KEY = 'tv_firestore_channels_meta_v5';
+    const FIRESTORE_CACHE_TTL_MS = 60 * 60 * 1000; // 1 ຊົ່ວໂມງ
     const ENABLE_ANON_AUTH_FOR_WRITE = false;
     const DEFAULT_M3U_URL = './channels.m3u';
 
@@ -341,7 +344,7 @@
 
     applyTheme(currentTheme);
 
-    const STORAGE_CHANNELS_KEY = 'tv_channels_v4';
+    const STORAGE_CHANNELS_KEY = 'tv_channels_v5';
     const STORAGE_FAVS_KEY = 'tv_favorites_v4';
     const ADMIN_SESSION_KEY = 'tv_admin_logged_in';
     const ADMIN_PASSCODE = ['999', '222', '46'].join('');
@@ -384,7 +387,6 @@
     let currentChannel = null;
     let hlsInstance = null;
     let activePlayToken = 0;
-    let unsubscribeChannels = null;
     let hasReceivedFirestoreSnapshot = false;
 
     const videoEl = document.getElementById('videoPlayer');
@@ -698,6 +700,21 @@
       localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
     }
 
+    function isCacheFresh() {
+      try {
+        const meta = safeJsonParse(localStorage.getItem(FIRESTORE_CACHE_META_KEY), null);
+        return Boolean(meta && (Date.now() - Number(meta.savedAt || 0)) < FIRESTORE_CACHE_TTL_MS);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function markCacheFresh() {
+      try {
+        localStorage.setItem(FIRESTORE_CACHE_META_KEY, JSON.stringify({ savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -769,36 +786,15 @@
       renderChannels();
     }
 
-    function subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad = true } = {}) {
-      if (unsubscribeChannels) { unsubscribeChannels(); unsubscribeChannels = null; }
-      setStatus(t('statusLoadingFirebase'));
-      let isFirstSnapshot = true;
+    async function fetchChannelsOnce({ autoPlayFirst = false, forceRefresh = false } = {}) {
+      if (!forceRefresh && isCacheFresh() && Array.isArray(channels) && channels.length > 0) {
+        rebuildCategoryOptions();
+        renderChannels();
+        if (autoPlayFirst && !currentChannel && channels.length > 0) playChannel(channels[0]);
+        setStatus(t('statusFirebaseSynced'));
+        return true;
+      }
 
-      unsubscribeChannels = onSnapshot(
-        collection(db, CHANNELS_COLLECTION),
-        (snapshot) => {
-          hasReceivedFirestoreSnapshot = true;
-          const list = [];
-          snapshot.forEach((docSnap, idx) => {
-            const ch = normalizeFirestoreChannel(docSnap, idx);
-            if (ch) list.push(ch);
-          });
-          const shouldAutoPlay = isFirstSnapshot && autoPlayFirstOnFirstLoad && !currentChannel;
-          isFirstSnapshot = false;
-          applyFirestoreChannels(list, { autoPlayFirst: shouldAutoPlay });
-          setStatus(t('statusFirebaseSynced'));
-        },
-        (error) => {
-          if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
-          rebuildCategoryOptions();
-          renderChannels();
-          if (!currentChannel && channels.length > 0 && autoPlayFirstOnFirstLoad) playChannel(channels[0]);
-          setStatus(formatFirestoreError(error), true);
-        }
-      );
-    }
-
-    async function fetchChannelsOnce({ autoPlayFirst = false } = {}) {
       setStatus(t('statusLoadingFirebase'));
       try {
         const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
@@ -808,6 +804,7 @@
           const ch = normalizeFirestoreChannel(docSnap, idx);
           if (ch) list.push(ch);
         });
+        markCacheFresh();
         applyFirestoreChannels(list, { autoPlayFirst });
         setStatus(t('statusFirebaseSynced'));
         return true;
@@ -815,6 +812,7 @@
         if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
         rebuildCategoryOptions();
         renderChannels();
+        if (autoPlayFirst && !currentChannel && channels.length > 0) playChannel(channels[0]);
         setStatus(formatFirestoreError(error), true);
         return false;
       }
@@ -837,6 +835,7 @@
       };
       if (!isUpdate) payload.createdAt = serverTimestamp();
       await setDoc(docRef, payload, { merge: true });
+      markCacheFresh();
     }
 
     async function deleteChannelFromFirestore(channelOrId) {
@@ -860,6 +859,7 @@
         refsToDelete.slice(i, i + chunkSize).forEach(ref => batch.delete(ref));
         await batch.commit();
       }
+      markCacheFresh();
     }
 
     async function handleDeleteChannel(e, channel) {
@@ -905,6 +905,7 @@
       currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
 
       clearChannels(STORAGE_CHANNELS_KEY);
+      localStorage.removeItem(FIRESTORE_CACHE_META_KEY);
       localStorage.removeItem(STORAGE_FAVS_KEY);
       await clearChannelIndexedDB();
       rebuildCategoryOptions();
@@ -955,6 +956,7 @@
         count: dedupedList.length,
         source: replaceAll ? 'channels.m3u_force_replace' : 'channels.m3u_merge'
       }, { merge: true });
+      markCacheFresh();
     }
 
     reloadApiBtn.addEventListener('click', async () => {
@@ -962,7 +964,7 @@
       if (countryFilterEl) countryFilterEl.value = '';
       categoryFilterEl.value = 'ALL';
       searchInputEl.value = '';
-      await fetchChannelsOnce({ autoPlayFirst: !currentChannel });
+      await fetchChannelsOnce({ autoPlayFirst: !currentChannel, forceRefresh: true });
       reloadApiBtn.disabled = false;
     });
 
@@ -1197,6 +1199,10 @@
       try {
         setStatus(t('statusLoadingFirebase'));
         await batchSaveChannelsToFirestore(prepared, replaceExisting);
+        channels = dedupeChannels(replaceExisting ? prepared : [...prepared, ...channels], { by: 'url' });
+        saveLocalCache();
+        rebuildCategoryOptions();
+        renderChannels();
         setStatus(t('statusFirebaseSynced'));
       } catch (err) {
         channels = dedupeChannels(replaceExisting ? prepared : [...prepared, ...channels], { by: 'url' });
@@ -1238,6 +1244,7 @@
 
     resetDefaultBtn.onclick = async () => {
       clearChannels(STORAGE_CHANNELS_KEY);
+      localStorage.removeItem(FIRESTORE_CACHE_META_KEY);
       localStorage.removeItem(STORAGE_FAVS_KEY);
       favorites = [];
       if (countryFilterEl) countryFilterEl.value = '';
@@ -1478,7 +1485,7 @@
       rebuildCategoryOptions();
       renderChannels();
 
-      subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad: true });
+      await fetchChannelsOnce({ autoPlayFirst: true, forceRefresh: false });
     }
 
     bootApp();
