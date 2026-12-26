@@ -250,10 +250,6 @@
     import {
       getFirestore,
       collection,
-      doc,
-      getDocs,
-      setDoc,
-      writeBatch,
       addDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
@@ -287,12 +283,14 @@
       try { analytics = getAnalytics(app); } catch (_) {}
     }
 
-    const CHANNELS_COLLECTION = 'tv_channels';
-    const META_COLLECTION = 'tv_meta';
-    const SEED_DOC_ID = 'channels_seed_v1';
+    // Google Apps Script (Channels CMS / DB)
+    const GAS_CHANNELS_URL = 'https://script.google.com/macros/s/AKfycbySOYJguIdMWypfJZ9jhtNozmtofCMGstlJcYGkOx7_gejG6ybtPYyR1lsd2yfOiOLqfg/exec';
+    const GAS_ADMIN_KEY = 'CHANGE_THIS_SECRET_KEY'; // ໃຫ້ກົງກັບ ADMIN_API_KEY ໃນ Apps Script
+
+    // Firebase (Contact messages + Auth + Analytics)
     const MESSAGES_COLLECTION = 'tv_contact_messages';
-    const FIRESTORE_CACHE_META_KEY = 'tv_firestore_channels_meta_v5';
-    const FIRESTORE_CACHE_TTL_MS = 60 * 60 * 1000; // 1 ຊົ່ວໂມງ
+    const GAS_CACHE_META_KEY = 'tv_gas_channels_meta_v1';
+    const GAS_CACHE_TTL_MS = 10 * 60 * 1000; // 10 ນາທີ
     const ENABLE_ANON_AUTH_FOR_WRITE = true;
     const DEFAULT_M3U_URL = new URL('./channels.m3u', import.meta.url).href;
 
@@ -376,9 +374,9 @@
       return String(url).replace(/\.m3u8(\?.*)?$/i, '');
     }
 
-    function formatFirestoreError(err) {
+    function formatApiError(err, prefix = 'GAS Error') {
       const code = err?.code ? `[${err.code}] ` : '';
-      return `${code}${t('statusFirebaseError')}: ${err?.message || String(err)}`;
+      return `${code}${prefix}: ${err?.message || String(err)}`;
     }
 
     const cachedChannels = safeJsonParse(localStorage.getItem(STORAGE_CHANNELS_KEY), null);
@@ -392,7 +390,7 @@
     let currentChannel = null;
     let hlsInstance = null;
     let activePlayToken = 0;
-    let hasReceivedFirestoreSnapshot = false;
+    let hasReceivedGasSnapshot = false;
 
     const videoEl = document.getElementById('videoPlayer');
     const currentTitleEl = document.getElementById('currentTitle');
@@ -488,6 +486,82 @@
       setStatus(`Error: ${reason}`, true);
     });
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function isSafeHttpUrl(raw) {
+      try {
+        const u = new URL(String(raw || '').trim());
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // --- GAS Helpers ---
+    function mapGasRowToChannel(row, idx = 0) {
+      const url = String(row?.stream_url || row?.url || '').trim();
+      if (!isSafeHttpUrl(url)) return null;
+
+      const rawCountry = String(row?.country || '').trim().toUpperCase();
+      const groupTitle = String(row?.group_title || '').trim().toUpperCase();
+      const country = rawCountry || (['LA', 'TH', 'VN'].includes(groupTitle) ? groupTitle : 'OTHER');
+
+      return {
+        id: String(row?.id || `ch_${idx + 1}`).trim(),
+        name: String(row?.name || '').trim() || `Live Stream ${idx + 1}`,
+        category: String(row?.category || '').trim() || 'General',
+        country,
+        logo: isSafeHttpUrl(row?.logo_url || row?.logo) ? String(row.logo_url || row.logo).trim() : '',
+        url,
+        updatedAt: Date.parse(row?.updated_at || '') || Number(row?.updatedAt) || 0,
+        order: Number.isFinite(Number(row?.order)) ? Number(row.order) : idx
+      };
+    }
+
+    function mapChannelToGasRow(ch, idx = 0) {
+      return {
+        id: ch.id,
+        name: ch.name,
+        category: ch.category || 'General',
+        stream_url: ch.url,
+        logo_url: ch.logo || '',
+        group_title: ch.country || ch.category || 'Live',
+        country: ch.country || 'OTHER',
+        order: typeof ch.order === 'number' ? ch.order : idx,
+        is_active: 'TRUE',
+        updated_at: new Date().toISOString()
+      };
+    }
+
+    async function gasGetChannels({ includeAll = true } = {}) {
+      const params = new URLSearchParams();
+      if (includeAll) params.set('all', '1');
+      const url = params.toString() ? `${GAS_CHANNELS_URL}?${params}` : GAS_CHANNELS_URL;
+
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'GAS GET failed');
+
+      const rows = Array.isArray(json.data) ? json.data : [];
+      return rows.map((row, idx) => mapGasRowToChannel(row, idx)).filter(Boolean);
+    }
+
+    async function gasPost(payload) {
+      const res = await fetch(GAS_CHANNELS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ api_key: GAS_ADMIN_KEY, ...payload })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'GAS POST failed');
+      return json;
+    }
+
     async function loadDefaultPlaylistFromFile() {
       try {
         const res = await fetch(DEFAULT_M3U_URL, { cache: 'no-store' });
@@ -537,14 +611,8 @@
       return lines.join('\n') + '\n';
     }
 
-    async function exportFirestoreToM3U(filename = 'tv-channels.m3u8') {
-      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
-      const list = [];
-      snap.forEach((docSnap, idx) => {
-        const ch = normalizeFirestoreChannel(docSnap, idx);
-        if (ch) list.push(ch);
-      });
-
+    async function exportChannelsToM3U(filename = 'tv-channels.m3u8') {
+      const list = await gasGetChannels({ includeAll: true });
       const sourceList = list.length > 0 ? list : channels;
       const m3uText = channelsToM3U(sourceList);
       const blob = new Blob(['\uFEFF' + m3uText], { type: 'application/vnd.apple.mpegurl;charset=utf-8' });
@@ -565,11 +633,11 @@
         exportM3uBtn.disabled = true;
         setStatus(t('statusLoadingFirebase'));
         try {
-          await exportFirestoreToM3U('tv-channels.m3u8');
+          await exportChannelsToM3U('tv-channels.m3u8');
           setStatus('Export .m3u8 ສຳເລັດ');
         } catch (err) {
           console.error('[Export M3U]', err);
-          setStatus(formatFirestoreError(err), true);
+          setStatus(formatApiError(err), true);
         } finally {
           exportM3uBtn.disabled = false;
         }
@@ -628,6 +696,7 @@
     footerPrivacyBtn.onclick = () => openPageModal(privacyModal);
     closePrivacyModalBtn.onclick = () => privacyModal.classList.remove('open');
 
+    // Contact form ຍັງໃຊ້ Firebase Firestore (tv_contact_messages)
     submitContactBtn.onclick = async () => {
       const name = contactNameInput.value.trim();
       const contact = contactEmailInput.value.trim();
@@ -641,6 +710,7 @@
       contactFeedbackEl.textContent = '';
       contactFeedbackEl.classList.remove('error');
       try {
+        await ensureWriteAuth().catch(() => {});
         await addDoc(collection(db, MESSAGES_COLLECTION), {
           name, contact, message, lang: translator.getLang(), createdAt: serverTimestamp()
         });
@@ -650,7 +720,7 @@
         contactFeedbackEl.textContent = t('contactSentOk');
       } catch (err) {
         console.error('[Contact submit]', err);
-        contactFeedbackEl.textContent = formatFirestoreError(err);
+        contactFeedbackEl.textContent = formatApiError(err, 'Firebase Error');
         contactFeedbackEl.classList.add('error');
       } finally {
         submitContactBtn.disabled = false;
@@ -694,9 +764,7 @@
       isAdmin = Boolean(state);
       if (isAdmin) {
         try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (_) {}
-        ensureWriteAuth().catch((err) => {
-          setStatus(formatFirestoreError(err), true);
-        });
+        ensureWriteAuth().catch(() => {});
       } else {
         editingChannelId = null;
         try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (_) {}
@@ -712,8 +780,8 @@
 
     function isCacheFresh() {
       try {
-        const meta = safeJsonParse(localStorage.getItem(FIRESTORE_CACHE_META_KEY), null);
-        return Boolean(meta && (Date.now() - Number(meta.savedAt || 0)) < FIRESTORE_CACHE_TTL_MS);
+        const meta = safeJsonParse(localStorage.getItem(GAS_CACHE_META_KEY), null);
+        return Boolean(meta && (Date.now() - Number(meta.savedAt || 0)) < GAS_CACHE_TTL_MS);
       } catch (_) {
         return false;
       }
@@ -721,22 +789,8 @@
 
     function markCacheFresh() {
       try {
-        localStorage.setItem(FIRESTORE_CACHE_META_KEY, JSON.stringify({ savedAt: Date.now() }));
+        localStorage.setItem(GAS_CACHE_META_KEY, JSON.stringify({ savedAt: Date.now() }));
       } catch (_) {}
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function isSafeHttpUrl(raw) {
-      try {
-        const u = new URL(String(raw || '').trim());
-        return u.protocol === 'https:' || u.protocol === 'http:';
-      } catch (_) {
-        return false;
-      }
     }
 
     function pickAutoPlayChannel(list) {
@@ -747,31 +801,15 @@
       return list[0];
     }
 
-    function normalizeFirestoreChannel(docSnap, idx) {
-      const data = docSnap.data() || {};
-      const url = String(data.url || '').trim();
-      if (!isSafeHttpUrl(url)) return null;
-      return {
-        id: String(data.id || docSnap.id).trim() || docSnap.id,
-        name: String(data.name || '').trim() || `Live Stream ${idx + 1}`,
-        category: String(data.category || '').trim() || 'General',
-        country: String(data.country || '').trim().toUpperCase() || 'OTHER',
-        logo: isSafeHttpUrl(data.logo) ? String(data.logo).trim() : '',
-        url,
-        updatedAt: Number(data.updatedAt) || 0,
-        order: typeof data.order === 'number' ? data.order : idx
-      };
-    }
-
-    function applyFirestoreChannels(fetchedList, { autoPlayFirst = false } = {}) {
+    function applyChannelsList(fetchedList, { autoPlayFirst = false } = {}) {
       const sorted = dedupeChannels(
         [...fetchedList].sort((a, b) => (a.order ?? 999999) - (b.order ?? 999999)),
         { by: 'url' }
       );
       if (sorted.length > 0) channels = sorted;
-      else if (hasReceivedFirestoreSnapshot && defaultChannels.length > 0) {
+      else if (hasReceivedGasSnapshot && defaultChannels.length > 0) {
         channels = dedupeChannels([...defaultChannels], { by: 'url' });
-      } else if (hasReceivedFirestoreSnapshot) {
+      } else if (hasReceivedGasSnapshot) {
         channels = [];
       }
 
@@ -812,25 +850,20 @@
           const firstCh = pickAutoPlayChannel(channels);
           if (firstCh) playChannel(firstCh);
         }
-        setStatus(t('statusFirebaseSynced'));
+        setStatus('ໂຫຼດຊ່ອງຈາກ Google Sheets (Cache)');
         return true;
       }
 
       setStatus(t('statusLoadingFirebase'));
       try {
-        const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
-        hasReceivedFirestoreSnapshot = true;
-        const list = [];
-        snap.forEach((docSnap, idx) => {
-          const ch = normalizeFirestoreChannel(docSnap, idx);
-          if (ch) list.push(ch);
-        });
+        const list = await gasGetChannels({ includeAll: isAdmin });
+        hasReceivedGasSnapshot = true;
         markCacheFresh();
-        applyFirestoreChannels(list, { autoPlayFirst });
-        setStatus(list.length > 0 ? t('statusFirebaseSynced') : 'ໃຊ້ລາຍການສຳຮອງ (Local/Default)');
+        applyChannelsList(list, { autoPlayFirst });
+        setStatus(list.length > 0 ? 'ຊິ້ງຂໍ້ມູນຈາກ Google Sheets ແລ້ວ' : 'ໃຊ້ລາຍການສຳຮອງ (Local/Default)');
         return true;
       } catch (error) {
-        console.error('[Firestore fetchChannelsOnce]', error);
+        console.error('[GAS fetchChannelsOnce]', error);
         if (!Array.isArray(channels) || channels.length === 0) channels = dedupeChannels([...defaultChannels], { by: 'url' });
         rebuildCategoryOptions();
         renderChannels();
@@ -838,52 +871,26 @@
           const firstCh = pickAutoPlayChannel(channels);
           if (firstCh) playChannel(firstCh);
         }
-        setStatus(formatFirestoreError(error), true);
+        setStatus(formatApiError(error), true);
         return false;
       }
     }
 
-    async function upsertChannelToFirestore(channelObj, isUpdate = false) {
-      await ensureWriteAuth();
-      const updatedAt = Number(channelObj.updatedAt) || Date.now();
-      const docRef = doc(db, CHANNELS_COLLECTION, channelObj.id);
-      const payload = {
-        id: channelObj.id,
-        name: channelObj.name,
-        url: channelObj.url,
-        logo: channelObj.logo || '',
-        category: channelObj.category || 'General',
-        country: channelObj.country || 'OTHER',
-        updatedAt,
-        order: typeof channelObj.order === 'number' ? channelObj.order : 0,
-        serverUpdatedAt: serverTimestamp()
-      };
-      if (!isUpdate) payload.createdAt = serverTimestamp();
-      await setDoc(docRef, payload, { merge: true });
+    async function upsertChannelToGas(channelObj) {
+      await gasPost({
+        action: 'upsert',
+        data: mapChannelToGasRow(channelObj)
+      });
       markCacheFresh();
     }
 
-    async function deleteChannelFromFirestore(channelOrId) {
-      await ensureWriteAuth();
+    async function deleteChannelFromGas(channelOrId) {
       const chId = typeof channelOrId === 'string' ? channelOrId : channelOrId?.id;
-      const chUrl = typeof channelOrId === 'object' ? normalizeUrl(channelOrId?.url || '') : '';
-      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
-      const refsToDelete = [];
-
-      snap.forEach((docSnap) => {
-        const data = docSnap.data() || {};
-        const docUrl = normalizeUrl(data.url || '');
-        if ((chId && (docSnap.id === chId || data.id === chId)) || (chUrl && docUrl === chUrl)) {
-          refsToDelete.push(docSnap.ref);
-        }
+      const chUrl = typeof channelOrId === 'object' ? channelOrId?.url || '' : '';
+      await gasPost({
+        action: 'delete',
+        data: { id: chId, stream_url: chUrl }
       });
-
-      const chunkSize = 400;
-      for (let i = 0; i < refsToDelete.length; i += chunkSize) {
-        const batch = writeBatch(db);
-        refsToDelete.slice(i, i + chunkSize).forEach(ref => batch.delete(ref));
-        await batch.commit();
-      }
       markCacheFresh();
     }
 
@@ -892,7 +899,7 @@
       if (!isAdmin || !channel) return;
       try {
         setStatus(t('statusLoadingFirebase'));
-        await deleteChannelFromFirestore(channel);
+        await deleteChannelFromGas(channel);
         const targetNormUrl = normalizeUrl(channel.url);
         channels = channels.filter(c => c.id !== channel.id && normalizeUrl(c.url) !== targetNormUrl);
         favorites = favorites.filter(id => id !== channel.id);
@@ -901,24 +908,13 @@
         renderChannels();
         setStatus(t('statusChannelDeleted'));
       } catch (err) {
-        console.error('[Firestore deleteChannel]', err);
-        setStatus(formatFirestoreError(err), true);
+        console.error('[GAS deleteChannel]', err);
+        setStatus(formatApiError(err), true);
       }
     }
 
-    async function clearAllFirestoreChannels() {
-      await ensureWriteAuth();
-      const snap = await getDocs(collection(db, CHANNELS_COLLECTION));
-      const refs = [];
-      snap.forEach((d) => refs.push(d.ref));
-
-      const chunkSize = 400;
-      for (let i = 0; i < refs.length; i += chunkSize) {
-        const batch = writeBatch(db);
-        refs.slice(i, i + chunkSize).forEach(ref => batch.delete(ref));
-        await batch.commit();
-      }
-
+    async function clearAllGasChannels() {
+      await gasPost({ action: 'clear_all' });
       channels = [];
       favorites = [];
       currentChannel = null;
@@ -931,60 +927,32 @@
       currentCategoryEl.textContent = `${t('categoryPrefix')}-`;
 
       clearChannels(STORAGE_CHANNELS_KEY);
-      localStorage.removeItem(FIRESTORE_CACHE_META_KEY);
+      localStorage.removeItem(GAS_CACHE_META_KEY);
       localStorage.removeItem(STORAGE_FAVS_KEY);
       await clearChannelIndexedDB();
       rebuildCategoryOptions();
       renderChannels();
     }
 
-    async function batchSaveChannelsToFirestore(list, replaceAll = false) {
-      await ensureWriteAuth();
+    async function batchSaveChannelsToGas(list, replaceAll = false) {
       const dedupedList = dedupeChannels(list, { by: 'url' });
-      const chunkSize = 400;
       const nowBase = Date.now();
-      const nextIds = new Set();
-
-      for (let i = 0; i < dedupedList.length; i += chunkSize) {
-        const chunk = dedupedList.slice(i, i + chunkSize);
-        const batch = writeBatch(db);
-        chunk.forEach((ch, idx) => {
-          const chId = ch.id || makeChannelId(ch.url, i + idx);
-          nextIds.add(chId);
-          batch.set(doc(db, CHANNELS_COLLECTION, chId), {
-            id: chId,
-            name: ch.name,
-            url: ch.url,
-            logo: ch.logo || '',
-            category: ch.category || 'General',
-            country: ch.country || 'OTHER',
-            updatedAt: Number(ch.updatedAt) || (nowBase + i + idx),
-            order: typeof ch.order === 'number' ? ch.order : i + idx,
-            serverUpdatedAt: serverTimestamp()
-          });
-        });
-        await batch.commit();
-      }
+      const rows = dedupedList.map((ch, idx) => {
+        const chId = ch.id || makeChannelId(ch.url, idx);
+        return mapChannelToGasRow({
+          ...ch,
+          id: chId,
+          updatedAt: Number(ch.updatedAt) || (nowBase + idx),
+          order: typeof ch.order === 'number' ? ch.order : idx
+        }, idx);
+      });
 
       if (replaceAll) {
-        const existingSnap = await getDocs(collection(db, CHANNELS_COLLECTION));
-        const toDelete = [];
-        existingSnap.forEach(d => { if (!nextIds.has(d.id)) toDelete.push(d.ref); });
-        for (let i = 0; i < toDelete.length; i += chunkSize) {
-          const delBatch = writeBatch(db);
-          toDelete.slice(i, i + chunkSize).forEach(ref => delBatch.delete(ref));
-          await delBatch.commit();
+        await gasPost({ action: 'bulk_replace', channels: rows });
+      } else {
+        for (const row of rows) {
+          await gasPost({ action: 'upsert', data: row });
         }
-      }
-
-      try {
-        await setDoc(doc(db, META_COLLECTION, SEED_DOC_ID), {
-          seededAt: serverTimestamp(),
-          count: dedupedList.length,
-          source: replaceAll ? 'channels.m3u_force_replace' : 'channels.m3u_merge'
-        }, { merge: true });
-      } catch (metaErr) {
-        console.warn('[Firestore tv_meta write skipped]', metaErr);
       }
       markCacheFresh();
     }
@@ -1004,11 +972,11 @@
       setStatus(t('statusLoadingFirebase'));
       try {
         const source = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
-        await batchSaveChannelsToFirestore(source, false);
+        await batchSaveChannelsToGas(source, false);
         setStatus(t('statusSeeded'));
       } catch (err) {
-        console.error('[Firestore seed]', err);
-        setStatus(formatFirestoreError(err), true);
+        console.error('[GAS seed]', err);
+        setStatus(formatApiError(err), true);
       } finally {
         seedFirebaseBtn.disabled = false;
       }
@@ -1021,7 +989,7 @@
       try {
         const loaded = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
         const freshDefaults = dedupeChannels([...loaded], { by: 'url' });
-        await batchSaveChannelsToFirestore(freshDefaults, true);
+        await batchSaveChannelsToGas(freshDefaults, true);
         channels = freshDefaults;
         favorites = favorites.filter(id => channels.some(ch => ch.id === id));
         currentChannel = null;
@@ -1032,8 +1000,8 @@
         if (firstCh) playChannel(firstCh);
         setStatus(t('statusSeeded'));
       } catch (err) {
-        console.error('[Firestore forceSync]', err);
-        setStatus(formatFirestoreError(err), true);
+        console.error('[GAS forceSync]', err);
+        setStatus(formatApiError(err), true);
       } finally {
         forceSyncChannelsBtn.disabled = false;
       }
@@ -1042,15 +1010,15 @@
     if (clearAllChannelsBtn) {
       clearAllChannelsBtn.addEventListener('click', async () => {
         if (!isAdmin) return;
-        if (!confirm('ຕ້ອງການລ້າງຊ່ອງທັງໝົດໃນ Firestore ແລະ ເຄື່ອງແທ້ບໍ່?')) return;
+        if (!confirm('ຕ້ອງການລ້າງຊ່ອງທັງໝົດໃນ Google Sheets ແລະ ເຄື່ອງແທ້ບໍ່?')) return;
         clearAllChannelsBtn.disabled = true;
         setStatus(t('statusLoadingFirebase'));
         try {
-          await clearAllFirestoreChannels();
+          await clearAllGasChannels();
           setStatus('ລ້າງຊ່ອງທັງໝົດສຳເລັດ');
         } catch (err) {
-          console.error('[Firestore clearAll]', err);
-          setStatus(formatFirestoreError(err), true);
+          console.error('[GAS clearAll]', err);
+          setStatus(formatApiError(err), true);
         } finally {
           clearAllChannelsBtn.disabled = false;
         }
@@ -1232,19 +1200,19 @@
       }));
       try {
         setStatus(t('statusLoadingFirebase'));
-        await batchSaveChannelsToFirestore(prepared, replaceExisting);
+        await batchSaveChannelsToGas(prepared, replaceExisting);
         channels = dedupeChannels(replaceExisting ? prepared : [...prepared, ...channels], { by: 'url' });
         saveLocalCache();
         rebuildCategoryOptions();
         renderChannels();
-        setStatus(t('statusFirebaseSynced'));
+        setStatus('ຊິ້ງຂໍ້ມູນຈາກ Google Sheets ແລ້ວ');
       } catch (err) {
-        console.error('[Firestore import]', err);
+        console.error('[GAS import]', err);
         channels = dedupeChannels(replaceExisting ? prepared : [...prepared, ...channels], { by: 'url' });
         saveLocalCache();
         rebuildCategoryOptions();
         renderChannels();
-        setStatus(formatFirestoreError(err), true);
+        setStatus(formatApiError(err), true);
       }
     }
 
@@ -1279,7 +1247,7 @@
 
     resetDefaultBtn.onclick = async () => {
       clearChannels(STORAGE_CHANNELS_KEY);
-      localStorage.removeItem(FIRESTORE_CACHE_META_KEY);
+      localStorage.removeItem(GAS_CACHE_META_KEY);
       localStorage.removeItem(STORAGE_FAVS_KEY);
       favorites = [];
       if (countryFilterEl) countryFilterEl.value = '';
@@ -1292,11 +1260,11 @@
       renderChannels();
       if (isAdmin) {
         try {
-          await batchSaveChannelsToFirestore(channels, true);
+          await batchSaveChannelsToGas(channels, true);
           setStatus(t('statusSeeded'));
         } catch (err) {
-          console.error('[Firestore resetDefault]', err);
-          setStatus(formatFirestoreError(err), true);
+          console.error('[GAS resetDefault]', err);
+          setStatus(formatApiError(err), true);
         }
       } else {
         setStatus(t('statusResetDone'));
@@ -1378,7 +1346,7 @@
             updatedAt: nowTs,
             order: existing && typeof existing.order === 'number' ? existing.order : 0
           };
-          await upsertChannelToFirestore(updatedCh, true);
+          await upsertChannelToGas(updatedCh);
           channels = dedupeChannels(
             channels.map(c => (c.id === editingChannelId ? updatedCh : c)),
             { by: 'url' }
@@ -1404,7 +1372,7 @@
             updatedAt: nowTs,
             order: minOrder - 1
           };
-          await upsertChannelToFirestore(newCh, false);
+          await upsertChannelToGas(newCh);
           channels = dedupeChannels(
             [newCh, ...channels.filter(c => c.id !== newCh.id)],
             { by: 'url' }
@@ -1417,8 +1385,8 @@
         editingChannelId = null;
         addModal.classList.remove('open');
       } catch (err) {
-        console.error('[Firestore saveChannel]', err);
-        channelModalErrorEl.textContent = formatFirestoreError(err);
+        console.error('[GAS saveChannel]', err);
+        channelModalErrorEl.textContent = formatApiError(err);
       } finally {
         saveChannelBtn.disabled = false;
       }
