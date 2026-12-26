@@ -1,4 +1,4 @@
-﻿#EXTM3U
+#EXTM3U
 #EXTINF:-1 tvg-name="3HD" tvg-logo="https://i.imgur.com/YRiulCU.png" tvg-country="TH" group-title="General",3HD
 https://live-us1.thaimomo.com/live-as/ch3hd-3/playlist.m3u8
 #EXTINF:-1 tvg-name="13 Siam Thai" tvg-logo="https://i.imgur.com/FvEp1S2.png" tvg-country="TH" group-title="News",13 Siam Thai
@@ -17,11 +17,11 @@ https://live.x2.co.th/live/bntv.m3u8
 https://cdn.liveplustv.com/v1/live/btl-tv/master.m3u8
 #EXTINF:-1 tvg-name="Cartoon Network Asia Thailand" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Cartoon_Network_2010_logo.svg/960px-Cartoon_Network_2010_logo.svg.png" tvg-country="TH" group-title="Animation;Kids",Cartoon Network Asia Thailand
 http://103.148.210.190:8000/play/a14r
-#EXTINF:-1 tvg-name="Channel 5 (Thailand)" tvg-logo="https://i.imgur.com/wOIaqg7.png" tvg-country="TH" group-title="General",Channel 5 (Thailand)
+#EXTINF:-1 tvg-name="Channel 5" tvg-logo="https://i.imgur.com/wOIaqg7.png" tvg-country="TH" group-title="General",Channel 5
 https://live-us1.thaimomo.com/live-as/ch5hd-2/playlist.m3u8
-#EXTINF:-1 tvg-name="Channel 7 (Thailand)" tvg-logo="https://i.imgur.com/SBCIwek.png" tvg-country="TH" group-title="General",Channel 7 (Thailand)
+#EXTINF:-1 tvg-name="Channel 7" tvg-logo="https://i.imgur.com/SBCIwek.png" tvg-country="TH" group-title="General",Channel 7
 https://live-us1.thaimomo.com/live-as/ch7hd-3/playlist.m3u8
-#EXTINF:-1 tvg-name="Channel 8 (Thailand)" tvg-logo="https://i.imgur.com/P3c5jAu.png" tvg-country="TH" group-title="General",Channel 8 (Thailand)
+#EXTINF:-1 tvg-name="Channel 8" tvg-logo="https://i.imgur.com/P3c5jAu.png" tvg-country="TH" group-title="General",Channel 8
 https://live-us1.thaimomo.com/live-as/cheight-3/playlist.m3u8
 #EXTINF:-1 tvg-name="Charoen Cable 37 TV" tvg-logo="https://www.cabletv.co.th/wp-content/uploads/2023/01/Artboard-3.png" tvg-country="TH" group-title="General",Charoen Cable 37 TV
 http://www5.cabletv.co.th/StreamToCTV/cablechannel/playlist.m3u8
@@ -55,7 +55,7 @@ https://cdn-live.dltv.ac.th/dltv12.m3u8
 https://cdn-live.dltv.ac.th/dltv13.m3u8
 #EXTINF:-1 tvg-name="DLTV 14" tvg-logo="https://i.imgur.com/HOjZRNS.png" tvg-country="TH" group-title="Education",DLTV 14
 https://cdn-live.dltv.ac.th/dltv14.m3u8
-#EXTINF:-1 tvg-name="DLTV 15 (1080p)" tvg-logo="https://i.imgur.com/onJi2b6.png" tvg-country="TH" group-title="Education",DLTV 15 (1080p)
+#EXTINF:-1 tvg-name="DLTV 15" tvg-logo="https://i.imgur.com/onJi2b6.png" tvg-country="TH" group-title="Education",DLTV 15
 https://cdn-live.dltv.ac.th/dltv15.m3u8
 #EXTINF:-1 tvg-name="Dopa Channel" tvg-logo="https://i.imgur.com/Z9vxti4.png" tvg-country="TH" group-title="General",Dopa Channel
 http://dopachannel.truegse.com/live/dopatv03.m3u8
@@ -63,7 +63,7 @@ http://dopachannel.truegse.com/live/dopatv03.m3u8
 https://lb1-live-mv.v2h-cdn.com/hls/fdee/mvmalldd/mvmalldd.m3u8
 #EXTINF:-1 tvg-name="Tea TV" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.SvxCIa1-BlR-tNXGfVkeGAHaEA?r=0&pid=Api&h=220&P=0" tvg-country="OTHER" group-title="General",Tea TV
 https://livefta.malimarcdn.com/ftaedge00/teatv.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="ETV (Thailand)" tvg-logo="https://i.imgur.com/HTnQGcs.png" tvg-country="TH" group-title="Education",ETV (Thailand)
+#EXTINF:-1 tvg-name="ETV" tvg-logo="https://i.imgur.com/HTnQGcs.png" tvg-country="TH" group-title="Education",ETV
 http://150.95.66.20:1935/live/livestream/playlist.m3u8
 #EXTINF:-1 tvg-name="GMM 25" tvg-logo="https://i.imgur.com/uARba6N.png" tvg-country="TH" group-title="General",GMM 25
 https://live-us1.thaimomo.com/live-as/chgmmchannel-3/playlist.m3u8
@@ -147,13 +147,13 @@ https://rumble.com/live-hls-dvr/QK6l2_u7Kds/playlist.m3u8
 http://3bb.engatetv.com:25461/hstn/line/147
 #EXTINF:-1 tvg-name="Zabb Channel" tvg-logo="https://i.imgur.com/4TMtUjW.png" tvg-country="TH" group-title="General",Zabb Channel
 https://vdo.plathong.net/flash7057/flash7057/playlist.m3u8
-#EXTINF:-1 tvg-name="Zee Nung (1080p) [Geo-blocked]" tvg-logo="https://i.imgur.com/OqlxU7t.png" tvg-country="TH" group-title="Entertainment",Zee Nung (1080p) [Geo-blocked]
+#EXTINF:-1 tvg-name="Zee Nung [Geo-blocked]" tvg-logo="https://i.imgur.com/OqlxU7t.png" tvg-country="TH" group-title="Entertainment",Zee Nung [Geo-blocked]
 https://amg17931-zee-amg17931c4-samsung-th-5592.playouts.now.amagi.tv/playlist/amg17931-asiatvusaltdfast-zeenung-samsungth/playlist.m3u8
 #EXTINF:-1 tvg-name="NBT World" tvg-logo="https://i.imgur.com/GUQhLeg.png" tvg-country="TH" group-title="News",NBT World
 https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/playlist.m3u8
-#EXTINF:-1 tvg-name="Look Thoong TV (720p) [Not 24/7]" tvg-logo="https://i.imgur.com/eT7iE34.png" tvg-country="TH" group-title="Music",Look Thoong TV (720p) [Not 24/7]
+#EXTINF:-1 tvg-name="Look Thoong TV [Not 24/7]" tvg-logo="https://i.imgur.com/eT7iE34.png" tvg-country="TH" group-title="Music",Look Thoong TV [Not 24/7]
 https://livefta.malimarcdn.com/ftaedge00/lookthoongtv.sdp/playlist.m3u8
-#EXTINF:-1 tvg-name="Oh Muang Lao TV (720p)" tvg-logo="https://i.imgur.com/SdB3Vyr.jpg" tvg-country="LA" group-title="Music",Oh Muang Lao TV (720p)
+#EXTINF:-1 tvg-name="Oh Muang Lao TV" tvg-logo="https://i.imgur.com/SdB3Vyr.jpg" tvg-country="LA" group-title="Music",Oh Muang Lao TV
 https://livefta.malimarcdn.com/ftaedge00/ohmuanglao.stream/playlist.m3u8
 #EXTINF:-1 tvg-name="An Giang TV 1" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.zwOFv_RHRoYkwU88ug-m8wHaCr?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="Regional",An Giang TV 1
 https://luuchieu.truyenhinhso.vn/media/live/EC0F7C1B237EB60327827853/index.m3u8
@@ -251,7 +251,7 @@ https://dethich.pw/vtv5tnb/index.m3u8
 http://dethich.pw/vtv5tn/index.m3u8
 #EXTINF:-1 tvg-name="VTV5 HD" tvg-logo="https://tse2.mm.bing.net/th/id/OIP.aOU6eyg13zmCnnkMECs-nQHaCB?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV5 HD
 https://dethich.pw/vtv5/index.m3u8
-#EXTINF:-1 tvg-name="VTV4 HD (720p)" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.alnaoGMfpgRLVDCCF37pdwHaB3?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV4 HD (720p)
+#EXTINF:-1 tvg-name="VTV4 HD" tvg-logo="https://tse4.mm.bing.net/th/id/OIP.alnaoGMfpgRLVDCCF37pdwHaB3?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV4 HD
 https://dethich.pw/vtv4/index.m3u8
 #EXTINF:-1 tvg-name="VTV3 HD" tvg-logo="https://tse1.mm.bing.net/th/id/OIP.WIeC_4OTGm4tepAXTgk7bAHaDS?r=0&pid=Api&h=220&P=0" tvg-country="VN" group-title="General",VTV3 HD
 https://dethich.pw/vtv3/index.m3u8
