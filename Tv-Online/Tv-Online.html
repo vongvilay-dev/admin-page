@@ -257,7 +257,7 @@
       addDoc,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-    import { defaultChannels, makeChannelId, parseM3U } from "./channels.js";
+    import { defaultChannels, setDefaultChannels, makeChannelId, parseM3U } from "./channels.js";
     import { createTranslator } from "./i18n.js";
 
     const firebaseConfig = {
@@ -281,6 +281,7 @@
     const SEED_DOC_ID = 'channels_seed_v1';
     const MESSAGES_COLLECTION = 'tv_contact_messages';
     const ENABLE_ANON_AUTH_FOR_WRITE = false;
+    const DEFAULT_M3U_URL = './channels.m3u';
 
     async function ensureWriteAuth() {
       if (!ENABLE_ANON_AUTH_FOR_WRITE) return;
@@ -468,6 +469,22 @@
       if (!reason || /extension|contentIsolated|dictionary\.cambridge/i.test(reason)) return;
       setStatus(`Error: ${reason}`, true);
     });
+
+    async function loadDefaultPlaylistFromFile() {
+      try {
+        const res = await fetch(DEFAULT_M3U_URL, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const text = await res.text();
+        const parsed = parseM3U(text).filter(ch => isSafeHttpUrl(ch.url));
+        setDefaultChannels(parsed);
+        if (channels.length === 0 && parsed.length > 0) {
+          channels = [...parsed];
+        }
+        return parsed;
+      } catch (_) {
+        return [];
+      }
+    }
 
     function escapeM3uAttr(val = '') {
       return String(val).replace(/"/g, '').replace(/[\r\n]+/g, ' ').trim();
@@ -877,7 +894,7 @@
       await setDoc(doc(db, META_COLLECTION, SEED_DOC_ID), {
         seededAt: serverTimestamp(),
         count: list.length,
-        source: replaceAll ? 'channels.js_force_replace' : 'channels.js_merge'
+        source: replaceAll ? 'channels.m3u_force_replace' : 'channels.m3u_merge'
       }, { merge: true });
     }
 
@@ -895,7 +912,8 @@
       seedFirebaseBtn.disabled = true;
       setStatus(t('statusLoadingFirebase'));
       try {
-        await batchSaveChannelsToFirestore(defaultChannels, false);
+        const source = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
+        await batchSaveChannelsToFirestore(source, false);
         setStatus(t('statusSeeded'));
       } catch (err) {
         setStatus(formatFirestoreError(err), true);
@@ -909,7 +927,8 @@
       forceSyncChannelsBtn.disabled = true;
       setStatus(t('statusLoadingFirebase'));
       try {
-        const freshDefaults = [...defaultChannels];
+        const loaded = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
+        const freshDefaults = [...loaded];
         await batchSaveChannelsToFirestore(freshDefaults, true);
         channels = freshDefaults;
         favorites = favorites.filter(id => channels.some(ch => ch.id === id));
@@ -1145,13 +1164,14 @@
       if (countryFilterEl) countryFilterEl.value = '';
       categoryFilterEl.value = 'ALL';
       searchInputEl.value = '';
-      channels = [...defaultChannels];
+      const loaded = defaultChannels.length > 0 ? defaultChannels : await loadDefaultPlaylistFromFile();
+      channels = [...loaded];
       saveLocalCache();
       rebuildCategoryOptions();
       renderChannels();
       if (isAdmin) {
         try {
-          await batchSaveChannelsToFirestore(defaultChannels, true);
+          await batchSaveChannelsToFirestore(channels, true);
           setStatus(t('statusSeeded'));
         } catch (err) {
           setStatus(formatFirestoreError(err), true);
@@ -1362,13 +1382,22 @@
     document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value));
     document.getElementById('langSelect').addEventListener('change', (e) => applyLanguage(e.target.value));
 
-    resetQualityOptions([]);
-    applyLanguage(translator.getLang());
-    rebuildCategoryOptions();
-    rebuildSortOptions();
-    renderChannels();
-    subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad: true });
+    async function bootApp() {
+      resetQualityOptions([]);
+      applyLanguage(translator.getLang());
+      rebuildCategoryOptions();
+      rebuildSortOptions();
+      renderChannels();
+
+      await loadDefaultPlaylistFromFile();
+      rebuildCategoryOptions();
+      renderChannels();
+
+      subscribeToFirestoreChannels({ autoPlayFirstOnFirstLoad: true });
+    }
+
+    bootApp();
   </script>
 </body>
 </html>
-```[cite: 10]
+```[cite: 3]
