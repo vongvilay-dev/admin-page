@@ -8,7 +8,7 @@ export function setDefaultChannels(list = []) {
 }
 
 export function makeChannelId(url = '', index = 0) {
-  const raw = String(url).trim().toLowerCase();
+  const raw = `${String(url).trim().toLowerCase()}_${index}`;
   let hash = 2166136261;
   for (let i = 0; i < raw.length; i++) {
     hash ^= raw.charCodeAt(i);
@@ -17,11 +17,11 @@ export function makeChannelId(url = '', index = 0) {
   return `ch_${(hash >>> 0).toString(36)}_${index}`;
 }
 
-function normalizeUrl(url = '') {
+export function normalizeUrl(url = '') {
   return String(url).trim().replace(/\/+$/, '').toLowerCase();
 }
 
-function normalizeName(name = '') {
+export function normalizeName(name = '') {
   return String(name)
     .trim()
     .toLowerCase()
@@ -37,17 +37,23 @@ export function dedupeChannels(channels = [], { by = 'url' } = {}) {
 
   for (const ch of channels) {
     if (!ch || !ch.url) continue;
+
+    const normUrl = normalizeUrl(ch.url);
+    const normName = normalizeName(ch.name);
+
     const key =
       by === 'name'
-        ? normalizeName(ch.name)
+        ? normName
         : by === 'both'
-          ? `${normalizeUrl(ch.url)}|${normalizeName(ch.name)}`
-          : normalizeUrl(ch.url);
+          ? `${normUrl}|${normName}`
+          : normUrl;
 
     if (!key || seen.has(key)) continue;
     seen.add(key);
+
     result.push({
       ...ch,
+      id: ch.id || makeChannelId(ch.url, result.length),
       order: result.length
     });
   }
@@ -66,7 +72,10 @@ function detectCountry(attrsText, groupTitle, name) {
 }
 
 export function parseM3U(m3uText = '', { dedupeBy = 'url' } = {}) {
-  const lines = String(m3uText).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lines = String(m3uText)
+    .split(/\r?\n/)
+    .map(l => l.trim())
+    .filter(Boolean);
   const list = [];
 
   for (let i = 0; i < lines.length; i++) {
@@ -100,4 +109,96 @@ export function parseM3U(m3uText = '', { dedupeBy = 'url' } = {}) {
   }
 
   return dedupeChannels(list, { by: dedupeBy });
+}
+
+export function deleteChannel(channels = [], target) {
+  if (!target) return dedupeChannels(channels);
+  const normTargetUrl = normalizeUrl(target);
+  return dedupeChannels(
+    channels.filter(ch => ch && ch.id !== target && normalizeUrl(ch.url) !== normTargetUrl)
+  );
+}
+
+export function clearChannels(
+  storageKey = 'iptv_channels_v1',
+  prefixes = ['iptv', 'channel', 'm3u', 'playlist']
+) {
+  defaultChannels.length = 0;
+  clearAllChannelStorages(prefixes);
+
+  if (typeof localStorage !== 'undefined') localStorage.removeItem(storageKey);
+  if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(storageKey);
+  return [];
+}
+
+export function clearAllChannelStorages(prefixes = ['iptv', 'channel', 'm3u', 'playlist']) {
+  const lowerPrefixes = prefixes.map(p => String(p).toLowerCase());
+
+  const cleanStore = (store) => {
+    if (!store) return;
+    const keysToRemove = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (!k) continue;
+      const kl = k.toLowerCase();
+      if (lowerPrefixes.some(p => kl.includes(p))) {
+        keysToRemove.push(k);
+      }
+    }
+    keysToRemove.forEach(k => store.removeItem(k));
+  };
+
+  if (typeof localStorage !== 'undefined') cleanStore(localStorage);
+  if (typeof sessionStorage !== 'undefined') cleanStore(sessionStorage);
+}
+
+export async function clearChannelIndexedDB(dbNames = ['iptv_db', 'channels_db']) {
+  if (typeof indexedDB === 'undefined') return;
+  for (const name of dbNames) {
+    await new Promise((resolve) => {
+      const req = indexedDB.deleteDatabase(name);
+      req.onsuccess = () => resolve(true);
+      req.onerror = () => resolve(false);
+      req.onblocked = () => resolve(false);
+    });
+  }
+}
+
+export function saveChannels(channels = [], storageKey = 'iptv_channels_v1') {
+  const clean = dedupeChannels(channels);
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(storageKey, JSON.stringify(clean));
+  }
+  return clean;
+}
+
+export function loadChannels(storageKey = 'iptv_channels_v1', fallback = defaultChannels) {
+  if (typeof localStorage === 'undefined') return dedupeChannels(fallback);
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return dedupeChannels(fallback);
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? dedupeChannels(parsed) : dedupeChannels(fallback);
+  } catch {
+    return dedupeChannels(fallback);
+  }
+}
+
+export async function resetAndReplaceChannels({
+  newChannels = [],
+  m3uText = '',
+  storageKey = 'iptv_channels_v1',
+  prefixes = ['iptv', 'channel', 'm3u', 'playlist'],
+  dbNames = ['iptv_db', 'channels_db'],
+  dedupeBy = 'url'
+} = {}) {
+  clearChannels(storageKey, prefixes);
+  await clearChannelIndexedDB(dbNames);
+
+  const parsed = m3uText
+    ? parseM3U(m3uText, { dedupeBy })
+    : dedupeChannels(newChannels, { by: dedupeBy });
+
+  setDefaultChannels(parsed);
+  return saveChannels(parsed, storageKey);
 }
