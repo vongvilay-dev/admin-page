@@ -3,18 +3,56 @@ export const defaultChannels = [];
 export function setDefaultChannels(list = []) {
   defaultChannels.length = 0;
   if (Array.isArray(list)) {
-    defaultChannels.push(...list);
+    defaultChannels.push(...dedupeChannels(list));
   }
 }
 
 export function makeChannelId(url = '', index = 0) {
-  const raw = `${String(url).trim()}_${index}`;
+  const raw = String(url).trim().toLowerCase();
   let hash = 2166136261;
   for (let i = 0; i < raw.length; i++) {
     hash ^= raw.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
   return `ch_${(hash >>> 0).toString(36)}_${index}`;
+}
+
+function normalizeUrl(url = '') {
+  return String(url).trim().replace(/\/+$/, '').toLowerCase();
+}
+
+function normalizeName(name = '') {
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s*\[[^\]]*\]\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function dedupeChannels(channels = [], { by = 'url' } = {}) {
+  const seen = new Set();
+  const result = [];
+
+  for (const ch of channels) {
+    if (!ch || !ch.url) continue;
+    const key =
+      by === 'name'
+        ? normalizeName(ch.name)
+        : by === 'both'
+          ? `${normalizeUrl(ch.url)}|${normalizeName(ch.name)}`
+          : normalizeUrl(ch.url);
+
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push({
+      ...ch,
+      order: result.length
+    });
+  }
+
+  return result;
 }
 
 function detectCountry(attrsText, groupTitle, name) {
@@ -27,7 +65,7 @@ function detectCountry(attrsText, groupTitle, name) {
   return 'OTHER';
 }
 
-export function parseM3U(m3uText = '') {
+export function parseM3U(m3uText = '', { dedupeBy = 'url' } = {}) {
   const lines = String(m3uText).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const list = [];
 
@@ -61,5 +99,5 @@ export function parseM3U(m3uText = '') {
     i++;
   }
 
-  return list;
+  return dedupeChannels(list, { by: dedupeBy });
 }
